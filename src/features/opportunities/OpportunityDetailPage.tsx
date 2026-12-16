@@ -2,9 +2,11 @@ import {
   Briefcase,
   Check,
   ChevronLeft,
+  Clock,
   ExternalLink,
   MoreHorizontal,
   Pencil,
+  Plus,
   Trash2,
 } from 'lucide-react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
@@ -32,7 +34,10 @@ import { daysOverdue, followUpBucket, todayString } from '@/domain/followUp'
 import { CURRENCIES, minorToInput, parseAmount } from '@/domain/money'
 import { clampProbability, manualProbability, resetProbability } from '@/domain/probability'
 import { ActivityTimeline } from '@/features/activities/ActivityTimeline'
+import { AddActivityDialog } from '@/features/activities/AddActivityDialog'
 import { useStages } from '@/features/pipeline/hooks'
+import { FollowUpDoneDialog } from '@/features/today/FollowUpDoneDialog'
+import { PostponeMenu } from '@/features/today/PostponeMenu'
 import { fr } from '@/i18n/fr'
 import { errorMessage } from '@/lib/errors'
 import type { Stage } from '@/types/database'
@@ -109,6 +114,8 @@ function OpportunityDetail({
   const remove = useDeleteOpportunity()
   const [renaming, setRenaming] = useState(false)
   const [deleting, setDeleting] = useState(false)
+  const [addingActivity, setAddingActivity] = useState(false)
+  const [completing, setCompleting] = useState(false)
 
   const stage = stages.find((s) => s.id === opportunity.stage_id)
   const kind = stage?.kind ?? 'open'
@@ -187,10 +194,40 @@ function OpportunityDetail({
 
       <div className="grid gap-4 lg:grid-cols-2">
         <div className="flex flex-col gap-4">
-          <FollowUpBox opportunity={opportunity} stageKind={kind} />
+          <FollowUpBox
+            opportunity={opportunity}
+            stageKind={kind}
+            actions={
+              <>
+                <Button size="sm" variant="secondary" onClick={() => setCompleting(true)}>
+                  <Check strokeWidth={2} aria-hidden />
+                  {fr.today.row.done}
+                </Button>
+                <PostponeMenu
+                  opportunityId={opportunity.id}
+                  title={opportunity.title}
+                  trigger={
+                    <Button size="sm" variant="ghost">
+                      <Clock strokeWidth={1.75} aria-hidden />
+                      {fr.today.row.postpone}
+                    </Button>
+                  }
+                />
+              </>
+            }
+          />
           <DetailsCard opportunity={opportunity} stage={stage} />
         </div>
-        <Card title={t.history} className="self-start">
+        <Card
+          title={t.history}
+          className="self-start"
+          action={
+            <Button variant="secondary" size="sm" onClick={() => setAddingActivity(true)}>
+              <Plus strokeWidth={2} aria-hidden />
+              {fr.addActivity.button}
+            </Button>
+          }
+        >
           <ActivityTimeline activities={activities.data} loading={activities.isPending} />
         </Card>
       </div>
@@ -214,6 +251,16 @@ function OpportunityDetail({
         }
       />
       {changer.dialog}
+      <FollowUpDoneDialog
+        opportunity={completing ? opportunity : null}
+        onOpenChange={setCompleting}
+      />
+      <AddActivityDialog
+        open={addingActivity}
+        onOpenChange={setAddingActivity}
+        contactId={opportunity.contact_id}
+        opportunityId={opportunity.id}
+      />
     </>
   )
 }

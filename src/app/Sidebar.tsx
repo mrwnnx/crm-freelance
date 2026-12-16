@@ -2,6 +2,7 @@ import { NavLink, useLocation } from 'react-router'
 
 import { Avatar } from '@/components/Avatar'
 import { useAuth } from '@/features/auth/authContext'
+import { useOverdueCount } from '@/features/today/hooks'
 import { useProfile } from '@/features/settings/hooks'
 import { Logo } from '@/components/Logo'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
@@ -15,6 +16,7 @@ import { followUpNav, isNavItemActive, settingsNav, type NavItem } from './navig
  * Masquée sur mobile (< 768 px), remplacée par la barre d'onglets.
  */
 export function Sidebar({ className }: { className?: string }) {
+  const overdue = useOverdueCount()
   return (
     <aside
       className={cn('flex h-dvh w-14 shrink-0 flex-col px-2 pt-4 pb-3 lg:w-60 lg:px-3', className)}
@@ -31,7 +33,7 @@ export function Sidebar({ className }: { className?: string }) {
         <ul className="flex flex-col gap-0.5">
           {followUpNav.map((item) => (
             <li key={item.to}>
-              <SidebarLink item={item} />
+              <SidebarLink item={item} badge={item.to === '/' ? overdue : undefined} />
             </li>
           ))}
         </ul>
@@ -64,11 +66,20 @@ function SidebarLink({ item, badge }: { item: NavItem; badge?: number }) {
               : 'text-fg-secondary hover:bg-muted hover:text-fg',
           )}
         >
-          <Icon className="size-[18px] shrink-0" strokeWidth={1.75} aria-hidden />
+          <span className="relative flex">
+            <Icon className="size-[18px] shrink-0" strokeWidth={1.75} aria-hidden />
+            {badge ? (
+              <span
+                aria-hidden
+                className="absolute -top-1 -right-1 size-2 rounded-full bg-danger lg:hidden"
+              />
+            ) : null}
+          </span>
           <span className="sr-only lg:not-sr-only lg:flex-1 lg:truncate">{item.label}</span>
           {badge ? (
             <span className="hidden min-w-5 items-center justify-center rounded-full bg-danger px-1.5 text-caption text-on-accent lg:inline-flex">
-              {badge}
+              <span aria-hidden>{badge}</span>
+              <span className="sr-only">{fr.nav.overdueBadge(badge)}</span>
             </span>
           ) : null}
         </NavLink>
