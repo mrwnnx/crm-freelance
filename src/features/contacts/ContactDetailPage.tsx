@@ -7,6 +7,7 @@ import {
   MoreHorizontal,
   Pencil,
   Phone,
+  Plus,
   Sparkles,
   Trash2,
   UserX,
@@ -36,6 +37,7 @@ import { formatMoney } from '@/domain/money'
 import { telUrl, whatsappUrl } from '@/domain/phone'
 import { ActivityTimeline } from '@/features/activities/ActivityTimeline'
 import { followUpSentence, toneText } from '@/features/opportunities/followUpLabel'
+import { OpportunityFormDialog } from '@/features/opportunities/OpportunityFormDialog'
 import { useStages } from '@/features/pipeline/hooks'
 import { usePreferences } from '@/features/settings/hooks'
 import { fr } from '@/i18n/fr'
@@ -101,6 +103,7 @@ function ContactDetail({ contact }: { contact: Contact }) {
   const activities = useContactActivities(contact.id)
   const [editing, setEditing] = useState(false)
   const [deleting, setDeleting] = useState(false)
+  const [creatingOpp, setCreatingOpp] = useState(false)
 
   const stageById = useMemo(() => new Map((stages.data ?? []).map((s) => [s.id, s])), [stages.data])
   const status = contactStatus(
@@ -208,7 +211,15 @@ function ContactDetail({ contact }: { contact: Contact }) {
         </div>
 
         <div className="flex flex-col gap-4">
-          <Card title={t.opportunities}>
+          <Card
+            title={t.opportunities}
+            action={
+              <Button variant="secondary" size="sm" onClick={() => setCreatingOpp(true)}>
+                <Plus strokeWidth={2} aria-hidden />
+                {t.newOpportunity}
+              </Button>
+            }
+          >
             <OpportunityList
               opportunities={opportunities.data}
               stageById={stageById}
@@ -225,6 +236,11 @@ function ContactDetail({ contact }: { contact: Contact }) {
         </div>
       </div>
 
+      <OpportunityFormDialog
+        open={creatingOpp}
+        onOpenChange={setCreatingOpp}
+        defaultContactId={contact.id}
+      />
       <ContactFormDialog open={editing} onOpenChange={setEditing} contact={contact} />
       <DeleteContactDialog
         contact={contact}

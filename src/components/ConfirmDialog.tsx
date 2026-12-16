@@ -4,7 +4,7 @@ import { FormDialog } from '@/components/FormDialog'
 import { Button } from '@/components/ui/button'
 import { fr } from '@/i18n/fr'
 
-/** Confirmation d'une action destructrice (bouton Danger). */
+/** Confirmation d'une action (bouton Danger par défaut). */
 export function ConfirmDialog({
   open,
   onOpenChange,
@@ -13,6 +13,8 @@ export function ConfirmDialog({
   confirmLabel,
   onConfirm,
   pending,
+  variant = 'danger',
+  loadingText = fr.common.deleting,
 }: {
   open: boolean
   onOpenChange: (open: boolean) => void
@@ -21,6 +23,8 @@ export function ConfirmDialog({
   confirmLabel: string
   onConfirm: () => void
   pending?: boolean
+  variant?: 'danger' | 'primary'
+  loadingText?: string
 }) {
   return (
     <FormDialog
@@ -32,12 +36,7 @@ export function ConfirmDialog({
           <Button variant="secondary" onClick={() => onOpenChange(false)}>
             {fr.common.cancel}
           </Button>
-          <Button
-            variant="danger"
-            onClick={onConfirm}
-            loading={pending}
-            loadingText={fr.common.deleting}
-          >
+          <Button variant={variant} onClick={onConfirm} loading={pending} loadingText={loadingText}>
             {confirmLabel}
           </Button>
         </>

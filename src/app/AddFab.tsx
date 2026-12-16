@@ -1,7 +1,6 @@
 import { Briefcase, Plus, UserPlus } from 'lucide-react'
 import { useState } from 'react'
 import { useNavigate } from 'react-router'
-import { toast } from 'sonner'
 
 import {
   Sheet,
@@ -13,6 +12,7 @@ import {
   SheetTrigger,
 } from '@/components/ui/sheet'
 import { ContactFormDialog } from '@/features/contacts/ContactFormDialog'
+import { OpportunityFormDialog } from '@/features/opportunities/OpportunityFormDialog'
 import { fr } from '@/i18n/fr'
 import { cn } from '@/lib/utils'
 
@@ -20,12 +20,11 @@ import { cn } from '@/lib/utils'
 export function AddFab({ className }: { className?: string }) {
   const navigate = useNavigate()
   const [open, setOpen] = useState(false)
-  const [creating, setCreating] = useState<'contact' | null>(null)
+  const [creating, setCreating] = useState<'contact' | 'opportunity' | null>(null)
 
   const choose = (what: 'contact' | 'opportunity') => {
     setOpen(false)
-    if (what === 'contact') setCreating('contact')
-    else toast(fr.common.comingSoon)
+    setCreating(what)
   }
 
   return (
@@ -63,6 +62,11 @@ export function AddFab({ className }: { className?: string }) {
         open={creating === 'contact'}
         onOpenChange={(o) => setCreating(o ? 'contact' : null)}
         onSaved={(c) => navigate(`/contacts/${c.id}`)}
+      />
+      <OpportunityFormDialog
+        open={creating === 'opportunity'}
+        onOpenChange={(o) => setCreating(o ? 'opportunity' : null)}
+        onCreated={(opp) => navigate(`/opportunites/${opp.id}`)}
       />
     </>
   )
