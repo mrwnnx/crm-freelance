@@ -183,3 +183,11 @@ begin
 
   return v_opp;
 end; $$;
+
+-- =========================================================
+-- 7. Accès API (la RLS limite toujours chaque utilisateur à ses lignes)
+-- =========================================================
+grant usage on schema public to anon, authenticated;
+grant select, insert, update, delete on public.profiles, public.stages, public.contacts, public.opportunities, public.activities to authenticated;
+grant execute on function public.move_opportunity_to_stage(uuid, uuid) to authenticated;
+revoke execute on function public.move_opportunity_to_stage(uuid, uuid) from anon, public;
