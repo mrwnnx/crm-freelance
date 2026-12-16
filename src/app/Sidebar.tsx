@@ -1,0 +1,92 @@
+import { NavLink, useLocation } from 'react-router'
+
+import { Avatar } from '@/components/Avatar'
+import { Logo } from '@/components/Logo'
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
+import { fr } from '@/i18n/fr'
+import { cn } from '@/lib/utils'
+
+import { followUpNav, isNavItemActive, settingsNav, type NavItem } from './navigation'
+
+/**
+ * Sidebar : 240 px sur desktop (≥ 1024 px), 56 px icônes seules sur tablette (768–1023 px).
+ * Masquée sur mobile (< 768 px), remplacée par la barre d'onglets.
+ */
+export function Sidebar({ className }: { className?: string }) {
+  return (
+    <aside
+      className={cn('flex h-dvh w-14 shrink-0 flex-col px-2 pt-4 pb-3 lg:w-60 lg:px-3', className)}
+    >
+      <div className="mb-5 flex h-7 items-center justify-center lg:justify-start lg:px-2">
+        <Logo className="lg:hidden" showName={false} />
+        <Logo className="hidden lg:flex" />
+      </div>
+
+      <nav aria-label={fr.nav.mainNavigation} className="flex flex-1 flex-col">
+        <p className="mb-1 hidden px-2 text-small text-fg-secondary lg:block">
+          {fr.nav.sectionFollowUp}
+        </p>
+        <ul className="flex flex-col gap-0.5">
+          {followUpNav.map((item) => (
+            <li key={item.to}>
+              <SidebarLink item={item} />
+            </li>
+          ))}
+        </ul>
+
+        <div className="mt-auto flex flex-col gap-0.5">
+          <SidebarLink item={settingsNav} />
+        </div>
+      </nav>
+
+      <SidebarProfile />
+    </aside>
+  )
+}
+
+function SidebarLink({ item, badge }: { item: NavItem; badge?: number }) {
+  const { pathname } = useLocation()
+  const active = isNavItemActive(item, pathname)
+  const Icon = item.icon
+
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <NavLink
+          to={item.to}
+          aria-current={active ? 'page' : undefined}
+          className={cn(
+            'touch-target flex h-9 items-center justify-center gap-2.5 rounded-md px-2 text-body transition-colors lg:h-[34px] lg:justify-start',
+            active
+              ? 'bg-accent-soft text-body-strong text-fg'
+              : 'text-fg-secondary hover:bg-muted hover:text-fg',
+          )}
+        >
+          <Icon className="size-[18px] shrink-0" strokeWidth={1.75} aria-hidden />
+          <span className="sr-only lg:not-sr-only lg:flex-1 lg:truncate">{item.label}</span>
+          {badge ? (
+            <span className="hidden min-w-5 items-center justify-center rounded-full bg-danger px-1.5 text-caption text-on-accent lg:inline-flex">
+              {badge}
+            </span>
+          ) : null}
+        </NavLink>
+      </TooltipTrigger>
+      <TooltipContent side="right" className="lg:hidden">
+        {item.label}
+      </TooltipContent>
+    </Tooltip>
+  )
+}
+
+/** Prénom + email de l'utilisateur (branché sur l'authentification en phase 2). */
+function SidebarProfile() {
+  const name = fr.nav.account
+  return (
+    <div className="mt-2 flex items-center justify-center gap-2.5 border-t border-border pt-3 lg:justify-start lg:px-2">
+      <Avatar name={name} />
+      <div className="hidden min-w-0 lg:block">
+        <p className="truncate text-body-strong text-fg">{name}</p>
+      </div>
+    </div>
+  )
+}
