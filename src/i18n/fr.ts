@@ -41,6 +41,7 @@ export const fr = {
     addSubtitle: 'Que veux-tu créer ?',
     newContact: 'Nouveau contact',
     newOpportunity: 'Nouvelle opportunité',
+    overdueBadge: (n: number) => (n === 1 ? '1 relance en retard' : `${n} relances en retard`),
   },
   pages: {
     today: { title: 'Aujourd’hui', subtitle: 'Tes relances du jour, en un coup d’œil.' },
@@ -414,6 +415,76 @@ export const fr = {
     },
     wonOn: (date: string) => `Gagnée · ${date}`,
     lostOn: (date: string) => `Perdue · ${date}`,
+  },
+  today: {
+    greeting: (name: string) => (name ? `Bonjour ${name}` : 'Bonjour'),
+    summary: (overdue: number, today: number) => {
+      const parts: string[] = []
+      if (overdue > 0) parts.push(`${overdue} ${overdue > 1 ? 'relances' : 'relance'} en retard`)
+      if (today > 0) parts.push(`${today} pour aujourd’hui`)
+      return parts.length ? parts.join(', ') : 'Aucune relance urgente'
+    },
+    mobileSummary: (n: number) =>
+      n === 0 ? 'Aucune relance' : n === 1 ? '1 relance' : `${n} relances`,
+    pipelineButton: 'Pipeline',
+    sections: {
+      overdue: 'En retard',
+      today: 'Aujourd’hui',
+      upcoming: 'Cette semaine',
+    },
+    empty: {
+      title: 'Rien à relancer aujourd’hui',
+      description: 'Profites-en pour ajouter un prospect ou faire avancer ton pipeline.',
+      action: 'Ajouter un contact',
+      pipeline: 'Voir le pipeline',
+    },
+    noneThisWeek: 'Rien d’autre de prévu cette semaine.',
+    pipelineSummary: 'Pipeline en cours',
+    weighted: 'CA en cours pondéré',
+    weightedHelp: 'Somme des montants × probabilité',
+    row: {
+      whatsapp: (name: string) => `WhatsApp à ${name}`,
+      email: (name: string) => `Email à ${name}`,
+      done: 'Fait',
+      postpone: 'Reporter',
+    },
+  },
+  followUpDone: {
+    title: 'Relance faite',
+    type: 'Type d’échange',
+    outcome: 'Résultat',
+    note: 'Note',
+    notePlaceholder: 'Ce qui s’est dit, la prochaine étape…',
+    next: 'Prochaine relance',
+    tomorrow: 'Demain',
+    inDays: (n: number) => (n === 1 ? 'Dans 1 jour' : `Dans ${n} jours`),
+    inWeek: 'Dans 1 semaine',
+    noFollowUp: 'Pas de relance',
+    date: 'Date',
+    nextNote: 'Note',
+    nextNotePlaceholder: 'Ex. Relancer pour la signature',
+    stage: 'Changer l’étape',
+    keepStage: (name: string) => `Garder « ${name} »`,
+    saved: 'Échange enregistré.',
+    dateRequired: 'Choisis une date ou « Pas de relance ».',
+  },
+  postpone: {
+    tomorrow: 'Demain',
+    inDays: (n: number) => (n === 1 ? 'Dans 1 jour' : `Dans ${n} jours`),
+    inWeek: 'Dans 1 semaine',
+    pick: 'Choisir une date…',
+    pickTitle: 'Reporter la relance',
+    pickLabel: 'Nouvelle date',
+    hint: 'Reporter ne crée pas d’échange dans l’historique : seule la date change.',
+    done: (date: string) => `Relance reportée au ${date}.`,
+  },
+  addActivity: {
+    button: 'Ajouter un échange',
+    title: 'Ajouter un échange',
+    date: 'Date',
+    opportunity: 'Opportunité',
+    noOpportunity: 'Aucune (échange général)',
+    saved: 'Échange ajouté.',
   },
   theme: {
     label: 'Thème',

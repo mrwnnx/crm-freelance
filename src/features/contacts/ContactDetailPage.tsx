@@ -36,6 +36,7 @@ import { todayString } from '@/domain/followUp'
 import { formatMoney } from '@/domain/money'
 import { telUrl, whatsappUrl } from '@/domain/phone'
 import { ActivityTimeline } from '@/features/activities/ActivityTimeline'
+import { AddActivityDialog } from '@/features/activities/AddActivityDialog'
 import { followUpSentence, toneText } from '@/features/opportunities/followUpLabel'
 import { OpportunityFormDialog } from '@/features/opportunities/OpportunityFormDialog'
 import { useStages } from '@/features/pipeline/hooks'
@@ -104,6 +105,7 @@ function ContactDetail({ contact }: { contact: Contact }) {
   const [editing, setEditing] = useState(false)
   const [deleting, setDeleting] = useState(false)
   const [creatingOpp, setCreatingOpp] = useState(false)
+  const [addingActivity, setAddingActivity] = useState(false)
 
   const stageById = useMemo(() => new Map((stages.data ?? []).map((s) => [s.id, s])), [stages.data])
   const status = contactStatus(
@@ -226,7 +228,15 @@ function ContactDetail({ contact }: { contact: Contact }) {
               loading={opportunities.isPending}
             />
           </Card>
-          <Card title={t.history}>
+          <Card
+            title={t.history}
+            action={
+              <Button variant="secondary" size="sm" onClick={() => setAddingActivity(true)}>
+                <Plus strokeWidth={2} aria-hidden />
+                {fr.addActivity.button}
+              </Button>
+            }
+          >
             <ActivityTimeline
               activities={activities.data}
               loading={activities.isPending}
@@ -236,6 +246,12 @@ function ContactDetail({ contact }: { contact: Contact }) {
         </div>
       </div>
 
+      <AddActivityDialog
+        open={addingActivity}
+        onOpenChange={setAddingActivity}
+        contactId={contact.id}
+        opportunities={opportunities.data}
+      />
       <OpportunityFormDialog
         open={creatingOpp}
         onOpenChange={setCreatingOpp}

@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 
-import { createActivity, listActivities } from '@/data/activities'
+import { createActivity, listActivities, type ActivityInput } from '@/data/activities'
 import { createContact, type ContactInput } from '@/data/contacts'
 import {
   createOpportunity,
@@ -146,6 +146,71 @@ export function useMoveOpportunity() {
       void queryClient.invalidateQueries({ queryKey: queryKeys.opportunities })
       void queryClient.invalidateQueries({ queryKey: queryKeys.contacts })
       void queryClient.invalidateQueries({ queryKey: queryKeys.activities })
+    },
+  })
+}
+
+export type CompleteFollowUpInput = {
+  opportunity: Opportunity
+  activity: Pick<ActivityInput, 'type' | 'outcome' | 'note'>
+  next: { date: string | null; note: string | null }
+  /** Changement d'étape optionnel. */
+  move?: { from: Stage; to: Stage }
+}
+
+/**
+ * « Relance faite » : enregistre l'échange, la prochaine relance et, si
+ * demandé, le changement d'étape — un seul bouton « Enregistrer ».
+ */
+export function useCompleteFollowUp() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: async ({ opportunity, activity, next, move }: CompleteFollowUpInput) => {
+      await createActivity({
+        ...activity,
+        contact_id: opportunity.contact_id,
+        opportunity_id: opportunity.id,
+      })
+      await updateOpportunity(opportunity.id, {
+        next_action_date: next.date,
+        next_action_note: next.note,
+      })
+      if (move && move.to.id !== move.from.id) {
+        await moveOpportunityToStage(opportunity.id, move.to.id)
+      }
+    },
+    onSettled: () => {
+      void queryClient.invalidateQueries({ queryKey: queryKeys.opportunities })
+      void queryClient.invalidateQueries({ queryKey: queryKeys.contacts })
+      void queryClient.invalidateQueries({ queryKey: queryKeys.activities })
+    },
+  })
+}
+
+/** « Reporter » : change seulement la date (aucune activité). Mise à jour optimiste. */
+export function usePostponeFollowUp() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: ({ id, date }: { id: string; date: string }) =>
+      updateOpportunity(id, { next_action_date: date }),
+    onMutate: async ({ id, date }) => {
+      await queryClient.cancelQueries({ queryKey: queryKeys.opportunities })
+      const previousList = queryClient.getQueryData<OpportunityWithContact[]>(
+        queryKeys.opportunities,
+      )
+      const previousOne = queryClient.getQueryData<OpportunityWithContact | null>(
+        queryKeys.opportunity(id),
+      )
+      patchCaches(queryClient, id, (o) => ({ ...o, next_action_date: date }))
+      return { previousList, previousOne }
+    },
+    onError: (_err, { id }, context) => {
+      if (!context) return
+      queryClient.setQueryData(queryKeys.opportunities, context.previousList)
+      queryClient.setQueryData(queryKeys.opportunity(id), context.previousOne)
+    },
+    onSettled: () => {
+      void queryClient.invalidateQueries({ queryKey: queryKeys.opportunities })
     },
   })
 }

@@ -1,30 +1,11 @@
-import {
-  ArrowRightLeft,
-  Mail,
-  MessageCircle,
-  Phone,
-  Plus,
-  StickyNote,
-  Video,
-  type LucideIcon,
-} from 'lucide-react'
-
 import { Badge } from '@/components/ui/badge'
 import { Skeleton } from '@/components/ui/skeleton'
 import { diffDays, todayString } from '@/domain/followUp'
 import { fr } from '@/i18n/fr'
 import { formatLongDate, formatTime, localDay } from '@/lib/format'
-import type { Activity, ActivityOutcome, ActivityType } from '@/types/database'
+import type { Activity, ActivityOutcome } from '@/types/database'
 
-const icons: Record<ActivityType, LucideIcon> = {
-  call: Phone,
-  whatsapp: MessageCircle,
-  email: Mail,
-  meeting: Video,
-  note: StickyNote,
-  stage_change: ArrowRightLeft,
-  created: Plus,
-}
+import { activityIcons } from './activityIcons'
 
 const outcomeTone: Record<ActivityOutcome, 'success' | 'warning' | 'danger'> = {
   interested: 'success',
@@ -85,7 +66,7 @@ export function ActivityTimeline({
           <h3 className="mb-2 text-small text-fg-secondary">{dayLabel(day, today)}</h3>
           <ol className="flex flex-col gap-3">
             {items.map((activity) => {
-              const Icon = icons[activity.type]
+              const Icon = activityIcons[activity.type]
               const oppTitle = activity.opportunity_id
                 ? opportunityTitles?.get(activity.opportunity_id)
                 : undefined
