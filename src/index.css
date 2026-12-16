@@ -1,0 +1,221 @@
+@import 'tailwindcss';
+@import 'tw-animate-css';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ------------------------------------------------------------------ */
+/* Couleurs — docs/DESIGN.md §1                                        */
+/* ------------------------------------------------------------------ */
+:root {
+  --bg-page: #f7f7f7;
+  --bg-surface: #ffffff;
+  --bg-muted: #f2f2f3;
+  --border: #ebebec;
+  --border-strong: #dcdcde;
+  --text: #141416;
+  --text-secondary: #86868c;
+  --text-on-accent: #ffffff;
+  --accent: #141416;
+  --accent-hover: #2c2c30;
+  --accent-soft: #ededee;
+  --danger: #d23b3b;
+  --danger-soft: #fceded;
+  --warning: #b7791f;
+  --warning-soft: #fbf3de;
+  --success: #2f8a4c;
+  --success-soft: #e5f4e9;
+  --info: #2f6fb0;
+  --info-soft: #e7f0fa;
+
+  /* Pressed state (not in Figma tokens): slightly darker than the hover. */
+  --accent-pressed: color-mix(in srgb, var(--accent-hover) 85%, var(--bg-page));
+  --overlay: rgb(0 0 0 / 0.4);
+
+  /* Aliases expected by shadcn/ui */
+  --background: var(--bg-page);
+  --foreground: var(--text);
+  --card: var(--bg-surface);
+  --card-foreground: var(--text);
+  --popover: var(--bg-surface);
+  --popover-foreground: var(--text);
+  --primary: var(--accent);
+  --primary-foreground: var(--text-on-accent);
+  --secondary: var(--bg-surface);
+  --secondary-foreground: var(--text);
+  --muted: var(--bg-muted);
+  --muted-foreground: var(--text-secondary);
+  --destructive: var(--danger);
+  --input: var(--border);
+  --ring: var(--info);
+
+  color-scheme: light;
+}
+
+.dark {
+  --bg-page: #0f0f10;
+  --bg-surface: #18181a;
+  --bg-muted: #222225;
+  --border: #2a2a2e;
+  --border-strong: #3a3a3f;
+  --text: #f4f4f5;
+  --text-secondary: #9a9aa2;
+  --text-on-accent: #111113;
+  --accent: #f4f4f5;
+  --accent-hover: #ffffff;
+  --accent-soft: #2a2a2e;
+  --danger: #f87171;
+  --danger-soft: #3a1c1c;
+  --warning: #f5c451;
+  --warning-soft: #3a2e12;
+  --success: #5bd38a;
+  --success-soft: #16301f;
+  --info: #7db4ee;
+  --info-soft: #16283b;
+
+  --accent-pressed: color-mix(in srgb, var(--accent) 85%, var(--bg-page));
+  --overlay: rgb(0 0 0 / 0.6);
+
+  color-scheme: dark;
+}
+
+@theme inline {
+  /* Aucune couleur Tailwind par défaut : uniquement les variables du design. */
+  --color-*: initial;
+
+  /* Design tokens */
+  --color-page: var(--bg-page);
+  --color-surface: var(--bg-surface);
+  --color-muted: var(--bg-muted);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-fg: var(--text);
+  --color-fg-secondary: var(--text-secondary);
+  --color-on-accent: var(--text-on-accent);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-pressed: var(--accent-pressed);
+  --color-accent-soft: var(--accent-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-info: var(--info);
+  --color-info-soft: var(--info-soft);
+  --color-overlay: var(--overlay);
+
+  /* shadcn/ui names */
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-destructive: var(--destructive);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+}
+
+@theme {
+  --font-sans: 'Inter Variable', 'Inter', ui-sans-serif, system-ui, -apple-system, sans-serif;
+
+  /* Typographie — docs/DESIGN.md §2 */
+  --text-display: 26px;
+  --text-display--line-height: 32px;
+  --text-display--letter-spacing: -0.5px;
+  --text-display--font-weight: 600;
+
+  --text-title-1: 20px;
+  --text-title-1--line-height: 28px;
+  --text-title-1--letter-spacing: -0.3px;
+  --text-title-1--font-weight: 600;
+
+  --text-title-2: 15px;
+  --text-title-2--line-height: 22px;
+  --text-title-2--letter-spacing: -0.1px;
+  --text-title-2--font-weight: 600;
+
+  --text-body: 13px;
+  --text-body--line-height: 20px;
+
+  --text-small: 12px;
+  --text-small--line-height: 16px;
+
+  --text-caption: 11px;
+  --text-caption--line-height: 14px;
+  --text-caption--letter-spacing: 0.2px;
+  --text-caption--font-weight: 500;
+
+  /* Rayons — docs/DESIGN.md §3 */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+
+  /* Ombres très légères (fenêtres, menus, cartes en déplacement) */
+  --shadow-menu: 0 4px 16px -4px rgb(0 0 0 / 0.12), 0 1px 3px rgb(0 0 0 / 0.06);
+  --shadow-dialog: 0 24px 48px -12px rgb(0 0 0 / 0.25);
+
+  /* Mise en page — docs/DESIGN.md §4 */
+  --breakpoint-md: 768px;
+  --breakpoint-lg: 1024px;
+}
+
+@layer base {
+  *,
+  ::before,
+  ::after {
+    border-color: var(--border);
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    @apply bg-page font-sans text-body text-fg antialiased;
+    font-feature-settings: 'cv11', 'ss01';
+  }
+
+  /* Focus clavier : anneau 3 px --info à l'extérieur */
+  :focus-visible {
+    outline: 3px solid var(--info);
+    outline-offset: 2px;
+  }
+}
+
+/* Texte fort (13/20, 500) */
+@utility text-body-strong {
+  font-size: 13px;
+  line-height: 20px;
+  font-weight: 500;
+}
+
+/*
+ * Cibles tactiles ≥ 44 px sans changer le visuel : on agrandit la zone
+ * cliquable avec un pseudo-élément invisible sur les écrans tactiles.
+ */
+@utility touch-target {
+  position: relative;
+  @media (pointer: coarse) {
+    &::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: max(100%, 44px);
+      height: max(100%, 44px);
+      transform: translate(-50%, -50%);
+    }
+  }
+}
+
+@utility pb-safe {
+  padding-bottom: env(safe-area-inset-bottom);
+}
