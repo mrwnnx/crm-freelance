@@ -14,30 +14,42 @@ import { SettingsPage } from '@/features/settings/SettingsPage'
 import { TodayPage } from '@/features/today/TodayPage'
 
 import { AppLayout } from './AppLayout'
+import { PublicOnly, RequireAuth } from './AuthGuard'
 import { AuthLayout } from './AuthLayout'
 
-/** Routes de docs/SPEC_MVP.md §3. La garde d'authentification arrive en phase 2. */
+/** Routes de docs/SPEC_MVP.md §3. */
 export const routes: RouteObject[] = [
   {
     element: <AuthLayout />,
     children: [
-      { path: '/connexion', element: <LoginPage /> },
-      { path: '/inscription', element: <SignupPage /> },
-      { path: '/verifie-ton-email', element: <CheckEmailPage /> },
-      { path: '/mot-de-passe-oublie', element: <ForgotPasswordPage /> },
+      {
+        element: <PublicOnly />,
+        children: [
+          { path: '/connexion', element: <LoginPage /> },
+          { path: '/inscription', element: <SignupPage /> },
+          { path: '/verifie-ton-email', element: <CheckEmailPage /> },
+          { path: '/mot-de-passe-oublie', element: <ForgotPasswordPage /> },
+        ],
+      },
+      // Accessible avec la session de récupération créée par le lien reçu par email.
       { path: '/nouveau-mot-de-passe', element: <ResetPasswordPage /> },
     ],
   },
   {
-    element: <AppLayout />,
+    element: <RequireAuth />,
     children: [
-      { path: '/', element: <TodayPage /> },
-      { path: '/pipeline', element: <PipelinePage /> },
-      { path: '/contacts', element: <ContactsPage /> },
-      { path: '/contacts/:id', element: <ContactDetailPage /> },
-      { path: '/opportunites/:id', element: <OpportunityDetailPage /> },
-      { path: '/reglages', element: <SettingsPage /> },
-      { path: '*', element: <NotFoundPage /> },
+      {
+        element: <AppLayout />,
+        children: [
+          { path: '/', element: <TodayPage /> },
+          { path: '/pipeline', element: <PipelinePage /> },
+          { path: '/contacts', element: <ContactsPage /> },
+          { path: '/contacts/:id', element: <ContactDetailPage /> },
+          { path: '/opportunites/:id', element: <OpportunityDetailPage /> },
+          { path: '/reglages', element: <SettingsPage /> },
+          { path: '*', element: <NotFoundPage /> },
+        ],
+      },
     ],
   },
 ]
