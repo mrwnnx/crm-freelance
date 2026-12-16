@@ -1,0 +1,151 @@
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+
+import { createActivity, listActivities } from '@/data/activities'
+import { createContact, type ContactInput } from '@/data/contacts'
+import {
+  createOpportunity,
+  deleteOpportunity,
+  getOpportunity,
+  listOpportunities,
+  moveOpportunityToStage,
+  updateOpportunity,
+  type OpportunityInput,
+  type OpportunityPatch,
+  type OpportunityWithContact,
+} from '@/data/opportunities'
+import { applyStageMove } from '@/domain/probability'
+import { queryKeys } from '@/lib/queryKeys'
+import type { Opportunity, Stage } from '@/types/database'
+
+export function useOpportunities() {
+  return useQuery({ queryKey: queryKeys.opportunities, queryFn: listOpportunities })
+}
+
+export function useOpportunity(id: string) {
+  return useQuery({ queryKey: queryKeys.opportunity(id), queryFn: () => getOpportunity(id) })
+}
+
+export function useOpportunityActivities(id: string) {
+  return useQuery({
+    queryKey: queryKeys.opportunityActivities(id),
+    queryFn: () => listActivities({ opportunityId: id }),
+  })
+}
+
+export type CreateOpportunityInput = Omit<OpportunityInput, 'contact_id'> & {
+  /** Contact existant, ou nom d'un contact à créer à la volée. */
+  contact: { id: string } | { newName: string }
+  /** Note de l'activité « Opportunité créée » (ex. « Étape Prospect · 10 % »). */
+  createdNote: string
+}
+
+/** Crée (si besoin) le contact, puis l'opportunité et l'activité « Opportunité créée ». */
+export function useCreateOpportunity() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: async ({ contact, createdNote, ...input }: CreateOpportunityInput) => {
+      let contactId: string
+      if ('id' in contact) {
+        contactId = contact.id
+      } else {
+        const created = await createContact({
+          name: contact.newName,
+          source: 'autre',
+        } satisfies ContactInput)
+        contactId = created.id
+      }
+      const opportunity = await createOpportunity({ ...input, contact_id: contactId })
+      await createActivity({
+        contact_id: contactId,
+        opportunity_id: opportunity.id,
+        type: 'created',
+        note: createdNote,
+        auto: true,
+      })
+      return opportunity
+    },
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: queryKeys.opportunities })
+      void queryClient.invalidateQueries({ queryKey: queryKeys.contacts })
+      void queryClient.invalidateQueries({ queryKey: queryKeys.activities })
+    },
+  })
+}
+
+function patchCaches(
+  queryClient: ReturnType<typeof useQueryClient>,
+  id: string,
+  update: (o: OpportunityWithContact) => OpportunityWithContact,
+) {
+  queryClient.setQueryData<OpportunityWithContact[]>(queryKeys.opportunities, (list) =>
+    list?.map((o) => (o.id === id ? update(o) : o)),
+  )
+  queryClient.setQueryData<OpportunityWithContact | null>(queryKeys.opportunity(id), (o) =>
+    o ? update(o) : o,
+  )
+}
+
+/** Mise à jour d'un ou plusieurs champs (jamais l'étape). */
+export function useUpdateOpportunity(id: string) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (patch: OpportunityPatch) => updateOpportunity(id, patch),
+    onSuccess: (saved: Opportunity) => {
+      patchCaches(queryClient, id, (o) => ({ ...o, ...saved }))
+      void queryClient.invalidateQueries({ queryKey: queryKeys.opportunities })
+    },
+  })
+}
+
+export function useDeleteOpportunity() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (id: string) => deleteOpportunity(id),
+    onSuccess: (_data, id) => {
+      queryClient.removeQueries({ queryKey: queryKeys.opportunity(id) })
+      void queryClient.invalidateQueries({ queryKey: queryKeys.opportunities })
+      void queryClient.invalidateQueries({ queryKey: queryKeys.contacts })
+      void queryClient.invalidateQueries({ queryKey: queryKeys.activities })
+    },
+  })
+}
+
+type MoveVars = { opportunity: Opportunity; from: Stage; to: Stage }
+
+/**
+ * Change d'étape : mise à jour optimiste (mêmes règles que la fonction SQL),
+ * puis appel à move_opportunity_to_stage. En cas d'erreur, retour à l'état initial.
+ */
+export function useMoveOpportunity() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: ({ opportunity, to }: MoveVars) => moveOpportunityToStage(opportunity.id, to.id),
+    onMutate: async ({ opportunity, from, to }) => {
+      await queryClient.cancelQueries({ queryKey: queryKeys.opportunities })
+      const previousList = queryClient.getQueryData<OpportunityWithContact[]>(
+        queryKeys.opportunities,
+      )
+      const previousOne = queryClient.getQueryData<OpportunityWithContact | null>(
+        queryKeys.opportunity(opportunity.id),
+      )
+      const now = new Date().toISOString()
+      patchCaches(queryClient, opportunity.id, (o) => ({
+        ...applyStageMove(o, from, to),
+        stage_id: to.id,
+        won_at: to.kind === 'won' ? now : null,
+        lost_at: to.kind === 'lost' ? now : null,
+      }))
+      return { previousList, previousOne }
+    },
+    onError: (_err, { opportunity }, context) => {
+      if (!context) return
+      queryClient.setQueryData(queryKeys.opportunities, context.previousList)
+      queryClient.setQueryData(queryKeys.opportunity(opportunity.id), context.previousOne)
+    },
+    onSettled: () => {
+      void queryClient.invalidateQueries({ queryKey: queryKeys.opportunities })
+      void queryClient.invalidateQueries({ queryKey: queryKeys.contacts })
+      void queryClient.invalidateQueries({ queryKey: queryKeys.activities })
+    },
+  })
+}
