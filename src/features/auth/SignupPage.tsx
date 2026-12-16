@@ -30,8 +30,9 @@ export function SignupPage() {
   const onSubmit = async (values: Values) => {
     setError(null)
     try {
-      await signUp(values.firstName, values.email, values.password)
-      navigate('/verifie-ton-email', { state: { email: values.email } })
+      const { needsConfirmation } = await signUp(values.firstName, values.email, values.password)
+      if (needsConfirmation) navigate('/verifie-ton-email', { state: { email: values.email } })
+      else navigate('/', { replace: true })
     } catch (err) {
       setError(translateAuthError(err))
     }

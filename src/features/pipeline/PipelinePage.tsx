@@ -177,7 +177,7 @@ export function PipelinePage() {
             onValueChange={setQuery}
             placeholder={t.searchPlaceholder}
             aria-label={t.searchLabel}
-            className="w-full md:w-60"
+            className="w-full md:w-72"
           />
           {isDesktop && (
             <>

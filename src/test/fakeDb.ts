@@ -149,7 +149,7 @@ export const fakeAuth = {
   getSession: vi.fn(async () => db.session),
   onAuthStateChange: vi.fn(() => () => {}),
   signIn: vi.fn(async () => {}),
-  signUp: vi.fn(async () => {}),
+  signUp: vi.fn(async () => ({ needsConfirmation: true })),
   resendSignupEmail: vi.fn(async () => {}),
   sendPasswordReset: vi.fn(async () => {}),
   updatePassword: vi.fn(async () => {}),

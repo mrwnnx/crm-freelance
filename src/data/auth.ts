@@ -24,8 +24,15 @@ export async function signIn(email: string, password: string) {
   if (error) throw error
 }
 
-/** Lève `user_already_exists` si l'email est déjà inscrit (Supabase renvoie alors un faux utilisateur). */
-export async function signUp(firstName: string, email: string, password: string) {
+/**
+ * Lève `user_already_exists` si l'email est déjà inscrit (Supabase renvoie alors un faux utilisateur).
+ * `needsConfirmation` vaut false quand le projet ne demande pas de confirmer l'email (session ouverte).
+ */
+export async function signUp(
+  firstName: string,
+  email: string,
+  password: string,
+): Promise<{ needsConfirmation: boolean }> {
   const { data, error } = await supabase.auth.signUp({
     email,
     password,
@@ -35,6 +42,7 @@ export async function signUp(firstName: string, email: string, password: string)
   if (data.user && data.user.identities?.length === 0) {
     throw Object.assign(new Error('User already registered'), { code: 'user_already_exists' })
   }
+  return { needsConfirmation: !data.session }
 }
 
 export async function resendSignupEmail(email: string) {
