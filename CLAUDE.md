@@ -7,7 +7,8 @@ Tu développes **CRM Freelance**, un CRM minimaliste pour freelances (designers,
 2. `docs/DESIGN.md` — tokens (couleurs, typo, espacements), composants, règles visuelles, liens Figma.
 3. `docs/ecrans/` — captures Figma de chaque écran du MVP. Reproduis-les fidèlement.
 4. `supabase/migrations/` — schéma de la base. Ne jamais modifier une migration déjà appliquée : en créer une nouvelle.
-5. `docs/SPEC_V1_COMPLETE_reference.md` — ancienne spec complète (version sans serveur). **Seulement** pour les règles des fonctionnalités futures ; elle ne décrit PAS l'architecture actuelle (plus de Dexie/IndexedDB, plus de sauvegarde JSON).
+5. `docs/SPEC_V2.md` — périmètre et règles de la V2 (« relancer mieux, gagner plus »), phases V2.1 à V2.4.
+6. `docs/SPEC_V1_COMPLETE_reference.md` — ancienne spec complète (version sans serveur). **Seulement** pour les règles des fonctionnalités futures ; elle ne décrit PAS l'architecture actuelle (plus de Dexie/IndexedDB, plus de sauvegarde JSON).
 
 ## Stack (ne pas changer sans demander)
 Vite + React 19 + TypeScript strict · React Router 7 · Tailwind CSS 4 · shadcn/ui · lucide-react · Supabase (`@supabase/supabase-js` v2 : Auth + Postgres + RLS) · TanStack Query 5 · react-hook-form + zod · @dnd-kit · date-fns (locale `fr`) · Vitest + Testing Library · Playwright · pnpm · Node 22 · déploiement Vercel.

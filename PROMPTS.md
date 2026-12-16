@@ -93,3 +93,37 @@ Tout vert, puis commit et push sur `phase-6-finitions`. Donne-moi une checklist 
 Lis CLAUDE.md. Bug : [décris ce que tu fais, ce que tu vois, ce que tu attendais, sur quel écran et quel appareil].
 Trouve la cause, corrige-la, ajoute un test qui l'aurait détecté, puis commit et push sur une branche `fix-…`.
 ```
+
+---
+
+# V2 — « Relancer mieux, gagner plus »
+
+Avant de tester la V2 : colle `supabase/migrations/0002_v2.sql` dans Supabase (SQL Editor → New query → Run), une seule fois.
+
+## Prompt V2.1 — Modèles de messages
+
+```
+Lis CLAUDE.md et docs/SPEC_V2.md (§2, §3.1). Réalise uniquement la PHASE V2.1 : domain/templates.ts (rendu des variables, liens wa.me et mailto) testé à 100 %, couche data + hooks des modèles, fenêtre « Envoyer un message » (choix du modèle, texte éditable, ouverture WhatsApp/email, échange enregistré, prochaine relance proposée) branchée sur Aujourd'hui et les deux fiches, écran Réglages → Modèles de messages (créer, modifier, dupliquer, supprimer, réordonner, insertion de variables, aperçu).
+Tout vert, puis commit et push sur `v2-1-modeles`.
+```
+
+## Prompt V2.2 — Appli installable et rappels
+
+```
+Lis CLAUDE.md et docs/SPEC_V2.md (§3.2). Réalise uniquement la PHASE V2.2 : manifest + icônes, service worker écrit à la main (pas de cache des appels Supabase), pastille du nombre de relances en retard sur l'icône, rappel du jour à l'ouverture (notification si autorisée), carte « Installer l'appli » dans Réglages (Android/ordinateur + instructions iPhone).
+Tout vert, puis commit et push sur `v2-2-installable`.
+```
+
+## Prompt V2.3 — Tableau de bord
+
+```
+Lis CLAUDE.md et docs/SPEC_V2.md (§3.3). Réalise uniquement la PHASE V2.3 : domain/goals.ts et domain/dashboard.ts testés à 100 %, page /tableau-de-bord (période, CA signé, CA en cours pondéré, conversion, sources, relances en retard, barre d'objectif avec repères, TJM), réglages Objectif et charges, carte Objectif compacte sur Aujourd'hui, entrée de navigation.
+Tout vert, puis commit et push sur `v2-3-tableau-de-bord`.
+```
+
+## Prompt V2.4 — Pipeline personnalisable, perte, import
+
+```
+Lis CLAUDE.md et docs/SPEC_V2.md (§3.4). Réalise uniquement la PHASE V2.4 : Réglages → Étapes du pipeline (renommer, probabilité, ajouter, réordonner avec reorder_stages, supprimer si vide), raison de perte + rappel à 6 mois et opportunités perdues à recontacter sur Aujourd'hui, import CSV de contacts (domain/csv.ts testé à 100 %, correspondance des colonnes, aperçu, doublons, modèle téléchargeable), parcours E2E V2.
+Tout vert, puis commit et push sur `v2-4-pipeline`.
+```
