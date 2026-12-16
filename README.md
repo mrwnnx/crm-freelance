@@ -4,7 +4,26 @@ Un CRM minimaliste pour les freelances (designers, développeurs…) : tes **con
 
 Offert par [Space Academy](https://thespace.academy) aux participants de la masterclass vente (26–27 décembre 2026). Code open source sous licence MIT.
 
-> **État actuel : phase 1 (socle).** L'application est navigable mais les écrans sont encore vides. Le détail des phases est dans [`docs/SPEC_MVP.md`](docs/SPEC_MVP.md) §9.
+**Démo :** _lien Vercel à ajouter après le premier déploiement_ (crée ton compte gratuit, tes données ne sont visibles que par toi).
+
+![Écran Aujourd'hui : relances en retard, du jour et de la semaine](docs/captures/aujourdhui.png)
+
+| Pipeline (glisser-déposer) | Fiche opportunité, thème sombre |
+| --- | --- |
+| ![Pipeline en colonnes](docs/captures/pipeline.png) | ![Fiche opportunité en thème sombre](docs/captures/opportunite-sombre.png) |
+
+| Sur téléphone | |
+| --- | --- |
+| ![Aujourd'hui sur téléphone](docs/captures/mobile-aujourdhui.png) | ![Pipeline sur téléphone](docs/captures/mobile-pipeline.png) |
+
+_Les captures utilisent des données d'exemple._
+
+## Ce que fait l'application
+
+- **Aujourd'hui** : les relances en retard, du jour et de la semaine. « Fait » enregistre l'échange et propose la prochaine relance ; « Reporter » la décale. WhatsApp et email en un clic.
+- **Pipeline** : tes opportunités par étape (Prospect → Premier échange → Devis envoyé → Négociation → Gagné / Perdu), à déplacer à la souris, au doigt ou au clavier. Une opportunité gagnée fait passer le contact en « Client ».
+- **Contacts** : recherche, filtre Clients / Prospects, détection des doublons, fiche avec opportunités et historique des échanges.
+- **Réglages** : prénom, devise par défaut (DT par défaut), délai de relance, thème clair / sombre / système.
 
 ## Stack
 
@@ -48,6 +67,7 @@ L'application s'ouvre sur http://localhost:5173.
 | `pnpm format` | Formate le code avec Prettier |
 | `pnpm typecheck` | Vérification TypeScript |
 | `pnpm test` | Tests unitaires (Vitest) |
+| `pnpm test:e2e` | Parcours de bout en bout (Playwright), voir ci-dessous |
 
 Avant chaque pull request : `pnpm lint && pnpm typecheck && pnpm test && pnpm build` doit passer. La CI GitHub Actions lance les mêmes commandes.
 
@@ -64,6 +84,21 @@ La clé *anon* est publique par conception : la sécurité repose sur la Row Lev
 
 La base se crée en collant `supabase/migrations/0001_init.sql` dans l'éditeur SQL de Supabase (voir [`LISEZ-MOI.md`](LISEZ-MOI.md)).
 
+## Tests de bout en bout
+
+`e2e/journeys.spec.ts` rejoue les deux parcours de [`docs/SPEC_MVP.md`](docs/SPEC_MVP.md) §8 dans un vrai navigateur :
+
+1. inscription → créer un contact → créer une opportunité → la déplacer jusqu'à Gagné → le contact devient Client ;
+2. relance en retard → « Fait » → nouvelle relance dans 3 jours.
+
+Ils créent de vrais comptes : utilise un **projet Supabase de test**, jamais celui de production. Dans ce projet de test, désactive la confirmation d'email (*Authentication → Sign In / Providers → Email → Confirm email*), puis :
+
+```bash
+E2E_SUPABASE_URL=https://xxxx.supabase.co E2E_SUPABASE_ANON_KEY=ta-cle-anon pnpm test:e2e
+```
+
+Sans ces deux variables, les tests sont marqués « skip » (c'est le cas dans la CI).
+
 ## Déploiement
 
 Vercel détecte Vite automatiquement ; `vercel.json` renvoie toutes les routes vers `index.html` (application monopage). Chaque merge sur `main` redéploie l'application.
@@ -77,12 +112,25 @@ src/
   components/ui composants shadcn adaptés au design (Button, Dialog, Sheet…)
   features/     un dossier par écran (auth, today, pipeline, contacts…)
   i18n/fr.ts    tous les textes de l'interface
+  data/         seul endroit qui appelle Supabase
+  domain/       règles métier pures et testées (montants, relances, probabilités…)
   lib/          utilitaires (cn, client TanStack Query…)
+e2e/            parcours Playwright
 docs/           spécification, design system et captures Figma
 supabase/       migrations SQL
 ```
 
-Règles du projet pour contribuer (et pour Claude Code) : voir [`CLAUDE.md`](CLAUDE.md).
+## Contribuer
+
+Les contributions sont bienvenues, surtout de la part des participants de la masterclass.
+
+1. Ouvre une *issue* pour décrire le bug ou l'idée (écran, appareil, ce que tu attendais).
+2. *Fork* le dépôt, crée une branche (`fix-…` ou `feature-…`).
+3. Respecte les règles de [`CLAUDE.md`](CLAUDE.md) : textes d'interface en français dans `src/i18n/fr.ts` (tutoiement), couleurs uniquement via les variables CSS de [`docs/DESIGN.md`](docs/DESIGN.md), accès aux données seulement via `src/data/` et les hooks `src/features/*/hooks.ts`, montants en entiers (unités mineures).
+4. Ajoute un test qui couvre ton changement ; `src/domain/` doit rester couvert à 100 %.
+5. Vérifie que `pnpm lint && pnpm typecheck && pnpm test && pnpm build` passe, puis ouvre une *pull request*.
+
+Ne modifie jamais une migration déjà appliquée dans `supabase/migrations/` : ajoutes-en une nouvelle.
 
 ## Licence
 

@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 
 import * as auth from '@/data/auth'
 import { db } from '@/test/fakeDb'
+import { fakeSession } from '@/test/session'
 import { renderApp } from '@/test/renderApp'
 
 beforeEach(() => {
@@ -66,6 +67,23 @@ describe('SignupPage', () => {
     ).toBeInTheDocument()
     expect(router.state.location.pathname).toBe('/verifie-ton-email')
     expect(auth.signUp).toHaveBeenCalledWith('Sarra', 'sarra@exemple.tn', 'motdepasse')
+  })
+
+  it('opens the app directly when the project does not ask to confirm the email', async () => {
+    vi.mocked(auth.signUp).mockImplementationOnce(async () => {
+      const session = fakeSession()
+      db.session = session
+      const listener = vi.mocked(auth.onAuthStateChange).mock.lastCall?.[0]
+      listener?.('SIGNED_IN', session)
+      return { needsConfirmation: false }
+    })
+    const { router } = renderApp('/inscription')
+    await userEvent.type(await screen.findByLabelText('Prénom'), 'Sarra')
+    await userEvent.type(screen.getByLabelText('Email'), 'sarra@exemple.tn')
+    await userEvent.type(screen.getByLabelText('Mot de passe'), 'motdepasse')
+    await userEvent.click(screen.getByRole('button', { name: 'Créer mon compte' }))
+    expect(await screen.findByRole('heading', { name: /Bonjour/ })).toBeInTheDocument()
+    expect(router.state.location.pathname).toBe('/')
   })
 })
 
