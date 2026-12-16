@@ -2,14 +2,11 @@ import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 
 import * as auth from '@/data/auth'
+import { db } from '@/test/fakeDb'
 import { renderApp } from '@/test/renderApp'
 
-vi.mock('@/data/auth')
-vi.mock('@/data/profile')
-
 beforeEach(() => {
-  vi.mocked(auth.getSession).mockResolvedValue(null)
-  vi.mocked(auth.onAuthStateChange).mockReturnValue(() => {})
+  db.session = null
 })
 
 describe('LoginPage', () => {
@@ -37,7 +34,6 @@ describe('LoginPage', () => {
     vi.mocked(auth.signIn).mockRejectedValue(
       Object.assign(new Error('Email not confirmed'), { code: 'email_not_confirmed' }),
     )
-    vi.mocked(auth.resendSignupEmail).mockResolvedValue()
     renderApp('/connexion')
     await userEvent.type(await screen.findByLabelText('Email'), 'a@b.tn')
     await userEvent.type(screen.getByLabelText('Mot de passe'), 'secret123')
@@ -60,7 +56,6 @@ describe('SignupPage', () => {
   })
 
   it('goes to "check your email" after signing up', async () => {
-    vi.mocked(auth.signUp).mockResolvedValue()
     const { router } = renderApp('/inscription')
     await userEvent.type(await screen.findByLabelText('Prénom'), 'Sarra')
     await userEvent.type(screen.getByLabelText('Email'), 'sarra@exemple.tn')
@@ -76,7 +71,6 @@ describe('SignupPage', () => {
 
 describe('ForgotPasswordPage', () => {
   it('confirms the link was sent', async () => {
-    vi.mocked(auth.sendPasswordReset).mockResolvedValue()
     renderApp('/mot-de-passe-oublie')
     await userEvent.type(await screen.findByLabelText('Email'), 'a@b.tn')
     await userEvent.click(screen.getByRole('button', { name: 'Envoyer le lien' }))

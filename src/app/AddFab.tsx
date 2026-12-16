@@ -1,5 +1,6 @@
 import { Briefcase, Plus, UserPlus } from 'lucide-react'
 import { useState } from 'react'
+import { useNavigate } from 'react-router'
 import { toast } from 'sonner'
 
 import {
@@ -11,41 +12,59 @@ import {
   SheetTitle,
   SheetTrigger,
 } from '@/components/ui/sheet'
+import { ContactFormDialog } from '@/features/contacts/ContactFormDialog'
 import { fr } from '@/i18n/fr'
 import { cn } from '@/lib/utils'
 
 /** Bouton flottant « + » noir 56 px en bas à droite, mobile uniquement. */
 export function AddFab({ className }: { className?: string }) {
+  const navigate = useNavigate()
   const [open, setOpen] = useState(false)
+  const [creating, setCreating] = useState<'contact' | null>(null)
 
-  // Les fenêtres de création arrivent en phases 3 et 4.
-  const choose = () => {
+  const choose = (what: 'contact' | 'opportunity') => {
     setOpen(false)
-    toast(fr.common.comingSoon)
+    if (what === 'contact') setCreating('contact')
+    else toast(fr.common.comingSoon)
   }
 
   return (
-    <Sheet open={open} onOpenChange={setOpen}>
-      <SheetTrigger
-        aria-label={fr.nav.add}
-        className={cn(
-          'fixed right-4 bottom-[calc(64px+16px+env(safe-area-inset-bottom))] z-40 flex size-14 cursor-pointer items-center justify-center rounded-full bg-accent text-on-accent shadow-dialog transition-transform hover:bg-accent-hover active:scale-95',
-          className,
-        )}
-      >
-        <Plus className="size-6" strokeWidth={2} aria-hidden />
-      </SheetTrigger>
-      <SheetContent side="bottom">
-        <SheetHeader>
-          <SheetTitle>{fr.nav.addTitle}</SheetTitle>
-          <SheetDescription>{fr.nav.addSubtitle}</SheetDescription>
-        </SheetHeader>
-        <SheetBody className="gap-2">
-          <FabChoice icon={UserPlus} label={fr.nav.newContact} onClick={choose} />
-          <FabChoice icon={Briefcase} label={fr.nav.newOpportunity} onClick={choose} />
-        </SheetBody>
-      </SheetContent>
-    </Sheet>
+    <>
+      <Sheet open={open} onOpenChange={setOpen}>
+        <SheetTrigger
+          aria-label={fr.nav.add}
+          className={cn(
+            'fixed right-4 bottom-[calc(64px+16px+env(safe-area-inset-bottom))] z-40 flex size-14 cursor-pointer items-center justify-center rounded-full bg-accent text-on-accent shadow-dialog transition-transform hover:bg-accent-hover active:scale-95',
+            className,
+          )}
+        >
+          <Plus className="size-6" strokeWidth={2} aria-hidden />
+        </SheetTrigger>
+        <SheetContent side="bottom">
+          <SheetHeader>
+            <SheetTitle>{fr.nav.addTitle}</SheetTitle>
+            <SheetDescription>{fr.nav.addSubtitle}</SheetDescription>
+          </SheetHeader>
+          <SheetBody className="gap-2">
+            <FabChoice
+              icon={UserPlus}
+              label={fr.nav.newContact}
+              onClick={() => choose('contact')}
+            />
+            <FabChoice
+              icon={Briefcase}
+              label={fr.nav.newOpportunity}
+              onClick={() => choose('opportunity')}
+            />
+          </SheetBody>
+        </SheetContent>
+      </Sheet>
+      <ContactFormDialog
+        open={creating === 'contact'}
+        onOpenChange={(o) => setCreating(o ? 'contact' : null)}
+        onSaved={(c) => navigate(`/contacts/${c.id}`)}
+      />
+    </>
   )
 }
 
