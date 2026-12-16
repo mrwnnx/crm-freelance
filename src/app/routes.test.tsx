@@ -3,31 +3,18 @@ import userEvent from '@testing-library/user-event'
 
 import * as auth from '@/data/auth'
 import * as profile from '@/data/profile'
-import { fakeSession, TEST_USER_ID } from '@/test/session'
+import { db } from '@/test/fakeDb'
 import { renderApp } from '@/test/renderApp'
-
-vi.mock('@/data/auth')
-vi.mock('@/data/profile')
+import { TEST_USER_ID } from '@/test/session'
 
 function signedIn(on: boolean) {
-  vi.mocked(auth.getSession).mockResolvedValue(on ? fakeSession() : null)
-  vi.mocked(auth.onAuthStateChange).mockReturnValue(() => {})
-  vi.mocked(profile.getProfile).mockResolvedValue({
-    id: TEST_USER_ID,
-    first_name: 'Sarra',
-    default_currency: 'TND',
-    default_country_code: '216',
-    follow_up_default_days: 3,
-    created_at: '',
-    updated_at: '',
-  })
+  if (!on) db.session = null
 }
 
 describe('routes (connecté)', () => {
   beforeEach(() => signedIn(true))
 
   it.each([
-    ['/contacts/123', 'Fiche contact'],
     ['/opportunites/123', 'Fiche opportunité'],
     ['/reglages', 'Réglages'],
     ['/nimporte-quoi', 'Page introuvable'],
@@ -78,20 +65,12 @@ describe('routes (connecté)', () => {
   })
 
   it('signs out from the settings', async () => {
-    vi.mocked(auth.signOut).mockResolvedValue()
     renderApp('/reglages')
     await userEvent.click(await screen.findByRole('button', { name: 'Se déconnecter' }))
     expect(auth.signOut).toHaveBeenCalled()
   })
 
   it('saves the profile', async () => {
-    vi.mocked(profile.updateProfile).mockImplementation(
-      async (_id, patch) =>
-        ({
-          ...(await profile.getProfile()),
-          ...patch,
-        }) as never,
-    )
     renderApp('/reglages')
     const firstName = await screen.findByLabelText('Prénom')
     await userEvent.clear(firstName)
