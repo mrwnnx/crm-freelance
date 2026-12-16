@@ -1,6 +1,8 @@
 import { NavLink, useLocation } from 'react-router'
 
 import { Avatar } from '@/components/Avatar'
+import { useAuth } from '@/features/auth/authContext'
+import { useProfile } from '@/features/settings/hooks'
 import { Logo } from '@/components/Logo'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { fr } from '@/i18n/fr'
@@ -78,15 +80,23 @@ function SidebarLink({ item, badge }: { item: NavItem; badge?: number }) {
   )
 }
 
-/** Prénom + email de l'utilisateur (branché sur l'authentification en phase 2). */
+/** Prénom + email de l'utilisateur ; ouvre les réglages. */
 function SidebarProfile() {
-  const name = fr.nav.account
+  const { user } = useAuth()
+  const { data: profile } = useProfile()
+  const email = user?.email ?? ''
+  const name = profile?.first_name || email || fr.nav.account
   return (
-    <div className="mt-2 flex items-center justify-center gap-2.5 border-t border-border pt-3 lg:justify-start lg:px-2">
+    <NavLink
+      to="/reglages"
+      aria-label={`${fr.nav.account} : ${name}`}
+      className="mt-2 flex items-center justify-center gap-2.5 rounded-md border-t border-border pt-3 pb-1 lg:justify-start lg:px-2"
+    >
       <Avatar name={name} />
-      <div className="hidden min-w-0 lg:block">
-        <p className="truncate text-body-strong text-fg">{name}</p>
-      </div>
-    </div>
+      <span className="hidden min-w-0 flex-1 lg:block">
+        <span className="block truncate text-body-strong text-fg">{name}</span>
+        {email && <span className="block truncate text-small text-fg-secondary">{email}</span>}
+      </span>
+    </NavLink>
   )
 }

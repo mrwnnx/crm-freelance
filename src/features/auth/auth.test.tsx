@@ -1,0 +1,92 @@
+import { screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+
+import * as auth from '@/data/auth'
+import { renderApp } from '@/test/renderApp'
+
+vi.mock('@/data/auth')
+vi.mock('@/data/profile')
+
+beforeEach(() => {
+  vi.mocked(auth.getSession).mockResolvedValue(null)
+  vi.mocked(auth.onAuthStateChange).mockReturnValue(() => {})
+})
+
+describe('LoginPage', () => {
+  it('validates the fields', async () => {
+    renderApp('/connexion')
+    await userEvent.click(await screen.findByRole('button', { name: 'Se connecter' }))
+    expect(await screen.findByText('Entre une adresse email valide.')).toBeInTheDocument()
+    expect(screen.getByText('Ce champ est obligatoire.')).toBeInTheDocument()
+    expect(auth.signIn).not.toHaveBeenCalled()
+  })
+
+  it('shows a French error for wrong credentials', async () => {
+    vi.mocked(auth.signIn).mockRejectedValue(
+      Object.assign(new Error('Invalid login credentials'), { code: 'invalid_credentials' }),
+    )
+    renderApp('/connexion')
+    await userEvent.type(await screen.findByLabelText('Email'), 'a@b.tn')
+    await userEvent.type(screen.getByLabelText('Mot de passe'), 'secret123')
+    await userEvent.click(screen.getByRole('button', { name: 'Se connecter' }))
+    expect(await screen.findByText('Email ou mot de passe incorrect.')).toBeInTheDocument()
+    expect(auth.signIn).toHaveBeenCalledWith('a@b.tn', 'secret123')
+  })
+
+  it('offers to resend the email when not confirmed', async () => {
+    vi.mocked(auth.signIn).mockRejectedValue(
+      Object.assign(new Error('Email not confirmed'), { code: 'email_not_confirmed' }),
+    )
+    vi.mocked(auth.resendSignupEmail).mockResolvedValue()
+    renderApp('/connexion')
+    await userEvent.type(await screen.findByLabelText('Email'), 'a@b.tn')
+    await userEvent.type(screen.getByLabelText('Mot de passe'), 'secret123')
+    await userEvent.click(screen.getByRole('button', { name: 'Se connecter' }))
+    await userEvent.click(await screen.findByRole('button', { name: 'Renvoyer l’email' }))
+    expect(auth.resendSignupEmail).toHaveBeenCalledWith('a@b.tn')
+  })
+})
+
+describe('SignupPage', () => {
+  it('requires 8 characters', async () => {
+    renderApp('/inscription')
+    await userEvent.type(await screen.findByLabelText('Prénom'), 'Sarra')
+    await userEvent.type(screen.getByLabelText('Email'), 'sarra@exemple.tn')
+    await userEvent.type(screen.getByLabelText('Mot de passe'), 'court')
+    await userEvent.click(screen.getByRole('button', { name: 'Créer mon compte' }))
+    expect(
+      await screen.findByText('Le mot de passe doit faire au moins 8 caractères.'),
+    ).toBeInTheDocument()
+  })
+
+  it('goes to "check your email" after signing up', async () => {
+    vi.mocked(auth.signUp).mockResolvedValue()
+    const { router } = renderApp('/inscription')
+    await userEvent.type(await screen.findByLabelText('Prénom'), 'Sarra')
+    await userEvent.type(screen.getByLabelText('Email'), 'sarra@exemple.tn')
+    await userEvent.type(screen.getByLabelText('Mot de passe'), 'motdepasse')
+    await userEvent.click(screen.getByRole('button', { name: 'Créer mon compte' }))
+    expect(
+      await screen.findByText(/On a envoyé un lien de confirmation à sarra@exemple.tn/),
+    ).toBeInTheDocument()
+    expect(router.state.location.pathname).toBe('/verifie-ton-email')
+    expect(auth.signUp).toHaveBeenCalledWith('Sarra', 'sarra@exemple.tn', 'motdepasse')
+  })
+})
+
+describe('ForgotPasswordPage', () => {
+  it('confirms the link was sent', async () => {
+    vi.mocked(auth.sendPasswordReset).mockResolvedValue()
+    renderApp('/mot-de-passe-oublie')
+    await userEvent.type(await screen.findByLabelText('Email'), 'a@b.tn')
+    await userEvent.click(screen.getByRole('button', { name: 'Envoyer le lien' }))
+    expect(await screen.findByText(/Si un compte existe pour a@b.tn/)).toBeInTheDocument()
+  })
+})
+
+describe('ResetPasswordPage', () => {
+  it('says the link expired without a recovery session', async () => {
+    renderApp('/nouveau-mot-de-passe')
+    expect(await screen.findByText(/Ce lien a expiré/)).toBeInTheDocument()
+  })
+})
