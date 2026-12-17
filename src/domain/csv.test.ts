@@ -9,6 +9,8 @@ import {
   planImport,
   templateCsv,
 } from './csv'
+import { en } from '@/i18n/en'
+import { fr } from '@/i18n/fr'
 
 describe('detectDelimiter / parseCsv', () => {
   it('detects ; and , outside quotes', () => {
@@ -119,8 +121,23 @@ describe('planImport', () => {
 })
 
 describe('templateCsv / chunk', () => {
-  it('provides a template that maps itself', () => {
-    const [headers] = parseCsv(templateCsv())
+  it.each([
+    ['fr', fr.csv],
+    ['en', en.csv],
+  ])('provides a %s template that maps itself', (_locale, texts) => {
+    const [headers, sample] = parseCsv(templateCsv(texts))
+    expect(guessMapping(headers ?? [])).toEqual({
+      name: 0,
+      company: 1,
+      phone: 2,
+      email: 3,
+      source: 4,
+      notes: 5,
+    })
+    expect(parseSource(sample?.[4] ?? '')).toBe('instagram')
+  })
+  it('still maps the old French template', () => {
+    const [headers] = parseCsv('Nom;Entreprise;Téléphone;Email;Source;Notes\r\n')
     expect(guessMapping(headers ?? [])).toEqual({
       name: 0,
       company: 1,
@@ -130,6 +147,11 @@ describe('templateCsv / chunk', () => {
       notes: 5,
     })
   })
+  it('reads exported source labels in every language', () => {
+    for (const sources of [fr.sources, en.sources]) {
+      for (const [key, label] of Object.entries(sources)) expect(parseSource(label)).toBe(key)
+    }
+  })
   it('splits in batches', () => {
     expect(chunk([1, 2, 3, 4, 5], 2)).toEqual([[1, 2], [3, 4], [5]])
   })
@@ -137,17 +159,20 @@ describe('templateCsv / chunk', () => {
 
 describe('contactsToCsv', () => {
   it('writes a header and one line per contact, escaping when needed', () => {
-    const csv = contactsToCsv([
-      {
-        name: 'Sarra Ben Ali',
-        company: 'Atelier; Lina',
-        phone: '20 123 456',
-        email: null,
-        source: 'Instagram',
-        status: 'Client',
-        notes: 'Dit "oui"\nen janvier',
-      },
-    ])
+    const csv = contactsToCsv(
+      [
+        {
+          name: 'Sarra Ben Ali',
+          company: 'Atelier; Lina',
+          phone: '20 123 456',
+          email: null,
+          source: 'Instagram',
+          status: 'Client',
+          notes: 'Dit "oui"\nen janvier',
+        },
+      ],
+      fr.csv.headers,
+    )
     expect(csv).toBe(
       'Nom;Entreprise;Téléphone;Email;Source;Statut;Notes\r\n' +
         'Sarra Ben Ali;"Atelier; Lina";20 123 456;;Instagram;Client;"Dit ""oui""\nen janvier"\r\n',
@@ -155,19 +180,23 @@ describe('contactsToCsv', () => {
   })
 
   it('can be read back by the importer', () => {
-    const csv = contactsToCsv([
-      {
-        name: 'Youssef',
-        company: null,
-        phone: null,
-        email: 'y@ex.tn',
-        source: 'LinkedIn',
-        status: 'Prospect',
-        notes: null,
-      },
-    ])
+    const csv = contactsToCsv(
+      [
+        {
+          name: 'Youssef',
+          company: null,
+          phone: null,
+          email: 'y@ex.tn',
+          source: 'LinkedIn',
+          status: 'Prospect',
+          notes: null,
+        },
+      ],
+      en.csv.headers,
+    )
     const rows = parseCsv(csv)
     expect(guessMapping(rows[0]!)).toMatchObject({ name: 0, email: 3, source: 4, notes: 6 })
+    expect(rows[0]?.[0]).toBe('Name')
     expect(rows[1]).toEqual(['Youssef', '', '', 'y@ex.tn', 'LinkedIn', 'Prospect', ''])
   })
 })

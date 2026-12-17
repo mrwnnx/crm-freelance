@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 import { Link, type LinkProps } from 'react-router'
 
 import { Callout } from '@/components/Callout'
-import { fr } from '@/i18n/fr'
+import { m } from '@/i18n'
 import { isSupabaseConfigured } from '@/lib/supabase'
 import { cn } from '@/lib/utils'
 
@@ -11,7 +11,7 @@ export function AuthHeader({ title, subtitle }: { title: ReactNode; subtitle?: R
     <div className="mb-5">
       {!isSupabaseConfigured && (
         <Callout tone="danger" className="mb-4">
-          {fr.auth.notConfigured}
+          {m.auth.notConfigured}
         </Callout>
       )}
       <h1 className="text-title-1 text-fg">{title}</h1>

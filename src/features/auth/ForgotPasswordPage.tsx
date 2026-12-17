@@ -8,7 +8,7 @@ import { Field } from '@/components/Field'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { sendPasswordReset } from '@/data/auth'
-import { fr } from '@/i18n/fr'
+import { m } from '@/i18n'
 
 import { AuthHeader, TextLink } from './AuthHeader'
 import { translateAuthError } from './errors'
@@ -17,7 +17,7 @@ import { forgotSchema } from './schemas'
 type Values = z.infer<typeof forgotSchema>
 
 export function ForgotPasswordPage() {
-  const t = fr.auth.forgot
+  const t = m.auth.forgot
   const [error, setError] = useState<string | null>(null)
   const [sentTo, setSentTo] = useState<string | null>(null)
   const {
@@ -44,7 +44,7 @@ export function ForgotPasswordPage() {
       ) : (
         <form onSubmit={handleSubmit(onSubmit)} noValidate className="flex flex-col gap-4">
           {error && <Callout tone="danger">{error}</Callout>}
-          <Field label={fr.auth.email} error={errors.email?.message}>
+          <Field label={m.auth.email} error={errors.email?.message}>
             {(p) => (
               <Input
                 {...p}
@@ -52,7 +52,7 @@ export function ForgotPasswordPage() {
                 type="email"
                 autoComplete="email"
                 inputMode="email"
-                placeholder={fr.auth.emailPlaceholder}
+                placeholder={m.auth.emailPlaceholder}
               />
             )}
           </Field>

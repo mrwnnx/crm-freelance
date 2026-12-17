@@ -9,7 +9,7 @@ import { Field } from '@/components/Field'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { signUp } from '@/data/auth'
-import { fr } from '@/i18n/fr'
+import { m } from '@/i18n'
 
 import { AuthHeader, TextLink } from './AuthHeader'
 import { translateAuthError } from './errors'
@@ -18,7 +18,7 @@ import { signupSchema } from './schemas'
 type Values = z.infer<typeof signupSchema>
 
 export function SignupPage() {
-  const t = fr.auth.signup
+  const t = m.auth.signup
   const navigate = useNavigate()
   const [error, setError] = useState<string | null>(null)
   const {
@@ -43,10 +43,10 @@ export function SignupPage() {
       <AuthHeader title={t.title} subtitle={t.subtitle} />
       <form onSubmit={handleSubmit(onSubmit)} noValidate className="flex flex-col gap-4">
         {error && <Callout tone="danger">{error}</Callout>}
-        <Field label={fr.auth.firstName} error={errors.firstName?.message}>
+        <Field label={m.auth.firstName} error={errors.firstName?.message}>
           {(p) => <Input {...p} {...register('firstName')} autoComplete="given-name" />}
         </Field>
-        <Field label={fr.auth.email} error={errors.email?.message}>
+        <Field label={m.auth.email} error={errors.email?.message}>
           {(p) => (
             <Input
               {...p}
@@ -54,15 +54,11 @@ export function SignupPage() {
               type="email"
               autoComplete="email"
               inputMode="email"
-              placeholder={fr.auth.emailPlaceholder}
+              placeholder={m.auth.emailPlaceholder}
             />
           )}
         </Field>
-        <Field
-          label={fr.auth.password}
-          error={errors.password?.message}
-          help={fr.auth.passwordHelp}
-        >
+        <Field label={m.auth.password} error={errors.password?.message} help={m.auth.passwordHelp}>
           {(p) => (
             <Input {...p} {...register('password')} type="password" autoComplete="new-password" />
           )}

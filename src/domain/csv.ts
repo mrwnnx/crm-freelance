@@ -66,12 +66,41 @@ const normalize = (value: string) =>
     .replace(/[^a-z]/g, '')
 
 const HEADER_ALIASES: Record<ContactField, string[]> = {
-  name: ['nom', 'name', 'nomcomplet', 'fullname', 'contact', 'prenomnom', 'client'],
-  company: ['entreprise', 'societe', 'company', 'organisation', 'organization', 'marque'],
-  phone: ['telephone', 'tel', 'phone', 'mobile', 'portable', 'gsm', 'whatsapp', 'numero'],
-  email: ['email', 'mail', 'courriel', 'adresseemail', 'emailaddress'],
-  source: ['source', 'origine', 'canal', 'provenance'],
-  notes: ['notes', 'note', 'commentaire', 'commentaires', 'remarques', 'description'],
+  name: ['nom', 'name', 'nomcomplet', 'fullname', 'contact', 'prenomnom', 'client', 'contactname'],
+  company: [
+    'entreprise',
+    'societe',
+    'company',
+    'organisation',
+    'organization',
+    'marque',
+    'brand',
+    'business',
+  ],
+  phone: [
+    'telephone',
+    'tel',
+    'phone',
+    'mobile',
+    'portable',
+    'gsm',
+    'whatsapp',
+    'numero',
+    'phonenumber',
+    'number',
+  ],
+  email: ['email', 'mail', 'courriel', 'adresseemail', 'emailaddress', 'emails'],
+  source: ['source', 'origine', 'canal', 'provenance', 'origin', 'channel', 'leadsource'],
+  notes: [
+    'notes',
+    'note',
+    'commentaire',
+    'commentaires',
+    'remarques',
+    'description',
+    'comment',
+    'comments',
+  ],
 }
 
 /** Correspondance pré-remplie d'après les en-têtes. */
@@ -97,6 +126,10 @@ const SOURCE_ALIASES: Record<string, ContactSource> = {
   boucheaoreille: 'bouche_a_oreille',
   bouche_a_oreille: 'bouche_a_oreille',
   recommandation: 'bouche_a_oreille',
+  wordofmouth: 'bouche_a_oreille',
+  referral: 'bouche_a_oreille',
+  website: 'site_web',
+  event: 'evenement',
   siteweb: 'site_web',
   site: 'site_web',
   web: 'site_web',
@@ -185,11 +218,18 @@ export function planImport(input: {
   return plan
 }
 
-/** Contenu du fichier modèle « modele-contacts.csv ». */
-export function templateCsv(): string {
+/** En-têtes et ligne d'exemple, dans la langue de l'interface. */
+export type CsvTexts = {
+  headers: Record<'name' | 'company' | 'phone' | 'email' | 'source' | 'status' | 'notes', string>
+  sample: Record<'name' | 'company' | 'phone' | 'email' | 'source' | 'notes', string>
+}
+
+/** Contenu du fichier modèle d'import. */
+export function templateCsv(texts: CsvTexts): string {
+  const { headers: h, sample: s } = texts
   return [
-    'Nom;Entreprise;Téléphone;Email;Source;Notes',
-    'Nadia Exemple;Mon entreprise;20 000 000;nadia@exemple.tn;Instagram;À relancer en janvier',
+    [h.name, h.company, h.phone, h.email, h.source, h.notes].map(csvCell).join(';'),
+    [s.name, s.company, s.phone, s.email, s.source, s.notes].map(csvCell).join(';'),
     '',
   ].join('\r\n')
 }
@@ -211,9 +251,10 @@ function csvCell(value: string | null): string {
 }
 
 /** Export de la liste des contacts (mêmes colonnes que le modèle d'import, + Statut). */
-export function contactsToCsv(rows: ExportContactRow[]): string {
+export function contactsToCsv(rows: ExportContactRow[], headers: CsvTexts['headers']): string {
+  const h = headers
   const lines = [
-    'Nom;Entreprise;Téléphone;Email;Source;Statut;Notes',
+    [h.name, h.company, h.phone, h.email, h.source, h.status, h.notes].map(csvCell).join(';'),
     ...rows.map((r) =>
       [r.name, r.company, r.phone, r.email, r.source, r.status, r.notes].map(csvCell).join(';'),
     ),

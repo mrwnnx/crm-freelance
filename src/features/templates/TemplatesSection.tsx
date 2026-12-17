@@ -19,7 +19,7 @@ import {
   TEMPLATE_VARIABLES,
 } from '@/domain/templates'
 import { usePreferences } from '@/features/settings/hooks'
-import { fr } from '@/i18n/fr'
+import { getLocale, INTL_LOCALES, m } from '@/i18n'
 import { errorMessage } from '@/lib/errors'
 import type { MessageTemplate, TemplateChannel } from '@/types/database'
 
@@ -31,7 +31,7 @@ import {
   useUpdateTemplate,
 } from './hooks'
 
-const t = fr.templates
+const t = m.templates
 const CHANNELS: TemplateChannel[] = ['whatsapp', 'email']
 
 type Editing = { mode: 'create' } | { mode: 'edit'; template: MessageTemplate }
@@ -255,6 +255,7 @@ function TemplateFormDialog({
     amountMinor: 2_400_000,
     currency: 'TND',
     myFirstName: firstName,
+    intlLocale: INTL_LOCALES[getLocale()],
   }
 
   const insert = (variable: (typeof TEMPLATE_VARIABLES)[number]) => {
@@ -316,10 +317,10 @@ function TemplateFormDialog({
       footer={
         <>
           <Button variant="secondary" onClick={onClose}>
-            {fr.common.cancel}
+            {m.common.cancel}
           </Button>
           <Button type="submit" form={formId} loading={create.isPending || update.isPending}>
-            {fr.common.save}
+            {m.common.save}
           </Button>
         </>
       }

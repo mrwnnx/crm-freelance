@@ -3,6 +3,8 @@ import '@testing-library/jest-dom/vitest'
 import { cleanup } from '@testing-library/react'
 import { afterEach, beforeEach, vi } from 'vitest'
 
+import { setLocale } from '@/i18n'
+
 import { resetDb } from './fakeDb'
 
 // Toutes les fonctions d'accès aux données sont remplacées par un faux backend en mémoire.
@@ -18,6 +20,8 @@ beforeEach(() => {
   // Remet chaque vi.fn() sur son implémentation d'origine (faux backend).
   vi.resetAllMocks()
   resetDb()
+  // Les tests sont écrits en français (jsdom annonce « en-US »).
+  setLocale('fr')
 })
 
 afterEach(() => {

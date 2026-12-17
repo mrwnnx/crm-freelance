@@ -21,26 +21,59 @@ import { useAuth } from '@/features/auth/authContext'
 import { GoalSettingsSection } from '@/features/dashboard/GoalSettingsSection'
 import { StagesSection } from '@/features/pipeline/StagesSection'
 import { TemplatesSection } from '@/features/templates/TemplatesSection'
-import { fr } from '@/i18n/fr'
+import { useChooseLanguage } from '@/features/language/hooks'
+import { LanguageOptions } from '@/features/language/LanguageOptions'
+import { m, messagesFor, tr, useLocale, type Locale } from '@/i18n'
 import { errorMessage } from '@/lib/errors'
 import { cn } from '@/lib/utils'
 
 import { useProfile, useUpdateProfile } from './hooks'
 
 const themeOptions: { value: ThemePreference; label: string; icon: typeof Sun }[] = [
-  { value: 'light', label: fr.theme.light, icon: Sun },
-  { value: 'dark', label: fr.theme.dark, icon: Moon },
-  { value: 'system', label: fr.theme.system, icon: Monitor },
+  {
+    value: 'light',
+    get label() {
+      return m.theme.light
+    },
+    icon: Sun,
+  },
+  {
+    value: 'dark',
+    get label() {
+      return m.theme.dark
+    },
+    icon: Moon,
+  },
+  {
+    value: 'system',
+    get label() {
+      return m.theme.system
+    },
+    icon: Monitor,
+  },
 ]
 
 const schema = z.object({
-  firstName: z.string().trim().min(1, fr.validation.firstNameRequired).max(60),
+  firstName: z
+    .string()
+    .trim()
+    .min(
+      1,
+      tr(() => m.validation.firstNameRequired),
+    )
+    .max(60),
   currency: z.enum(CURRENCIES),
   followUpDays: z.coerce
     .number<string>()
-    .int(fr.validation.daysRange)
-    .min(1, fr.validation.daysRange)
-    .max(60, fr.validation.daysRange),
+    .int(tr(() => m.validation.daysRange))
+    .min(
+      1,
+      tr(() => m.validation.daysRange),
+    )
+    .max(
+      60,
+      tr(() => m.validation.daysRange),
+    ),
 })
 type FormInput = z.input<typeof schema>
 type FormOutput = z.output<typeof schema>
@@ -50,7 +83,7 @@ export function SettingsPage() {
 
   return (
     <>
-      <PageHeader title={fr.pages.settings.title} subtitle={fr.pages.settings.subtitle} />
+      <PageHeader title={m.pages.settings.title} subtitle={m.pages.settings.subtitle} />
       <div className="flex max-w-xl flex-col gap-4">
         {profile.isPending ? (
           <div className="flex justify-center py-10">
@@ -69,6 +102,7 @@ export function SettingsPage() {
         <StagesSection />
         <TemplatesSection />
         <AppSection />
+        <LanguageSection />
         <ThemeSection />
         <AccountSection />
         <LegalFooter className="mt-2" />
@@ -120,37 +154,37 @@ function ProfileForm(defaults: { firstName: string; currency: string; followUpDa
       {
         onSuccess: () => {
           reset({ ...values, followUpDays: String(values.followUpDays) })
-          toast(fr.settings.saved)
+          toast(m.settings.saved)
         },
         onError: (err) => toast.error(errorMessage(err)),
       },
     )
 
   return (
-    <Section title={fr.settings.profile} id="settings-profile">
+    <Section title={m.settings.profile} id="settings-profile">
       <form onSubmit={handleSubmit(onSubmit)} noValidate className="flex flex-col gap-4">
         <div className="grid gap-4 md:grid-cols-2">
-          <Field label={fr.settings.firstName} error={errors.firstName?.message}>
+          <Field label={m.settings.firstName} error={errors.firstName?.message}>
             {(p) => <Input {...p} {...register('firstName')} autoComplete="given-name" />}
           </Field>
-          <Field label={fr.settings.email}>
+          <Field label={m.settings.email}>
             {(p) => <Input {...p} value={user?.email ?? ''} readOnly disabled />}
           </Field>
-          <Field label={fr.settings.currency} error={errors.currency?.message}>
+          <Field label={m.settings.currency} error={errors.currency?.message}>
             {(p) => (
               <NativeSelect {...p} {...register('currency')}>
                 {CURRENCIES.map((c) => (
                   <option key={c} value={c}>
-                    {fr.currencies[c]}
+                    {m.currencies[c]}
                   </option>
                 ))}
               </NativeSelect>
             )}
           </Field>
           <Field
-            label={`${fr.settings.followUpDays} (${fr.settings.days})`}
+            label={`${m.settings.followUpDays} (${m.settings.days})`}
             error={errors.followUpDays?.message}
-            help={fr.settings.followUpDaysHelp}
+            help={m.settings.followUpDaysHelp}
           >
             {(p) => (
               <Input
@@ -167,7 +201,7 @@ function ProfileForm(defaults: { firstName: string; currency: string; followUpDa
         <div className="flex justify-end">
           <Button type="submit" loading={update.isPending} disabled={!isDirty}>
             <Check strokeWidth={2} aria-hidden />
-            {fr.common.save}
+            {m.common.save}
           </Button>
         </div>
       </form>
@@ -178,7 +212,7 @@ function ProfileForm(defaults: { firstName: string; currency: string; followUpDa
 function ThemeSection() {
   const { theme, setTheme } = useTheme()
   return (
-    <Section title={fr.theme.label} id="settings-theme">
+    <Section title={m.theme.label} id="settings-theme">
       {/* Puces de choix : sélectionnée = fond accent-soft + bordure accent */}
       <div role="radiogroup" aria-labelledby="settings-theme" className="flex flex-wrap gap-2">
         {themeOptions.map(({ value, label, icon: Icon }) => {
@@ -207,6 +241,31 @@ function ThemeSection() {
   )
 }
 
+function LanguageSection() {
+  const locale = useLocale()
+  const choose = useChooseLanguage()
+  const onChange = (next: Locale) => {
+    if (next === locale) return
+    choose.mutate(
+      { locale: next, firstChoice: false },
+      {
+        onSuccess: () => toast(messagesFor(next).language.saved),
+        onError: (err) => toast.error(errorMessage(err)),
+      },
+    )
+  }
+  return (
+    <Section title={m.language.label} id="settings-language">
+      <LanguageOptions
+        value={locale}
+        onChange={onChange}
+        labelledBy="settings-language"
+        disabled={choose.isPending}
+      />
+    </Section>
+  )
+}
+
 function AccountSection() {
   const [pending, setPending] = useState(false)
   // Après la déconnexion, <RequireAuth> renvoie vers /connexion.
@@ -220,15 +279,15 @@ function AccountSection() {
     }
   }
   return (
-    <Section title={fr.settings.account} id="settings-account">
+    <Section title={m.settings.account} id="settings-account">
       <Button
         variant="secondary"
         onClick={onSignOut}
         loading={pending}
-        loadingText={fr.settings.signingOut}
+        loadingText={m.settings.signingOut}
       >
         <LogOut strokeWidth={1.75} aria-hidden />
-        {fr.settings.signOut}
+        {m.settings.signOut}
       </Button>
     </Section>
   )

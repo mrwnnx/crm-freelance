@@ -13,18 +13,18 @@ import {
   type DashboardPeriod,
 } from '@/domain/dashboard'
 import { todayString } from '@/domain/followUp'
-import { formatMoney } from '@/domain/money'
+import { formatMoney, formatPercent } from '@/lib/format'
 import { useContacts } from '@/features/contacts/hooks'
 import { useOpportunities } from '@/features/opportunities/hooks'
 import { useStages } from '@/features/pipeline/hooks'
 import { usePreferences } from '@/features/settings/hooks'
-import { fr } from '@/i18n/fr'
+import { m } from '@/i18n'
 import { cn } from '@/lib/utils'
 
 import { GoalCard, SetGoalCard } from './GoalCard'
 import { useGoal } from './hooks'
 
-const t = fr.dashboard
+const t = m.dashboard
 
 export function DashboardPage() {
   const [period, setPeriod] = useState<DashboardPeriod>('month')
@@ -54,7 +54,7 @@ export function DashboardPage() {
 
   return (
     <>
-      <PageHeader title={fr.pages.dashboard.title} subtitle={fr.pages.dashboard.subtitle} />
+      <PageHeader title={m.pages.dashboard.title} subtitle={m.pages.dashboard.subtitle} />
       {error ? (
         <ErrorState
           error={error}
@@ -108,7 +108,7 @@ export function DashboardPage() {
             </Kpi>
             <Kpi
               label={t.conversion}
-              value={stats.conversion === null ? '—' : `${Math.round(stats.conversion * 100)} %`}
+              value={stats.conversion === null ? '—' : formatPercent(stats.conversion)}
             >
               {stats.conversion === null
                 ? t.conversionNone
@@ -146,7 +146,7 @@ export function DashboardPage() {
                   return (
                     <li key={row.source} className="flex flex-col gap-1">
                       <div className="flex flex-wrap items-baseline justify-between gap-x-3">
-                        <span className="text-body-strong text-fg">{fr.sources[row.source]}</span>
+                        <span className="text-body-strong text-fg">{m.sources[row.source]}</span>
                         <span className="text-small text-fg-secondary">
                           {t.sourceContacts(row.contacts)} · {t.sourceClients(row.clients)} ·{' '}
                           <span className="text-fg">{money(row.signedMinor)}</span>

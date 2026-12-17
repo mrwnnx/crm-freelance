@@ -6,7 +6,7 @@ import type { FieldControlProps } from '@/components/Field'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { matchesContactSearch, normalizeText } from '@/domain/contacts'
-import { fr } from '@/i18n/fr'
+import { m } from '@/i18n'
 import { cn } from '@/lib/utils'
 import type { Contact } from '@/types/database'
 
@@ -15,7 +15,7 @@ export type ContactChoice = { kind: 'existing'; contact: Contact } | { kind: 'ne
 type Option = { key: string; choice: ContactChoice }
 
 const MAX_RESULTS = 6
-const t = fr.opportunities.form
+const t = m.opportunities.form
 
 /**
  * Champ « Contact » : recherche dans les contacts existants, ou création à la
@@ -128,7 +128,7 @@ export function ContactPicker({
         <ul
           id={listId}
           role="listbox"
-          aria-label={fr.opportunities.form.contact}
+          aria-label={m.opportunities.form.contact}
           className="mt-1 flex flex-col gap-0.5 rounded-md border border-border bg-surface p-1 shadow-menu"
         >
           {options.map((option, index) => {

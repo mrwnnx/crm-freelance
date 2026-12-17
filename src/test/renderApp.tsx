@@ -2,6 +2,7 @@ import { QueryClient } from '@tanstack/react-query'
 import { render } from '@testing-library/react'
 import { createMemoryRouter, RouterProvider } from 'react-router'
 
+import { LocaleBoundary } from '@/app/LocaleBoundary'
 import { Providers } from '@/app/providers'
 import { routes } from '@/app/routes'
 
@@ -13,7 +14,9 @@ export function renderApp(path: string) {
   })
   const utils = render(
     <Providers queryClient={queryClient}>
-      <RouterProvider router={router} />
+      <LocaleBoundary>
+        <RouterProvider router={router} />
+      </LocaleBoundary>
     </Providers>,
   )
   return { router, queryClient, ...utils }

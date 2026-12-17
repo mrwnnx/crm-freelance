@@ -1,5 +1,5 @@
 import { daysOverdue, followUpBucket, type DateString } from '@/domain/followUp'
-import { fr } from '@/i18n/fr'
+import { m } from '@/i18n'
 import { formatDayMonth, formatShortDate, localDay } from '@/lib/format'
 import type { StageKind } from '@/types/database'
 
@@ -15,15 +15,14 @@ type Input = {
 /** Badge court (cartes kanban) : « En retard · 3 j », « Aujourd'hui », « Jeu. 17 déc. », « Pas de relance ». */
 export function followUpBadge(opp: Input, today: DateString): { label: string; tone: Tone } {
   const bucket = followUpBucket(opp.next_action_date, today)
-  if (!opp.next_action_date || bucket === 'none')
-    return { label: fr.followUp.none, tone: 'neutral' }
+  if (!opp.next_action_date || bucket === 'none') return { label: m.followUp.none, tone: 'neutral' }
   if (bucket === 'overdue') {
     return {
-      label: fr.followUp.overdueShort(daysOverdue(opp.next_action_date, today)),
+      label: m.followUp.overdueShort(daysOverdue(opp.next_action_date, today)),
       tone: 'danger',
     }
   }
-  if (bucket === 'today') return { label: fr.followUp.today, tone: 'warning' }
+  if (bucket === 'today') return { label: m.followUp.today, tone: 'warning' }
   return { label: formatShortDate(opp.next_action_date), tone: 'neutral' }
 }
 
@@ -34,19 +33,19 @@ export function followUpSentence(
   today: DateString,
 ): { text: string; tone: Tone } | null {
   if (stageKind === 'won' && opp.won_at) {
-    return { text: fr.followUp.wonOn(formatDayMonth(localDay(opp.won_at))), tone: 'neutral' }
+    return { text: m.followUp.wonOn(formatDayMonth(localDay(opp.won_at))), tone: 'neutral' }
   }
   if (stageKind === 'lost' && opp.lost_at) {
-    return { text: fr.followUp.lostOn(formatDayMonth(localDay(opp.lost_at))), tone: 'neutral' }
+    return { text: m.followUp.lostOn(formatDayMonth(localDay(opp.lost_at))), tone: 'neutral' }
   }
   if (!opp.next_action_date) return null
   const bucket = followUpBucket(opp.next_action_date, today)
   const base =
     bucket === 'overdue'
-      ? fr.followUp.relaunchOverdue(daysOverdue(opp.next_action_date, today))
+      ? m.followUp.relaunchOverdue(daysOverdue(opp.next_action_date, today))
       : bucket === 'today'
-        ? fr.followUp.relaunchToday
-        : fr.followUp.relaunchOn(formatShortDate(opp.next_action_date))
+        ? m.followUp.relaunchToday
+        : m.followUp.relaunchOn(formatShortDate(opp.next_action_date))
   const text = opp.next_action_note ? `${base} · ${opp.next_action_note}` : base
   return {
     text,

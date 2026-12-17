@@ -6,7 +6,7 @@ import { useOverdueCount } from '@/features/today/hooks'
 import { useProfile } from '@/features/settings/hooks'
 import { Logo } from '@/components/Logo'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
-import { fr } from '@/i18n/fr'
+import { m } from '@/i18n'
 import { cn } from '@/lib/utils'
 
 import { followUpNav, isNavItemActive, settingsNav, steeringNav, type NavItem } from './navigation'
@@ -26,10 +26,10 @@ export function Sidebar({ className }: { className?: string }) {
         <Logo className="hidden lg:flex" />
       </div>
 
-      <nav aria-label={fr.nav.mainNavigation} className="flex flex-1 flex-col">
+      <nav aria-label={m.nav.mainNavigation} className="flex flex-1 flex-col">
         {/* Le tableau de bord en premier, puis le suivi au quotidien. */}
         <p className="mb-1 hidden px-2 text-small text-fg-secondary lg:block">
-          {fr.nav.sectionSteering}
+          {m.nav.sectionSteering}
         </p>
         <ul className="flex flex-col gap-0.5">
           {steeringNav.map((item) => (
@@ -40,7 +40,7 @@ export function Sidebar({ className }: { className?: string }) {
         </ul>
 
         <p className="mt-5 mb-1 hidden px-2 text-small text-fg-secondary lg:block">
-          {fr.nav.sectionFollowUp}
+          {m.nav.sectionFollowUp}
         </p>
         <ul className="mt-3 flex flex-col gap-0.5 lg:mt-0">
           {followUpNav.map((item) => (
@@ -91,7 +91,7 @@ function SidebarLink({ item, badge }: { item: NavItem; badge?: number }) {
           {badge ? (
             <span className="hidden min-w-5 items-center justify-center rounded-full bg-danger px-1.5 text-caption text-on-accent lg:inline-flex">
               <span aria-hidden>{badge}</span>
-              <span className="sr-only">{fr.nav.overdueBadge(badge)}</span>
+              <span className="sr-only">{m.nav.overdueBadge(badge)}</span>
             </span>
           ) : null}
         </NavLink>
@@ -108,11 +108,11 @@ function SidebarProfile() {
   const { user } = useAuth()
   const { data: profile } = useProfile()
   const email = user?.email ?? ''
-  const name = profile?.first_name || email || fr.nav.account
+  const name = profile?.first_name || email || m.nav.account
   return (
     <NavLink
       to="/reglages"
-      aria-label={`${fr.nav.account} : ${name}`}
+      aria-label={`${m.nav.account} : ${name}`}
       className="mt-2 flex items-center justify-center gap-2.5 rounded-md border-t border-border pt-3 pb-1 lg:justify-start lg:px-2"
     >
       <Avatar name={name} />

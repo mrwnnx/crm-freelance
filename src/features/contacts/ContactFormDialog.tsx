@@ -16,21 +16,34 @@ import { Textarea } from '@/components/ui/textarea'
 import { findDuplicate, formatPhoneForStorage } from '@/domain/contacts'
 import { willAddCountryCode } from '@/domain/phone'
 import { usePreferences } from '@/features/settings/hooks'
-import { fr } from '@/i18n/fr'
+import { m, tr } from '@/i18n'
 import { errorMessage } from '@/lib/errors'
 import type { Contact, ContactSource } from '@/types/database'
 
 import { useContacts, useCreateContact, useUpdateContact } from './hooks'
 
-const SOURCES = Object.keys(fr.sources) as ContactSource[]
-const t = fr.contacts.form
+const SOURCES = Object.keys(m.sources) as ContactSource[]
+const t = m.contacts.form
 
 const schema = z.object({
-  name: z.string().trim().min(1, t.nameRequired).max(120),
+  name: z
+    .string()
+    .trim()
+    .min(
+      1,
+      tr(() => t.nameRequired),
+    )
+    .max(120),
   company: z.string().trim().max(120),
   source: z.enum(SOURCES as [ContactSource, ...ContactSource[]]),
   phone: z.string().trim().max(40),
-  email: z.union([z.literal(''), z.string().trim().pipe(z.email(fr.validation.emailInvalid))]),
+  email: z.union([
+    z.literal(''),
+    z
+      .string()
+      .trim()
+      .pipe(z.email(tr(() => m.validation.emailInvalid))),
+  ]),
   notes: z.string().max(5000),
 })
 type Values = z.infer<typeof schema>
@@ -113,11 +126,11 @@ export function ContactFormDialog({ open, onOpenChange, contact, onSaved, defaul
       footer={
         <>
           <Button variant="secondary" onClick={() => onOpenChange(false)}>
-            {fr.common.cancel}
+            {m.common.cancel}
           </Button>
           <Button type="submit" form={formId} loading={pending}>
             <Check strokeWidth={2} aria-hidden />
-            {isEdit ? fr.common.save : t.create}
+            {isEdit ? m.common.save : t.create}
           </Button>
         </>
       }
@@ -154,7 +167,7 @@ export function ContactFormDialog({ open, onOpenChange, contact, onSaved, defaul
               <NativeSelect {...p} {...register('source')}>
                 {SOURCES.map((s) => (
                   <option key={s} value={s}>
-                    {fr.sources[s]}
+                    {m.sources[s]}
                   </option>
                 ))}
               </NativeSelect>

@@ -9,13 +9,14 @@ import { SpaceCallbackPage } from '@/features/auth/SpaceCallbackPage'
 import { ContactDetailPage } from '@/features/contacts/ContactDetailPage'
 import { ContactsPage } from '@/features/contacts/ContactsPage'
 import { DashboardPage } from '@/features/dashboard/DashboardPage'
+import { LanguageGate } from '@/features/language/LanguageGate'
 import { LegalPage } from '@/features/legal/LegalPage'
 import { NotFoundPage } from '@/features/NotFoundPage'
 import { OpportunityDetailPage } from '@/features/opportunities/OpportunityDetailPage'
 import { PipelinePage } from '@/features/pipeline/PipelinePage'
 import { SettingsPage } from '@/features/settings/SettingsPage'
 import { TodayPage } from '@/features/today/TodayPage'
-import { fr } from '@/i18n/fr'
+import { m } from '@/i18n'
 
 import { AppLayout } from './AppLayout'
 import { EmailAccountOnly, PublicOnly, RequireAuth } from './AuthGuard'
@@ -52,23 +53,28 @@ export const routes: RouteObject[] = [
     ],
   },
   // Pages légales : publiques, avec ou sans session.
-  { path: '/conditions-utilisation', element: <LegalPage document={fr.legal.terms} /> },
-  { path: '/confidentialite', element: <LegalPage document={fr.legal.privacy} /> },
-  { path: '/mentions-legales', element: <LegalPage document={fr.legal.notice} /> },
+  { path: '/conditions-utilisation', element: <LegalPage document={m.legal.terms} /> },
+  { path: '/confidentialite', element: <LegalPage document={m.legal.privacy} /> },
+  { path: '/mentions-legales', element: <LegalPage document={m.legal.notice} /> },
   {
     element: <RequireAuth />,
     children: [
       {
-        element: <AppLayout />,
+        element: <LanguageGate />,
         children: [
-          { path: '/', element: <TodayPage /> },
-          { path: '/pipeline', element: <PipelinePage /> },
-          { path: '/contacts', element: <ContactsPage /> },
-          { path: '/contacts/:id', element: <ContactDetailPage /> },
-          { path: '/opportunites/:id', element: <OpportunityDetailPage /> },
-          { path: '/tableau-de-bord', element: <DashboardPage /> },
-          { path: '/reglages', element: <SettingsPage /> },
-          { path: '*', element: <NotFoundPage /> },
+          {
+            element: <AppLayout />,
+            children: [
+              { path: '/', element: <TodayPage /> },
+              { path: '/pipeline', element: <PipelinePage /> },
+              { path: '/contacts', element: <ContactsPage /> },
+              { path: '/contacts/:id', element: <ContactDetailPage /> },
+              { path: '/opportunites/:id', element: <OpportunityDetailPage /> },
+              { path: '/tableau-de-bord', element: <DashboardPage /> },
+              { path: '/reglages', element: <SettingsPage /> },
+              { path: '*', element: <NotFoundPage /> },
+            ],
+          },
         ],
       },
     ],

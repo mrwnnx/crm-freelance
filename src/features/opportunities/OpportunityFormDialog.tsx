@@ -11,26 +11,35 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { NativeSelect } from '@/components/ui/select'
 import { suggestNextDate, todayString } from '@/domain/followUp'
-import { CURRENCIES, parseAmount } from '@/domain/money'
+import { CURRENCIES } from '@/domain/money'
 import { initialProbability } from '@/domain/probability'
 import { useContacts } from '@/features/contacts/hooks'
 import { useStages } from '@/features/pipeline/hooks'
 import { usePreferences } from '@/features/settings/hooks'
-import { fr } from '@/i18n/fr'
+import { m, tr } from '@/i18n'
 import { errorMessage } from '@/lib/errors'
+import { parseAmount } from '@/lib/format'
 import type { Opportunity } from '@/types/database'
 
 import { ContactPicker, type ContactChoice } from './ContactPicker'
 import { useCreateOpportunity } from './hooks'
 
-const t = fr.opportunities.form
+const t = m.opportunities.form
 
 const schema = z
   .object({
-    title: z.string().trim().min(1, t.nameRequired).max(120),
-    contact: z
-      .custom<ContactChoice | null>()
-      .refine((value) => value !== null, { message: t.contactRequired }),
+    title: z
+      .string()
+      .trim()
+      .min(
+        1,
+        tr(() => t.nameRequired),
+      )
+      .max(120),
+    contact: z.custom<ContactChoice | null>().refine(
+      (value) => value !== null,
+      tr(() => t.contactRequired),
+    ),
     stageId: z.string().min(1),
     amount: z.string().trim(),
     currency: z.enum(CURRENCIES),
@@ -40,7 +49,7 @@ const schema = z
   })
   .refine((v) => v.amount === '' || parseAmount(v.amount, v.currency) !== null, {
     path: ['amount'],
-    message: t.amountInvalid,
+    ...tr(() => t.amountInvalid),
   })
 type FormInput = z.input<typeof schema>
 type Values = z.output<typeof schema>
@@ -117,7 +126,7 @@ export function OpportunityFormDialog({
         next_action_note: values.nextActionNote || null,
         contact:
           contact.kind === 'existing' ? { id: contact.contact.id } : { newName: contact.name },
-        createdNote: fr.opportunities.createdNote(stage.name, probability.probability),
+        createdNote: m.opportunities.createdNote(stage.name, probability.probability),
       },
       {
         onSuccess: (opportunity) => {
@@ -138,7 +147,7 @@ export function OpportunityFormDialog({
       footer={
         <>
           <Button variant="secondary" onClick={() => onOpenChange(false)}>
-            {fr.common.cancel}
+            {m.common.cancel}
           </Button>
           <Button type="submit" form={formId} loading={create.isPending}>
             <Check strokeWidth={2} aria-hidden />
@@ -185,7 +194,7 @@ export function OpportunityFormDialog({
               <NativeSelect {...p} {...register('stageId')}>
                 {openStages.map((s) => (
                   <option key={s.id} value={s.id}>
-                    {fr.opportunities.stageOption(s.name, s.default_probability)}
+                    {m.opportunities.stageOption(s.name, s.default_probability)}
                   </option>
                 ))}
               </NativeSelect>
@@ -210,7 +219,7 @@ export function OpportunityFormDialog({
               <NativeSelect {...p} {...register('currency')}>
                 {CURRENCIES.map((c) => (
                   <option key={c} value={c}>
-                    {fr.currencies[c]}
+                    {m.currencies[c]}
                   </option>
                 ))}
               </NativeSelect>

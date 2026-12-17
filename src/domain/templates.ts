@@ -19,6 +19,8 @@ export type TemplateContext = {
   amountMinor?: number | null
   currency?: string | null
   myFirstName?: string | null
+  /** Locale Intl du montant (« fr-TN » par défaut). */
+  intlLocale?: string
 }
 
 /** Premier mot du nom (« Sarra Ben Ali » → « Sarra »). */
@@ -27,7 +29,10 @@ export function firstWord(name: string): string {
 }
 
 export function templateValues(ctx: TemplateContext): Record<TemplateVariable, string> {
-  const amount = ctx.amountMinor && ctx.currency ? formatMoney(ctx.amountMinor, ctx.currency) : ''
+  const amount =
+    ctx.amountMinor && ctx.currency
+      ? formatMoney(ctx.amountMinor, ctx.currency, ctx.intlLocale)
+      : ''
   return {
     prenom: firstWord(ctx.contactName),
     nom_complet: ctx.contactName.trim(),

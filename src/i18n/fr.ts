@@ -1,4 +1,5 @@
 import { legal } from './legal'
+import type { Widen } from './types'
 
 /**
  * Tous les textes de l'interface. Tutoiement, ton simple et chaleureux.
@@ -200,6 +201,14 @@ export const fr = {
     yesterday: 'Hier',
     daysAgo: (n: number) => `Il y a ${n} jours`,
     addedOn: (date: string) => `Ajouté le ${date}`,
+    /** Motifs date-fns. */
+    formats: {
+      short: 'EEE d MMM',
+      dayMonth: 'd MMM',
+      long: 'd MMM yyyy',
+      full: 'EEEE d MMMM yyyy',
+      time: 'HH:mm',
+    },
   },
   contacts: {
     count: (n: number) => (n === 0 ? 'Aucun contact' : n === 1 ? '1 contact' : `${n} contacts`),
@@ -750,6 +759,72 @@ export const fr = {
         .filter(Boolean)
         .join(', ') + '.',
   },
+  /** Contenu créé par la base à l'inscription (doit correspondre mot pour mot à la base en français). */
+  defaults: {
+    stages: {
+      prospect: 'Prospect',
+      firstContact: 'Premier échange',
+      quoteSent: 'Devis envoyé',
+      negotiation: 'Négociation',
+      won: 'Gagné',
+      lost: 'Perdu',
+    },
+    templates: {
+      whatsappAfterQuote: {
+        name: 'Relance après devis',
+        body: 'Bonjour {{prenom}}, j’espère que vous allez bien ! Je reviens vers vous au sujet du devis pour {{projet}} ({{montant}}). Avez-vous eu le temps d’y jeter un œil ? Je reste disponible pour en parler. {{mon_prenom}}',
+      },
+      whatsappSilence: {
+        name: 'Relance après un silence',
+        body: 'Bonjour {{prenom}}, je me permets de revenir vers vous pour {{projet}}. Est-ce que le projet est toujours d’actualité de votre côté ? {{mon_prenom}}',
+      },
+      whatsappClosing: {
+        name: 'Avant de conclure',
+        body: 'Bonjour {{prenom}}, pour lancer {{projet}} dans les temps, il me faudrait votre accord cette semaine. On s’appelle 10 minutes pour régler les derniers détails ? {{mon_prenom}}',
+      },
+      whatsappFirstContact: {
+        name: 'Premier contact',
+        body: 'Bonjour {{prenom}}, c’est {{mon_prenom}}. Merci pour votre message ! Pour bien comprendre votre besoin, est-ce qu’on peut prévoir un court appel cette semaine ?',
+      },
+      emailAfterQuote: {
+        name: 'Relance après devis',
+        subject: 'Votre devis pour {{projet}}',
+        body: 'Bonjour {{prenom}},\n\nJ’espère que vous allez bien. Je reviens vers vous au sujet du devis pour {{projet}} ({{montant}}).\n\nAvez-vous eu le temps de le consulter ? Je suis disponible pour en discuter ou l’ajuster si besoin.\n\nBelle journée,\n{{mon_prenom}}',
+      },
+      emailSilence: {
+        name: 'Relance après un silence',
+        subject: '{{projet}} : toujours d’actualité ?',
+        body: 'Bonjour {{prenom}},\n\nJe me permets de revenir vers vous concernant {{projet}}. Le projet est-il toujours d’actualité de votre côté ?\n\nSi le moment n’est pas le bon, dites-le-moi simplement : je reviendrai vers vous plus tard.\n\nBelle journée,\n{{mon_prenom}}',
+      },
+    },
+  },
+  /** En-têtes et ligne d'exemple des fichiers CSV (import et export). */
+  csv: {
+    headers: {
+      name: 'Nom',
+      company: 'Entreprise',
+      phone: 'Téléphone',
+      email: 'Email',
+      source: 'Source',
+      status: 'Statut',
+      notes: 'Notes',
+    },
+    sample: {
+      name: 'Nadia Exemple',
+      company: 'Mon entreprise',
+      phone: '20 000 000',
+      email: 'nadia@exemple.tn',
+      source: 'Instagram',
+      notes: 'À relancer en janvier',
+    },
+  },
+  language: {
+    label: 'Langue',
+    chooseTitle: 'Choisis ta langue',
+    chooseHint: 'Tu pourras la changer à tout moment dans les Réglages.',
+    continue: 'Continuer',
+    saved: 'Langue enregistrée.',
+  },
   theme: {
     label: 'Thème',
     light: 'Clair',
@@ -758,4 +833,5 @@ export const fr = {
   },
 } as const
 
-export type Messages = typeof fr
+/** Forme commune des dictionnaires : une clé oubliée dans `en` ou `ar` casse le typecheck. */
+export type Messages = Widen<typeof fr>

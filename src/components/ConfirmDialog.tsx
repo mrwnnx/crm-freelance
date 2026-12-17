@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 
 import { FormDialog } from '@/components/FormDialog'
 import { Button } from '@/components/ui/button'
-import { fr } from '@/i18n/fr'
+import { m } from '@/i18n'
 
 /** Confirmation d'une action (bouton Danger par défaut). */
 export function ConfirmDialog({
@@ -14,7 +14,7 @@ export function ConfirmDialog({
   onConfirm,
   pending,
   variant = 'danger',
-  loadingText = fr.common.deleting,
+  loadingText = m.common.deleting,
 }: {
   open: boolean
   onOpenChange: (open: boolean) => void
@@ -34,7 +34,7 @@ export function ConfirmDialog({
       footer={
         <>
           <Button variant="secondary" onClick={() => onOpenChange(false)}>
-            {fr.common.cancel}
+            {m.common.cancel}
           </Button>
           <Button variant={variant} onClick={onConfirm} loading={pending} loadingText={loadingText}>
             {confirmLabel}

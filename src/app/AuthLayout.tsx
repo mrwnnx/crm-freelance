@@ -2,6 +2,7 @@ import { Outlet } from 'react-router'
 
 import { LegalFooter } from '@/components/LegalFooter'
 import { Logo } from '@/components/Logo'
+import { LanguageSwitcher } from '@/features/language/LanguageSwitcher'
 
 /** Carte centrée sur fond gris, Space Academy et liens légaux dessous. */
 export function AuthLayout() {
@@ -11,7 +12,8 @@ export function AuthLayout() {
         <Logo className="mb-6" />
         <Outlet />
       </main>
-      <LegalFooter className="mt-4" />
+      <LanguageSwitcher className="mt-4" />
+      <LegalFooter className="mt-2" />
     </div>
   )
 }

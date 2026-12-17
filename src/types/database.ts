@@ -19,6 +19,7 @@ export type Database = {
           monthly_goal_minor: number | null
           monthly_charges_minor: number | null
           working_days_per_month: number
+          language: string | null
           created_at: string
           updated_at: string
         }
@@ -31,6 +32,7 @@ export type Database = {
           monthly_goal_minor?: number | null
           monthly_charges_minor?: number | null
           working_days_per_month?: number
+          language?: string | null
           created_at?: string
           updated_at?: string
         }
@@ -43,6 +45,7 @@ export type Database = {
           monthly_goal_minor?: number | null
           monthly_charges_minor?: number | null
           working_days_per_month?: number
+          language?: string | null
           created_at?: string
           updated_at?: string
         }

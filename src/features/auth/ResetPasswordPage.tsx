@@ -11,7 +11,7 @@ import { Spinner } from '@/components/Spinner'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { updatePassword } from '@/data/auth'
-import { fr } from '@/i18n/fr'
+import { m } from '@/i18n'
 
 import { AuthHeader, TextLink } from './AuthHeader'
 import { useAuth } from './authContext'
@@ -22,7 +22,7 @@ type Values = z.infer<typeof resetSchema>
 
 /** Ouvert depuis le lien reçu par email : Supabase crée une session de récupération. */
 export function ResetPasswordPage() {
-  const t = fr.auth.reset
+  const t = m.auth.reset
   const { session, loading } = useAuth()
   const navigate = useNavigate()
   const [error, setError] = useState<string | null>(null)
@@ -64,7 +64,7 @@ export function ResetPasswordPage() {
       ) : (
         <form onSubmit={handleSubmit(onSubmit)} noValidate className="flex flex-col gap-4">
           {error && <Callout tone="danger">{error}</Callout>}
-          <Field label={t.password} error={errors.password?.message} help={fr.auth.passwordHelp}>
+          <Field label={t.password} error={errors.password?.message} help={m.auth.passwordHelp}>
             {(p) => (
               <Input {...p} {...register('password')} type="password" autoComplete="new-password" />
             )}

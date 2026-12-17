@@ -3,11 +3,11 @@ import { Link } from 'react-router'
 
 import { Button } from '@/components/ui/button'
 import type { GoalProgress } from '@/domain/goals'
-import { formatMoney } from '@/domain/money'
-import { fr } from '@/i18n/fr'
+import { formatMoney } from '@/lib/format'
+import { m } from '@/i18n'
 import { cn } from '@/lib/utils'
 
-const t = fr.goal
+const t = m.goal
 
 const toneBar = { warning: 'bg-warning', info: 'bg-info', success: 'bg-success' } as const
 

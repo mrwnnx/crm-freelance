@@ -15,12 +15,12 @@ import {
   type ContactField,
 } from '@/domain/csv'
 import { usePreferences } from '@/features/settings/hooks'
-import { fr } from '@/i18n/fr'
+import { m } from '@/i18n'
 import { errorMessage } from '@/lib/errors'
 
 import { useContacts, useImportContacts } from './hooks'
 
-const t = fr.importCsv
+const t = m.importCsv
 
 type Parsed = { fileName: string; headers: string[]; rows: string[][] }
 
@@ -40,7 +40,7 @@ export function ImportContactsDialog({
 }
 
 function downloadTemplate() {
-  const blob = new Blob(['\uFEFF' + templateCsv()], { type: 'text/csv;charset=utf-8' })
+  const blob = new Blob(['\uFEFF' + templateCsv(m.csv)], { type: 'text/csv;charset=utf-8' })
   const url = URL.createObjectURL(blob)
   const link = document.createElement('a')
   link.href = url

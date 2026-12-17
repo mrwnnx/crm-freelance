@@ -4,11 +4,11 @@ import { Chips } from '@/components/Chips'
 import { FormDialog } from '@/components/FormDialog'
 import { Button } from '@/components/ui/button'
 import { addMonths, todayString } from '@/domain/followUp'
-import { fr } from '@/i18n/fr'
+import { m } from '@/i18n'
 import { formatFullDate } from '@/lib/format'
 import type { LostReason } from '@/types/database'
 
-const LOST_REASONS = Object.keys(fr.lostReasons) as LostReason[]
+const LOST_REASONS = Object.keys(m.lostReasons) as LostReason[]
 
 export type LostChoice = {
   reason: LostReason | null
@@ -28,7 +28,7 @@ export function LostDialog({
   onConfirm: (choice: LostChoice) => void
   pending?: boolean
 }) {
-  const t = fr.opportunities.stage
+  const t = m.opportunities.stage
   const checkboxId = useId()
   const [reason, setReason] = useState<LostReason | null>(null)
   const [remind, setRemind] = useState(true)
@@ -43,17 +43,17 @@ export function LostDialog({
       footer={
         <>
           <Button variant="secondary" onClick={() => onOpenChange(false)}>
-            {fr.common.cancel}
+            {m.common.cancel}
           </Button>
           <Button
             variant="danger"
             loading={pending}
-            loadingText={fr.common.saving}
+            loadingText={m.common.saving}
             onClick={() =>
               onConfirm({
                 reason,
                 remindDate: remind ? remindDate : null,
-                remindNote: remind ? fr.lost.remindNote : null,
+                remindNote: remind ? m.lost.remindNote : null,
               })
             }
           >
@@ -64,13 +64,13 @@ export function LostDialog({
     >
       <div className="flex flex-col gap-4">
         <div className="flex flex-col gap-1.5">
-          <p className="text-small text-fg">{fr.lost.reasonLabel}</p>
+          <p className="text-small text-fg">{m.lost.reasonLabel}</p>
           <Chips
-            label={fr.lost.reasonLabel}
+            label={m.lost.reasonLabel}
             value={reason}
             onChange={setReason}
             onClear={() => setReason(null)}
-            options={LOST_REASONS.map((r) => ({ value: r, label: fr.lostReasons[r] }))}
+            options={LOST_REASONS.map((r) => ({ value: r, label: m.lostReasons[r] }))}
           />
         </div>
         <div className="flex items-start gap-3">
@@ -82,9 +82,9 @@ export function LostDialog({
             className="mt-0.5 size-5 shrink-0 cursor-pointer accent-[var(--accent)]"
           />
           <label htmlFor={checkboxId} className="cursor-pointer">
-            <span className="text-body-strong text-fg">{fr.lost.remind}</span>
+            <span className="text-body-strong text-fg">{m.lost.remind}</span>
             <span className="block text-small text-fg-secondary">
-              {fr.lost.remindHelp(formatFullDate(remindDate))}
+              {m.lost.remindHelp(formatFullDate(remindDate))}
             </span>
           </label>
         </div>

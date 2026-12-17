@@ -16,7 +16,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { contactStatus, type ContactStatus } from '@/domain/contactStatus'
 import { countOpenOpportunities, matchesContactSearch } from '@/domain/contacts'
 import { contactsToCsv } from '@/domain/csv'
-import { fr } from '@/i18n/fr'
+import { m } from '@/i18n'
 import { formatRelativeDay } from '@/lib/format'
 import type { ContactListItem } from '@/data/contacts'
 
@@ -25,7 +25,7 @@ import { ImportContactsDialog } from './ImportContactsDialog'
 import { useContacts } from './hooks'
 
 type Filter = 'all' | ContactStatus
-const t = fr.contacts
+const t = m.contacts
 
 type Row = ContactListItem & {
   status: ContactStatus
@@ -85,32 +85,33 @@ export function ContactsPage() {
         company: r.company,
         phone: r.phone,
         email: r.email,
-        source: fr.sources[r.source],
-        status: fr.status[r.status],
+        source: m.sources[r.source],
+        status: m.status[r.status],
         notes: r.notes,
       })),
+      m.csv.headers,
     )
     const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8' })
     const url = URL.createObjectURL(blob)
     const link = document.createElement('a')
     link.href = url
-    link.download = fr.exportCsv.file(format(new Date(), 'yyyy-MM-dd'))
+    link.download = m.exportCsv.file(format(new Date(), 'yyyy-MM-dd'))
     link.click()
     URL.revokeObjectURL(url)
-    toast(fr.exportCsv.done(visible.length))
+    toast(m.exportCsv.done(visible.length))
   }
 
   const newButton = (
     <>
       {rows.length > 0 && (
-        <Button variant="secondary" onClick={exportCsv} title={fr.exportCsv.label}>
+        <Button variant="secondary" onClick={exportCsv} title={m.exportCsv.label}>
           <FileDown strokeWidth={1.75} aria-hidden />
-          <span className="max-md:sr-only">{fr.exportCsv.button}</span>
+          <span className="max-md:sr-only">{m.exportCsv.button}</span>
         </Button>
       )}
       <Button variant="secondary" onClick={() => setImporting(true)}>
         <FileUp strokeWidth={1.75} aria-hidden />
-        <span className="max-md:sr-only">{fr.importCsv.button}</span>
+        <span className="max-md:sr-only">{m.importCsv.button}</span>
       </Button>
       <Button className="max-md:hidden" onClick={() => setCreating(true)}>
         <Plus strokeWidth={2} aria-hidden />
@@ -131,8 +132,8 @@ export function ContactsPage() {
   return (
     <>
       <PageHeader
-        title={fr.pages.contacts.title}
-        subtitle={query.isSuccess ? t.count(rows.length) : fr.pages.contacts.subtitle}
+        title={m.pages.contacts.title}
+        subtitle={query.isSuccess ? t.count(rows.length) : m.pages.contacts.subtitle}
         actions={newButton}
       />
 
@@ -238,7 +239,7 @@ function ContactsTable({ rows, onOpen }: { rows: Row[]; onOpen: (id: string) => 
             {t.columns.lastActivity}
           </th>
           <th scope="col" className="w-8">
-            <span className="sr-only">{fr.common.back}</span>
+            <span className="sr-only">{m.common.back}</span>
           </th>
         </tr>
       </thead>
@@ -268,7 +269,7 @@ function ContactsTable({ rows, onOpen }: { rows: Row[]; onOpen: (id: string) => 
                 </div>
               </div>
             </td>
-            <td className="px-3 text-body max-lg:hidden">{fr.sources[row.source]}</td>
+            <td className="px-3 text-body max-lg:hidden">{m.sources[row.source]}</td>
             <td className="px-3">
               <StatusBadge status={row.status} />
             </td>
@@ -314,7 +315,7 @@ function ContactsList({ rows }: { rows: Row[] }) {
 
 function ListSkeleton() {
   return (
-    <div role="status" aria-label={fr.common.loading} className="flex flex-col">
+    <div role="status" aria-label={m.common.loading} className="flex flex-col">
       {Array.from({ length: 6 }, (_, i) => (
         <div key={i} className="flex h-12 items-center gap-3 border-b border-border px-3">
           <Skeleton className="size-7 rounded-full" />

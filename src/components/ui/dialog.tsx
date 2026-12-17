@@ -2,7 +2,7 @@ import { X } from 'lucide-react'
 import { Dialog as DialogPrimitive } from 'radix-ui'
 import type * as React from 'react'
 
-import { fr } from '@/i18n/fr'
+import { m } from '@/i18n'
 import { cn } from '@/lib/utils'
 
 export const Dialog = DialogPrimitive.Root
@@ -49,7 +49,7 @@ export function DialogContent({
         {children}
         {showClose && (
           <DialogPrimitive.Close
-            aria-label={fr.common.close}
+            aria-label={m.common.close}
             className="touch-target absolute top-4 right-4 inline-flex size-7 cursor-pointer items-center justify-center rounded-md text-fg hover:bg-muted"
           >
             <X className="size-4" strokeWidth={2} aria-hidden />

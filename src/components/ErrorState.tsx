@@ -1,7 +1,7 @@
 import { WifiOff } from 'lucide-react'
 
 import { Button } from '@/components/ui/button'
-import { fr } from '@/i18n/fr'
+import { m } from '@/i18n'
 import { errorMessage } from '@/lib/errors'
 
 import { EmptyState } from './EmptyState'
@@ -15,7 +15,7 @@ export function ErrorState({ error, onRetry }: { error: unknown; onRetry?: () =>
       action={
         onRetry && (
           <Button variant="secondary" onClick={onRetry}>
-            {fr.common.retry}
+            {m.common.retry}
           </Button>
         )
       }

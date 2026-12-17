@@ -3,10 +3,10 @@ import { Link } from 'react-router'
 
 import { EmptyState } from '@/components/EmptyState'
 import { Button } from '@/components/ui/button'
-import { fr } from '@/i18n/fr'
+import { m } from '@/i18n'
 
 export function NotFoundPage() {
-  const page = fr.pages.notFound
+  const page = m.pages.notFound
   return (
     <EmptyState
       icon={SearchX}

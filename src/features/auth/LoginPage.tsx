@@ -10,7 +10,7 @@ import { Field } from '@/components/Field'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { isSpaceLoginEnabled, resendSignupEmail, signIn, startSpaceLogin } from '@/data/auth'
-import { fr } from '@/i18n/fr'
+import { m } from '@/i18n'
 
 import { AuthHeader, TextLink } from './AuthHeader'
 import { authErrorCode, translateAuthError } from './errors'
@@ -23,17 +23,17 @@ export function LoginPage() {
   if (!isSpaceLoginEnabled()) return <EmailLogin />
   return (
     <>
-      <AuthHeader title={fr.auth.login.title} subtitle={fr.auth.login.subtitle} />
+      <AuthHeader title={m.auth.login.title} subtitle={m.auth.login.subtitle} />
       <Button type="button" variant="space" className="w-full" onClick={() => startSpaceLogin()}>
-        {fr.auth.space.button}
+        {m.auth.space.button}
       </Button>
-      <p className="mt-3 text-center text-small text-fg-secondary">{fr.legal.acceptTerms}</p>
+      <p className="mt-3 text-center text-small text-fg-secondary">{m.legal.acceptTerms}</p>
     </>
   )
 }
 
 function EmailLogin() {
-  const t = fr.auth.login
+  const t = m.auth.login
   const location = useLocation()
   const [error, setError] = useState<string | null>(null)
   const [unconfirmedEmail, setUnconfirmedEmail] = useState<string | null>(null)
@@ -61,7 +61,7 @@ function EmailLogin() {
     setResending(true)
     try {
       await resendSignupEmail(unconfirmedEmail)
-      toast(fr.auth.checkEmail.resent)
+      toast(m.auth.checkEmail.resent)
     } catch (err) {
       toast.error(translateAuthError(err))
     } finally {
@@ -92,7 +92,7 @@ function EmailLogin() {
             {t.notConfirmed}
           </Callout>
         )}
-        <Field label={fr.auth.email} error={errors.email?.message}>
+        <Field label={m.auth.email} error={errors.email?.message}>
           {(p) => (
             <Input
               {...p}
@@ -100,11 +100,11 @@ function EmailLogin() {
               type="email"
               autoComplete="email"
               inputMode="email"
-              placeholder={fr.auth.emailPlaceholder}
+              placeholder={m.auth.emailPlaceholder}
             />
           )}
         </Field>
-        <Field label={fr.auth.password} error={errors.password?.message}>
+        <Field label={m.auth.password} error={errors.password?.message}>
           {(p) => (
             <Input
               {...p}

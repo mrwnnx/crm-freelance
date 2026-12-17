@@ -17,6 +17,7 @@ export type ProfilePatch = Pick<
   | 'monthly_goal_minor'
   | 'monthly_charges_minor'
   | 'working_days_per_month'
+  | 'language'
 >
 
 export async function updateProfile(id: string, patch: ProfilePatch): Promise<Profile> {

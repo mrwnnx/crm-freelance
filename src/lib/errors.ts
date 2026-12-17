@@ -1,4 +1,4 @@
-import { fr } from '@/i18n/fr'
+import { m } from '@/i18n'
 
 /** Vrai si l'erreur ressemble à une coupure réseau. */
 export function isNetworkError(error: unknown): boolean {
@@ -11,5 +11,5 @@ export function isNetworkError(error: unknown): boolean {
 
 /** Message français générique pour un toast d'erreur. */
 export function errorMessage(error: unknown): string {
-  return isNetworkError(error) ? fr.common.networkError : fr.common.genericError
+  return isNetworkError(error) ? m.common.networkError : m.common.genericError
 }

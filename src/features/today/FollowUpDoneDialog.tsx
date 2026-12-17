@@ -20,11 +20,11 @@ import { useCompleteFollowUp, type CompleteFollowUpInput } from '@/features/oppo
 import { useStages } from '@/features/pipeline/hooks'
 import { nextFollowUpOptions, type NextChoice } from '@/features/today/nextFollowUp'
 import { usePreferences } from '@/features/settings/hooks'
-import { fr } from '@/i18n/fr'
+import { m } from '@/i18n'
 import { errorMessage } from '@/lib/errors'
 import type { ActivityOutcome } from '@/types/database'
 
-const t = fr.followUpDone
+const t = m.followUpDone
 
 type Props = {
   opportunity: OpportunityWithContact | null
@@ -57,11 +57,11 @@ export function FollowUpDoneDialog({ opportunity, onOpenChange }: Props) {
       footer={
         <>
           <Button variant="secondary" onClick={() => onOpenChange(false)}>
-            {fr.common.cancel}
+            {m.common.cancel}
           </Button>
           <Button type="submit" form={formId} loading={complete.isPending}>
             <Check strokeWidth={2} aria-hidden />
-            {fr.common.save}
+            {m.common.save}
           </Button>
         </>
       }
@@ -134,24 +134,24 @@ function DoneForm({
           onChange={setType}
           options={MANUAL_TYPES.map((value) => ({
             value,
-            label: fr.activities.types[value],
+            label: m.activities.types[value],
             icon: activityIcons[value],
           }))}
         />
       </fieldset>
       <fieldset className="flex flex-col gap-1.5">
         <legend className="mb-1.5 text-small text-fg">
-          {t.outcome} <span className="text-fg-secondary">({fr.common.optional})</span>
+          {t.outcome} <span className="text-fg-secondary">({m.common.optional})</span>
         </legend>
         <Chips
           label={t.outcome}
           value={outcome}
           onChange={setOutcome}
           onClear={() => setOutcome(null)}
-          options={OUTCOMES.map((value) => ({ value, label: fr.activities.outcomes[value] }))}
+          options={OUTCOMES.map((value) => ({ value, label: m.activities.outcomes[value] }))}
         />
       </fieldset>
-      <Field label={`${t.note} (${fr.common.optional})`}>
+      <Field label={`${t.note} (${m.common.optional})`}>
         {(p) => (
           <Input
             {...p}
@@ -207,15 +207,15 @@ function DoneForm({
         )}
       </div>
 
-      <Field label={isLost ? fr.lost.reopenLabel : `${t.stage} (${fr.common.optional})`}>
+      <Field label={isLost ? m.lost.reopenLabel : `${t.stage} (${m.common.optional})`}>
         {(p) => (
           <NativeSelect {...p} value={stageId} onChange={(e) => setStageId(e.target.value)}>
             <option value="">
-              {isLost ? fr.lost.keepLost : t.keepStage(currentStage?.name ?? '')}
+              {isLost ? m.lost.keepLost : t.keepStage(currentStage?.name ?? '')}
             </option>
             {stageChoices.map((s) => (
               <option key={s.id} value={s.id}>
-                {fr.opportunities.stageOption(s.name, s.default_probability)}
+                {m.opportunities.stageOption(s.name, s.default_probability)}
               </option>
             ))}
           </NativeSelect>

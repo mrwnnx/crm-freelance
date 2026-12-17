@@ -3,7 +3,7 @@ import { Loader2 } from 'lucide-react'
 import { Slot } from 'radix-ui'
 import type * as React from 'react'
 
-import { fr } from '@/i18n/fr'
+import { m } from '@/i18n'
 import { cn } from '@/lib/utils'
 
 export const buttonVariants = cva(
@@ -52,7 +52,7 @@ export function Button({
   size,
   asChild = false,
   loading = false,
-  loadingText = fr.common.saving,
+  loadingText = m.common.saving,
   disabled,
   children,
   type,

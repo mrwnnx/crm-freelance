@@ -32,12 +32,21 @@ describe('money', () => {
     expect(currencySymbol('XXX')).toBe('XXX')
   })
 
+  it('reads English amounts, where the comma groups thousands', () => {
+    expect(parseAmount('2,400.5', 'TND', '.')).toBe(2_400_500)
+    expect(parseAmount('6,000', 'TND', '.')).toBe(6_000_000)
+    expect(parseAmount('12.50', 'EUR', '.')).toBe(1250)
+    expect(minorToInput(2_400_500, 'TND', '.')).toBe('2400.5')
+  })
+
   it('formats like the design', () => {
     expect(plain(formatMoney(2_400_000, 'TND'))).toBe('2 400 DT')
     expect(plain(formatMoney(10_935_000, 'TND'))).toBe('10 935 DT')
     expect(plain(formatMoney(2_400_500, 'TND'))).toBe('2 400,500 DT')
     expect(plain(formatMoney(1250, 'EUR'))).toBe('12,50 €')
     expect(plain(formatMoney(0, 'TND'))).toBe('0 DT')
+    expect(plain(formatMoney(2_400_500, 'TND', 'en-US'))).toBe('2,400.500 DT')
+    expect(plain(formatMoney(1250, 'EUR', 'en-US'))).toBe('12.50 €')
   })
 
   it('parses tolerant input', () => {

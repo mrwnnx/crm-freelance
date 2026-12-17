@@ -16,11 +16,11 @@ import { Input } from '@/components/ui/input'
 import { addDays, todayString } from '@/domain/followUp'
 import { usePostponeFollowUp } from '@/features/opportunities/hooks'
 import { usePreferences } from '@/features/settings/hooks'
-import { fr } from '@/i18n/fr'
+import { m } from '@/i18n'
 import { errorMessage } from '@/lib/errors'
 import { formatDayMonth, formatShortDate } from '@/lib/format'
 
-const t = fr.postpone
+const t = m.postpone
 
 /** Menu « Reporter » (capture 13) : change seulement la date de relance. */
 export function PostponeMenu({
@@ -109,11 +109,11 @@ function PickDateDialog({
       footer={
         <>
           <Button variant="secondary" onClick={() => onOpenChange(false)}>
-            {fr.common.cancel}
+            {m.common.cancel}
           </Button>
           <Button type="submit" form={formId} loading={pending}>
             <Check strokeWidth={2} aria-hidden />
-            {fr.common.save}
+            {m.common.save}
           </Button>
         </>
       }

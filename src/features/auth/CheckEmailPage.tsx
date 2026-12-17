@@ -5,13 +5,13 @@ import { toast } from 'sonner'
 
 import { Button } from '@/components/ui/button'
 import { resendSignupEmail } from '@/data/auth'
-import { fr } from '@/i18n/fr'
+import { m } from '@/i18n'
 
 import { TextLink } from './AuthHeader'
 import { translateAuthError } from './errors'
 
 export function CheckEmailPage() {
-  const t = fr.auth.checkEmail
+  const t = m.auth.checkEmail
   const email = (useLocation().state as { email?: string } | null)?.email
   const [sending, setSending] = useState(false)
 

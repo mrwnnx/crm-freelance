@@ -3,12 +3,12 @@ import { Link, ScrollRestoration } from 'react-router'
 
 import { LegalFooter } from '@/components/LegalFooter'
 import { Logo } from '@/components/Logo'
-import { fr } from '@/i18n/fr'
+import { m } from '@/i18n'
 import type { LegalDocument } from '@/i18n/legal'
 
 /** Page légale, lisible avec ou sans compte. */
 export function LegalPage({ document }: { document: LegalDocument }) {
-  const t = fr.legal
+  const t = m.legal
   return (
     <div className="flex min-h-dvh flex-col items-center bg-page px-4 py-10 max-sm:py-5">
       {/* Passer d'une page légale à l'autre remonte en haut. */}
@@ -26,6 +26,11 @@ export function LegalPage({ document }: { document: LegalDocument }) {
         </div>
         <h1 className="text-title-1 text-fg">{document.title}</h1>
         <p className="mt-1 text-small text-fg-secondary">{t.updatedAt}</p>
+        {t.versionNote ? (
+          <p className="mt-3 rounded-md bg-muted px-3 py-2 text-small text-fg-secondary">
+            {t.versionNote}
+          </p>
+        ) : null}
         <p className="mt-4 text-body text-fg">{document.intro}</p>
         {document.sections.map((section) => (
           <section key={section.title} className="mt-6 flex flex-col gap-2 text-body text-fg">

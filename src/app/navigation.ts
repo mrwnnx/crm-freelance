@@ -7,7 +7,7 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 
-import { fr } from '@/i18n/fr'
+import { m } from '@/i18n'
 
 export type NavItem = {
   to: string
@@ -21,24 +21,49 @@ export type NavItem = {
 
 /** Section « Suivi » de la sidebar. */
 export const followUpNav: NavItem[] = [
-  { to: '/', label: fr.nav.today, icon: CalendarCheck },
-  { to: '/pipeline', label: fr.nav.pipeline, icon: Columns3, matches: ['/opportunites'] },
-  { to: '/contacts', label: fr.nav.contacts, icon: Users },
+  {
+    to: '/',
+    get label() {
+      return m.nav.today
+    },
+    icon: CalendarCheck,
+  },
+  {
+    to: '/pipeline',
+    get label() {
+      return m.nav.pipeline
+    },
+    icon: Columns3,
+    matches: ['/opportunites'],
+  },
+  {
+    to: '/contacts',
+    get label() {
+      return m.nav.contacts
+    },
+    icon: Users,
+  },
 ]
 
 /** Section « Pilotage » (V2). Les modèles de messages sont dans les Réglages. */
 export const steeringNav: NavItem[] = [
   {
     to: '/tableau-de-bord',
-    label: fr.nav.dashboard,
-    shortLabel: fr.nav.dashboardShort,
+    get label() {
+      return m.nav.dashboard
+    },
+    get shortLabel() {
+      return m.nav.dashboardShort
+    },
     icon: BarChart3,
   },
 ]
 
 export const settingsNav: NavItem = {
   to: '/reglages',
-  label: fr.nav.settings,
+  get label() {
+    return m.nav.settings
+  },
   icon: SlidersHorizontal,
 }
 

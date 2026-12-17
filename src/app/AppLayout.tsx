@@ -1,7 +1,7 @@
 import { Outlet } from 'react-router'
 
 import { useAppReminders } from '@/features/app/useAppReminders'
-import { fr } from '@/i18n/fr'
+import { m } from '@/i18n'
 
 import { AddFab } from './AddFab'
 import { MobileTabBar } from './MobileTabBar'
@@ -20,7 +20,7 @@ export function AppLayout() {
         href="#contenu"
         className="sr-only z-50 rounded-md bg-accent px-3 py-2 text-on-accent focus:not-sr-only focus:fixed focus:top-2 focus:left-2"
       >
-        {fr.common.skipToContent}
+        {m.common.skipToContent}
       </a>
 
       <Sidebar className="sticky top-0 hidden md:flex" />

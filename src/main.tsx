@@ -6,6 +6,7 @@ import { createRoot } from 'react-dom/client'
 import { RouterProvider } from 'react-router/dom'
 
 import { Providers } from './app/providers'
+import { LocaleBoundary } from './app/LocaleBoundary'
 import { router } from './app/router'
 import { listenForInstallPrompt, registerServiceWorker } from './lib/pwa'
 
@@ -18,7 +19,9 @@ if (!root) throw new Error('#root introuvable')
 createRoot(root).render(
   <StrictMode>
     <Providers>
-      <RouterProvider router={router} />
+      <LocaleBoundary>
+        <RouterProvider router={router} />
+      </LocaleBoundary>
     </Providers>
   </StrictMode>,
 )

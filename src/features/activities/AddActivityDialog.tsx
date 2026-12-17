@@ -11,14 +11,14 @@ import { NativeSelect } from '@/components/ui/select'
 import { Textarea } from '@/components/ui/textarea'
 import type { ActivityInput } from '@/data/activities'
 import { parseDateString, todayString } from '@/domain/followUp'
-import { fr } from '@/i18n/fr'
+import { m } from '@/i18n'
 import { errorMessage } from '@/lib/errors'
 import type { ActivityOutcome } from '@/types/database'
 
 import { activityIcons, MANUAL_TYPES, OUTCOMES, type ManualActivityType } from './activityIcons'
 import { useCreateActivity } from './hooks'
 
-const t = fr.addActivity
+const t = m.addActivity
 
 type Props = {
   open: boolean
@@ -58,11 +58,11 @@ export function AddActivityDialog({
       footer={
         <>
           <Button variant="secondary" onClick={() => onOpenChange(false)}>
-            {fr.common.cancel}
+            {m.common.cancel}
           </Button>
           <Button type="submit" form={formId} loading={create.isPending}>
             <Check strokeWidth={2} aria-hidden />
-            {fr.common.save}
+            {m.common.save}
           </Button>
         </>
       }
@@ -99,7 +99,7 @@ function ActivityForm({
   onSubmit: (input: ActivityInput) => void
 }) {
   const today = todayString()
-  const f = fr.followUpDone
+  const f = m.followUpDone
   const [type, setType] = useState<ManualActivityType>('call')
   const [outcome, setOutcome] = useState<ActivityOutcome | null>(null)
   const [note, setNote] = useState('')
@@ -128,24 +128,24 @@ function ActivityForm({
           onChange={setType}
           options={MANUAL_TYPES.map((value) => ({
             value,
-            label: fr.activities.types[value],
+            label: m.activities.types[value],
             icon: activityIcons[value],
           }))}
         />
       </fieldset>
       <fieldset>
         <legend className="mb-1.5 text-small text-fg">
-          {f.outcome} <span className="text-fg-secondary">({fr.common.optional})</span>
+          {f.outcome} <span className="text-fg-secondary">({m.common.optional})</span>
         </legend>
         <Chips
           label={f.outcome}
           value={outcome}
           onChange={setOutcome}
           onClear={() => setOutcome(null)}
-          options={OUTCOMES.map((value) => ({ value, label: fr.activities.outcomes[value] }))}
+          options={OUTCOMES.map((value) => ({ value, label: m.activities.outcomes[value] }))}
         />
       </fieldset>
-      <Field label={`${f.note} (${fr.common.optional})`}>
+      <Field label={`${f.note} (${m.common.optional})`}>
         {(p) => (
           <Textarea
             {...p}

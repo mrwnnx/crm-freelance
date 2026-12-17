@@ -9,11 +9,11 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import type { OpportunityWithContact } from '@/data/opportunities'
-import { fr } from '@/i18n/fr'
+import { m } from '@/i18n'
 import { cn } from '@/lib/utils'
 import type { Stage, StageKind } from '@/types/database'
 
-const t = fr.opportunities.stage
+const t = m.opportunities.stage
 
 const dotClass: Record<StageKind, string> = {
   open: 'bg-fg-secondary',
@@ -53,7 +53,7 @@ export function StageRadioItems({
           <StageDot kind={stage.kind} current={stage.id === currentId} />
           <span className="flex-1">{stage.name}</span>
           <span className="text-small text-fg-secondary">
-            {fr.opportunities.probability(stage.default_probability)}
+            {m.opportunities.probability(stage.default_probability)}
           </span>
         </DropdownMenuRadioItem>
       ))}

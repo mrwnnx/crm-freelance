@@ -1,11 +1,11 @@
 import { addDays, type DateString } from '@/domain/followUp'
-import { fr } from '@/i18n/fr'
+import { m } from '@/i18n'
 
 export type NextChoice = 'tomorrow' | 'days' | 'week' | 'none'
 
 /** Puces « Demain / Dans N jours / Dans 1 semaine / Pas de relance » (sans doublon de date). */
 export function nextFollowUpOptions(today: DateString, followUpDays: number) {
-  const t = fr.followUpDone
+  const t = m.followUpDone
   const all: { value: NextChoice; label: string; date: string | null }[] = [
     { value: 'tomorrow', label: t.tomorrow, date: addDays(today, 1) },
     { value: 'days', label: t.inDays(followUpDays), date: addDays(today, followUpDays) },

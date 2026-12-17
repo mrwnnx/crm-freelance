@@ -241,6 +241,8 @@ export const legal = {
   question: 'Une question ?',
   contactEmail: 'hello@thespace.academy',
   acceptTerms: 'En te connectant, tu acceptes les conditions d’utilisation.',
+  /** Affichée seulement dans les traductions. */
+  versionNote: '',
   terms,
   privacy,
   notice,
