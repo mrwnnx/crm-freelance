@@ -30,10 +30,10 @@ export function FollowUpBox({
   const { countryCode } = usePreferences()
   const date = opportunity.next_action_date
 
-  if (stageKind !== 'open' || !date) {
+  if (stageKind === 'won' || !date) {
     return (
       <div className="rounded-lg border border-border bg-muted p-4 text-small text-fg-secondary">
-        {stageKind !== 'open' ? t.closedFollowUp : t.noFollowUp}
+        {stageKind === 'open' ? t.noFollowUp : t.closedFollowUp}
       </div>
     )
   }

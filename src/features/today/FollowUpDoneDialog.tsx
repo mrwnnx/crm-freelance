@@ -97,6 +97,11 @@ function DoneForm({
   const [dateError, setDateError] = useState<string>()
 
   const currentStage = stages.find((s) => s.id === opportunity.stage_id)
+  // Perdue à recontacter : « Fait » propose de la remettre dans une étape en cours.
+  const isLost = currentStage?.kind === 'lost'
+  const stageChoices = stages.filter((s) =>
+    isLost ? s.kind === 'open' : s.id !== opportunity.stage_id,
+  )
   const nextChoice: NextChoice | null = noFollowUp
     ? 'none'
     : (nextOptions.find((o) => o.date === nextDate)?.value ?? null)
@@ -202,17 +207,17 @@ function DoneForm({
         )}
       </div>
 
-      <Field label={`${t.stage} (${fr.common.optional})`}>
+      <Field label={isLost ? fr.lost.reopenLabel : `${t.stage} (${fr.common.optional})`}>
         {(p) => (
           <NativeSelect {...p} value={stageId} onChange={(e) => setStageId(e.target.value)}>
-            <option value="">{t.keepStage(currentStage?.name ?? '')}</option>
-            {stages
-              .filter((s) => s.id !== opportunity.stage_id)
-              .map((s) => (
-                <option key={s.id} value={s.id}>
-                  {fr.opportunities.stageOption(s.name, s.default_probability)}
-                </option>
-              ))}
+            <option value="">
+              {isLost ? fr.lost.keepLost : t.keepStage(currentStage?.name ?? '')}
+            </option>
+            {stageChoices.map((s) => (
+              <option key={s.id} value={s.id}>
+                {fr.opportunities.stageOption(s.name, s.default_probability)}
+              </option>
+            ))}
           </NativeSelect>
         )}
       </Field>

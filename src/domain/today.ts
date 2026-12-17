@@ -15,9 +15,12 @@ type FollowUpLike = {
 
 export type FollowUpGroups<T> = { overdue: T[]; today: T[]; upcoming: T[] }
 
-/** Étapes en cours uniquement, plus ancienne date d'abord. */
+/**
+ * Relances à faire, plus ancienne date d'abord : étapes en cours, et opportunités
+ * perdues à recontacter (« Me rappeler dans 6 mois »). Jamais les gagnées.
+ */
 export function openFollowUps<T extends FollowUpLike>(items: T[], stages: StageLike[]): T[] {
-  const open = new Set(stages.filter((s) => s.kind === 'open').map((s) => s.id))
+  const open = new Set(stages.filter((s) => s.kind !== 'won').map((s) => s.id))
   return items
     .filter((i) => open.has(i.stage_id) && i.next_action_date)
     .sort((a, b) => String(a.next_action_date).localeCompare(String(b.next_action_date)))

@@ -61,6 +61,10 @@ export function TodayPage() {
     () => groupFollowUps(opportunities.data ?? [], stages.data ?? [], today),
     [opportunities.data, stages.data, today],
   )
+  const lostStageIds = useMemo(
+    () => new Set((stages.data ?? []).filter((s) => s.kind === 'lost').map((s) => s.id)),
+    [stages.data],
+  )
   const total = groups.overdue.length + groups.today.length + groups.upcoming.length
 
   const subtitle = isDesktop
@@ -114,6 +118,7 @@ export function TodayPage() {
               items={groups[key]}
               today={today}
               countryCode={prefs.countryCode}
+              lostStageIds={lostStageIds}
               onDone={setCompleting}
               onMessage={(opp, channel) =>
                 opp.contact && setMessaging({ channel, contact: opp.contact, opportunity: opp })
@@ -191,11 +196,13 @@ function FollowUpSection({
   countryCode,
   onDone,
   onMessage,
+  lostStageIds,
 }: {
   sectionKey: SectionKey
   items: OpportunityWithContact[]
   today: DateString
   countryCode: string
+  lostStageIds: Set<string>
   onDone: (opp: OpportunityWithContact) => void
   onMessage: (opp: OpportunityWithContact, channel: TemplateChannel) => void
 }) {
@@ -215,6 +222,7 @@ function FollowUpSection({
             sectionKey={sectionKey}
             today={today}
             countryCode={countryCode}
+            lost={lostStageIds.has(opp.stage_id)}
             onDone={() => onDone(opp)}
             onMessage={(channel) => onMessage(opp, channel)}
           />
@@ -241,11 +249,13 @@ function FollowUpRow({
   countryCode,
   onDone,
   onMessage,
+  lost,
 }: {
   opportunity: OpportunityWithContact
   sectionKey: SectionKey
   today: DateString
   countryCode: string
+  lost: boolean
   onDone: () => void
   onMessage: (channel: TemplateChannel) => void
 }) {
@@ -254,7 +264,13 @@ function FollowUpRow({
   const name = contact?.name ?? opportunity.title
   const wa = contact?.phone ? whatsappUrl(contact.phone, countryCode) : null
   const canEmail = Boolean(contact?.email)
-  const subtitle = [opportunity.title, opportunity.next_action_note].filter(Boolean).join(' · ')
+  const subtitle = [
+    lost ? fr.lost.toRecontact : null,
+    opportunity.title,
+    opportunity.next_action_note,
+  ]
+    .filter(Boolean)
+    .join(' · ')
 
   return (
     <li className="relative flex flex-col gap-3 rounded-lg border border-border bg-surface p-4 md:flex-row md:items-center md:rounded-none md:border-0 md:py-3 md:pr-3 md:pl-5">

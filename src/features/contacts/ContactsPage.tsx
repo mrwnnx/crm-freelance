@@ -1,4 +1,4 @@
-import { ChevronRight, Plus, SearchX, Users } from 'lucide-react'
+import { ChevronRight, FileUp, Plus, SearchX, Users } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router'
 
@@ -18,6 +18,7 @@ import { formatRelativeDay } from '@/lib/format'
 import type { ContactListItem } from '@/data/contacts'
 
 import { ContactFormDialog } from './ContactFormDialog'
+import { ImportContactsDialog } from './ImportContactsDialog'
 import { useContacts } from './hooks'
 
 type Filter = 'all' | ContactStatus
@@ -34,6 +35,7 @@ export function ContactsPage() {
   const navigate = useNavigate()
   const [params, setParams] = useSearchParams()
   const [creating, setCreating] = useState(false)
+  const [importing, setImporting] = useState(false)
   const search = params.get('q') ?? ''
   const filterParam = params.get('statut')
   const filter: Filter =
@@ -74,6 +76,10 @@ export function ContactsPage() {
 
   const newButton = (
     <>
+      <Button variant="secondary" onClick={() => setImporting(true)}>
+        <FileUp strokeWidth={1.75} aria-hidden />
+        <span className="max-md:sr-only">{fr.importCsv.button}</span>
+      </Button>
       <Button className="max-md:hidden" onClick={() => setCreating(true)}>
         <Plus strokeWidth={2} aria-hidden />
         {t.newContact}
@@ -160,6 +166,7 @@ export function ContactsPage() {
         </>
       )}
 
+      <ImportContactsDialog open={importing} onOpenChange={setImporting} />
       <ContactFormDialog
         open={creating}
         onOpenChange={setCreating}

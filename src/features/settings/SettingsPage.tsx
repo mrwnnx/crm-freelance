@@ -18,6 +18,7 @@ import { CURRENCIES } from '@/domain/money'
 import { AppSection } from '@/features/app/AppSection'
 import { useAuth } from '@/features/auth/authContext'
 import { GoalSettingsSection } from '@/features/dashboard/GoalSettingsSection'
+import { StagesSection } from '@/features/pipeline/StagesSection'
 import { TemplatesSection } from '@/features/templates/TemplatesSection'
 import { fr } from '@/i18n/fr'
 import { errorMessage } from '@/lib/errors'
@@ -64,6 +65,7 @@ export function SettingsPage() {
           />
         )}
         <GoalSettingsSection />
+        <StagesSection />
         <TemplatesSection />
         <AppSection />
         <ThemeSection />

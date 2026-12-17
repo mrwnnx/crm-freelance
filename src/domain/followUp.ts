@@ -67,3 +67,15 @@ export function daysOverdue(date: DateString, today: DateString): number {
 export function suggestNextDate(today: DateString, defaultDays: number): DateString {
   return addDays(today, defaultDays)
 }
+
+/** Ajoute des mois en gardant le jour (borné à la fin du mois : 31 jan. + 1 mois → 28/29 fév.). */
+export function addMonths(date: DateString, months: number): DateString {
+  const match = DATE_RE.exec(date)
+  if (!match) throw new Error(`Date invalide : ${date}`)
+  const total = Number(match[1]) * 12 + Number(match[2]) - 1 + months
+  const year = Math.floor(total / 12)
+  const month = total - year * 12
+  const lastDay = new Date(Date.UTC(year, month + 1, 0)).getUTCDate()
+  const day = Math.min(Number(match[3]), lastDay)
+  return `${year}-${pad(month + 1)}-${pad(day)}`
+}

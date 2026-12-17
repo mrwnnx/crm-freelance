@@ -146,6 +146,13 @@ function OpportunityDetail({
               {bucket === 'today' && kind === 'open' && (
                 <Badge tone="warning">{fr.followUp.relaunchToday}</Badge>
               )}
+              {kind === 'lost' && (
+                <Badge>
+                  {fr.lost.badge(
+                    opportunity.lost_reason ? fr.lostReasons[opportunity.lost_reason] : null,
+                  )}
+                </Badge>
+              )}
             </div>
           )}
           {contact && (

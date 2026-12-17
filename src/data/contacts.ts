@@ -35,6 +35,14 @@ export async function createContact(input: ContactInput): Promise<Contact> {
   return data
 }
 
+/** Import CSV : un lot (100 au plus) en une requête. */
+export async function createContacts(inputs: ContactInput[]): Promise<number> {
+  if (inputs.length === 0) return 0
+  const { error, count } = await supabase.from('contacts').insert(inputs, { count: 'exact' })
+  if (error) throw error
+  return count ?? inputs.length
+}
+
 export async function updateContact(
   id: string,
   patch: Omit<TablesUpdate<'contacts'>, 'id' | 'user_id'>,

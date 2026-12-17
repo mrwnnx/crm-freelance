@@ -1,4 +1,5 @@
 import {
+  addMonths,
   addDays,
   daysOverdue,
   diffDays,
@@ -55,5 +56,17 @@ describe('followUp', () => {
 
   it('rejects malformed dates', () => {
     expect(() => addDays('17/12/2026', 1)).toThrow('Date invalide')
+  })
+})
+
+describe('addMonths', () => {
+  it('keeps the day and clamps to the end of the month', () => {
+    expect(addMonths('2026-12-17', 6)).toBe('2027-06-17')
+    expect(addMonths('2026-08-31', 6)).toBe('2027-02-28')
+    expect(addMonths('2027-08-31', 6)).toBe('2028-02-29')
+    expect(addMonths('2026-03-15', -3)).toBe('2025-12-15')
+  })
+  it('rejects an invalid date', () => {
+    expect(() => addMonths('17/12/2026', 1)).toThrow('Date invalide')
   })
 })
