@@ -26,6 +26,9 @@ afterEach(() => {
   document.documentElement.classList.remove('dark')
 })
 
+// jsdom ne fournit pas scrollTo (appelé par <ScrollRestoration>).
+window.scrollTo = () => {}
+
 // jsdom ne fournit pas matchMedia. Par défaut : écran desktop (≥ 768 px), thème clair.
 Object.defineProperty(window, 'matchMedia', {
   writable: true,

@@ -119,7 +119,8 @@ describe('Space login', () => {
     expect(screen.queryByLabelText('Email')).not.toBeInTheDocument()
     expect(screen.queryByLabelText('Mot de passe')).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Se connecter' })).not.toBeInTheDocument()
-    expect(screen.queryByRole('link')).not.toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Créer un compte' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Mot de passe oublié ?' })).not.toBeInTheDocument()
   })
 
   it.each(['/inscription', '/verifie-ton-email', '/mot-de-passe-oublie', '/nouveau-mot-de-passe'])(

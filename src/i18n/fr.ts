@@ -1,3 +1,5 @@
+import { legal } from './legal'
+
 /**
  * Tous les textes de l'interface. Tutoiement, ton simple et chaleureux.
  * Les clés sont en anglais, les valeurs en français.
@@ -5,8 +7,9 @@
 export const fr = {
   app: {
     name: 'CRM Freelance',
-    offeredBy: 'Offert par Space Academy · open source',
+    offeredBy: 'Créé et offert par Space Academy · open source',
   },
+  legal,
   common: {
     save: 'Enregistrer',
     saving: 'Enregistrement…',

@@ -8,6 +8,7 @@ import { z } from 'zod'
 import { useTheme, type ThemePreference } from '@/app/theme'
 import { ErrorState } from '@/components/ErrorState'
 import { Field } from '@/components/Field'
+import { LegalFooter } from '@/components/LegalFooter'
 import { PageHeader } from '@/components/PageHeader'
 import { Spinner } from '@/components/Spinner'
 import { Button } from '@/components/ui/button'
@@ -70,6 +71,7 @@ export function SettingsPage() {
         <AppSection />
         <ThemeSection />
         <AccountSection />
+        <LegalFooter className="mt-2" />
       </div>
     </>
   )
