@@ -1,6 +1,7 @@
 import { Navigate, Outlet, useLocation } from 'react-router'
 
 import { FullPageLoader } from '@/components/Spinner'
+import { isSpaceLoginEnabled } from '@/data/auth'
 import { useAuth } from '@/features/auth/authContext'
 
 type FromState = { from?: string } | null
@@ -31,5 +32,11 @@ export function PublicOnly() {
     const from = (location.state as FromState)?.from
     return <Navigate to={from && from.startsWith('/') ? from : '/'} replace />
   }
+  return <Outlet />
+}
+
+/** Écrans du compte par email : retirés dès que la connexion Space est configurée. */
+export function EmailAccountOnly() {
+  if (isSpaceLoginEnabled()) return <Navigate to="/connexion" replace />
   return <Outlet />
 }

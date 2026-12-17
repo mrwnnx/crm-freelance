@@ -17,6 +17,7 @@ Direction : **monochrome**, encre presque noire comme couleur d'action, gris neu
   --warning: #B7791F;      --warning-soft: #FBF3DE;
   --success: #2F8A4C;      --success-soft: #E5F4E9;
   --info: #2F6FB0;         --info-soft: #E7F0FA;
+  --space: #366EFF;        --text-on-space: #FFFFFF;  /* identiques en sombre */
 }
 .dark {
   --bg-page: #0F0F10;      --bg-surface: #18181A;   --bg-muted: #222225;
@@ -39,6 +40,7 @@ Usage des statuts :
 | Aujourd'hui, pas de réponse, avertissement | warning / warning-soft |
 | En retard, perdu, refus, supprimer | danger / danger-soft |
 | Neutre (date à venir, pas de relance, source) | bg-muted + text-secondary |
+| Connexion avec le compte Space (bleu du site Space Academy) | space / text-on-space |
 
 ## 2. Typographie — Inter (`@fontsource-variable/inter`)
 | Style | Taille / interligne | Graisse | Usage |

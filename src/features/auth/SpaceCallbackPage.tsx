@@ -48,7 +48,12 @@ export function SpaceCallbackPage() {
         {t.errors[error]}
       </Callout>
       {error !== 'no_sales_access' && error !== 'email_account_exists' && (
-        <Button type="button" className="mb-4 w-full" onClick={() => startSpaceLogin()}>
+        <Button
+          type="button"
+          variant="space"
+          className="mb-4 w-full"
+          onClick={() => startSpaceLogin()}
+        >
           {t.retry}
         </Button>
       )}

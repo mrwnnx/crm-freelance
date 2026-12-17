@@ -9,17 +9,29 @@ import { Callout } from '@/components/Callout'
 import { Field } from '@/components/Field'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { resendSignupEmail, signIn } from '@/data/auth'
+import { isSpaceLoginEnabled, resendSignupEmail, signIn, startSpaceLogin } from '@/data/auth'
 import { fr } from '@/i18n/fr'
 
 import { AuthHeader, TextLink } from './AuthHeader'
 import { authErrorCode, translateAuthError } from './errors'
 import { loginSchema } from './schemas'
-import { SpaceLoginButton } from './SpaceLoginButton'
 
 type Values = z.infer<typeof loginSchema>
 
+/** Connexion Space seule si elle est configurée, sinon email + mot de passe. */
 export function LoginPage() {
+  if (!isSpaceLoginEnabled()) return <EmailLogin />
+  return (
+    <>
+      <AuthHeader title={fr.auth.login.title} subtitle={fr.auth.login.subtitle} />
+      <Button type="button" variant="space" className="w-full" onClick={() => startSpaceLogin()}>
+        {fr.auth.space.button}
+      </Button>
+    </>
+  )
+}
+
+function EmailLogin() {
   const t = fr.auth.login
   const location = useLocation()
   const [error, setError] = useState<string | null>(null)
@@ -59,7 +71,6 @@ export function LoginPage() {
   return (
     <>
       <AuthHeader title={t.title} subtitle={t.subtitle} />
-      <SpaceLoginButton />
       <form onSubmit={handleSubmit(onSubmit)} noValidate className="flex flex-col gap-4">
         {error && <Callout tone="danger">{error}</Callout>}
         {unconfirmedEmail && (
