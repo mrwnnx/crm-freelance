@@ -29,17 +29,24 @@ const terms: LegalDocument = {
       content: [
         'Le CRM est réservé aux participants du cours Sales de Space Academy. Tu te connectes avec ton compte Space.',
         'Ton compte est personnel : ne le partage pas, et garde ton mot de passe Space secret. Préviens-nous si tu penses que quelqu’un d’autre l’utilise.',
-        'Si ton accès au cours Sales prend fin, la connexion au CRM peut être refusée. Écris-nous pour récupérer ou supprimer tes données.',
       ],
     },
     {
-      title: '4. Prix',
+      title: '4. Si tu perds l’accès au cours',
+      content: [
+        'Le CRM est un outil fourni avec la formation. Si tu perds l’accès au cours Sales, tu perds aussi l’accès au CRM.',
+        'Tu ne pourras alors plus consulter ni exporter ce que tu y as saisi : contacts, opportunités, notes, échanges et modèles de messages. Pense à exporter tes contacts avant, tant que tu as accès au CRM.',
+        'Tu gardes les droits prévus par la loi sur les données personnelles qui te concernent, comme en demander une copie ou la suppression. Écris à hello@thespace.academy.',
+      ],
+    },
+    {
+      title: '5. Prix',
       content: [
         'Le CRM est gratuit. Si cela devait changer, nous te préviendrions avant, et rien ne te serait facturé sans ton accord.',
       ],
     },
     {
-      title: '5. Ce que tu t’engages à faire',
+      title: '6. Ce que tu t’engages à faire',
       content: [
         [
           'Enregistrer uniquement des contacts que tu as le droit d’utiliser, et les informer quand la loi le demande.',
@@ -50,45 +57,45 @@ const terms: LegalDocument = {
       ],
     },
     {
-      title: '6. Tes données t’appartiennent',
+      title: '7. Tes données',
       content: [
         'Les contacts, opportunités, notes et messages que tu saisis restent à toi. Nous les hébergeons pour faire fonctionner le CRM, rien de plus.',
-        'Tu peux télécharger la liste de tes contacts (CSV) depuis l’écran Contacts. La politique de confidentialité explique comment tes données sont traitées.',
+        'Tant que tu as accès au CRM, tu peux télécharger la liste de tes contacts (CSV) depuis l’écran Contacts. La politique de confidentialité explique comment tes données sont traitées.',
       ],
     },
     {
-      title: '7. Disponibilité',
+      title: '8. Disponibilité',
       content: [
         'Nous faisons de notre mieux pour que le CRM fonctionne, mais nous ne garantissons pas qu’il soit disponible sans interruption ni sans erreur. Exporte régulièrement tes contacts importants.',
         'Nous pouvons faire évoluer le CRM ou l’arrêter. Dans ce cas, nous te prévenons à l’avance par email pour que tu puisses récupérer tes données.',
       ],
     },
     {
-      title: '8. Responsabilité',
+      title: '9. Responsabilité',
       content: [
         'Tu es responsable de ce que tu saisis et des messages que tu envoies. Dans les limites prévues par la loi, nous ne sommes pas responsables d’une perte de chiffre d’affaires, de clients ou de données liée à l’utilisation du CRM.',
       ],
     },
     {
-      title: '9. Suspension et suppression',
+      title: '10. Suspension et suppression',
       content: [
         'Nous pouvons suspendre un compte qui ne respecte pas ces conditions. Tu peux demander la suppression du tien à tout moment, en écrivant à hello@thespace.academy.',
       ],
     },
     {
-      title: '10. Propriété',
+      title: '11. Propriété',
       content: [
         'Le code du CRM est publié sous licence open source MIT. Le nom et le logo de Space Academy restent la propriété de leur titulaire.',
       ],
     },
     {
-      title: '11. Modifications',
+      title: '12. Modifications',
       content: [
         'Nous pouvons mettre ces conditions à jour. La date en haut de la page indique la dernière version ; en cas de changement important, nous t’en informons.',
       ],
     },
     {
-      title: '12. Droit applicable',
+      title: '13. Droit applicable',
       content: [
         'Ces conditions sont soumises au droit tunisien. En cas de litige, nous cherchons d’abord une solution à l’amiable. Si aucun accord n’est trouvé dans les 30 jours, le litige sera porté devant les tribunaux compétents de Tunis.',
       ],
@@ -153,6 +160,7 @@ const privacy: LegalDocument = {
       title: '6. Combien de temps nous les gardons',
       content: [
         'Tes données sont gardées tant que ton compte existe. Quand tu supprimes un contact ou une opportunité, l’élément est effacé de la base.',
+        'Si tu perds l’accès au cours Sales, tu ne peux plus ouvrir ton compte, mais il n’est pas supprimé automatiquement. Tu peux demander sa suppression à tout moment.',
         'Quand tu demandes la suppression de ton compte, nous effaçons le compte et tout ce qu’il contient sous 30 jours. Des copies techniques de sauvegarde peuvent subsister pendant une durée limitée.',
       ],
     },
@@ -168,12 +176,12 @@ const privacy: LegalDocument = {
       content: [
         'Conformément à la loi organique n° 2004-63 du 27 juillet 2004 relative à la protection des données à caractère personnel, tu peux à tout moment :',
         [
-          'accéder à tes données et en demander une copie ;',
+          'accéder aux données personnelles qui te concernent et en demander une copie ;',
           'les faire corriger ou compléter ;',
           't’opposer à leur utilisation ;',
           'demander leur suppression.',
         ],
-        'Écris à hello@thespace.academy : nous répondons sous 30 jours. Tu peux aussi saisir l’Instance nationale de protection des données personnelles (INPDP). Si toi ou tes contacts vivez dans l’Union européenne, le RGPD peut aussi s’appliquer.',
+        'Ces droits restent valables même si tu n’as plus accès au CRM. Écris à hello@thespace.academy : nous répondons sous 30 jours. Tu peux aussi saisir l’Instance nationale de protection des données personnelles (INPDP). Si toi ou tes contacts vivez dans l’Union européenne, le RGPD peut aussi s’appliquer.',
         'Si une personne enregistrée dans ton CRM te demande d’accéder à ses données ou de les supprimer, c’est à toi de lui répondre. Nous pouvons t’aider si besoin.',
       ],
     },
