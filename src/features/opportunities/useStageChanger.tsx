@@ -8,6 +8,7 @@ import { errorMessage } from '@/lib/errors'
 import type { Stage } from '@/types/database'
 
 import { useMoveOpportunity } from './hooks'
+import { LostDialog, type LostChoice } from './LostDialog'
 
 const t = fr.opportunities.stage
 
@@ -22,9 +23,9 @@ export function useStageChanger(stages: Stage[] | undefined) {
   const move = useMoveOpportunity()
   const [pending, setPending] = useState<Pending | null>(null)
 
-  const run = ({ opportunity, from, to }: Pending, onDone?: () => void) => {
+  const run = ({ opportunity, from, to }: Pending, onDone?: () => void, lost?: LostChoice) => {
     move.mutate(
-      { opportunity, from, to },
+      { opportunity, from, to, lost },
       {
         onSuccess: () => {
           toast(to.kind === 'won' ? t.wonDone : to.kind === 'lost' ? t.lostDone : t.moved(to.name))
@@ -48,21 +49,30 @@ export function useStageChanger(stages: Stage[] | undefined) {
   }
 
   const won = pending?.to.kind === 'won'
-  const dialog = (
-    <ConfirmDialog
-      open={pending !== null}
-      onOpenChange={(open) => !open && setPending(null)}
-      title={won ? t.wonTitle : t.lostTitle}
-      description={
-        won ? t.wonDescription(pending.opportunity.contact?.name ?? '') : t.lostDescription
-      }
-      confirmLabel={won ? t.wonConfirm : t.lostConfirm}
-      variant={won ? 'primary' : 'danger'}
-      loadingText={fr.common.saving}
-      pending={move.isPending}
-      onConfirm={() => pending && run(pending, () => setPending(null))}
-    />
-  )
+  const dialog =
+    pending?.to.kind === 'lost' ? (
+      <LostDialog
+        key={pending.opportunity.id}
+        open
+        onOpenChange={(open) => !open && setPending(null)}
+        pending={move.isPending}
+        onConfirm={(choice) => run(pending, () => setPending(null), choice)}
+      />
+    ) : (
+      <ConfirmDialog
+        open={pending !== null && won}
+        onOpenChange={(open) => !open && setPending(null)}
+        title={won ? t.wonTitle : t.lostTitle}
+        description={
+          won ? t.wonDescription(pending.opportunity.contact?.name ?? '') : t.lostDescription
+        }
+        confirmLabel={won ? t.wonConfirm : t.lostConfirm}
+        variant={won ? 'primary' : 'danger'}
+        loadingText={fr.common.saving}
+        pending={move.isPending}
+        onConfirm={() => pending && run(pending, () => setPending(null))}
+      />
+    )
 
   return { requestMove, dialog, isMoving: move.isPending }
 }

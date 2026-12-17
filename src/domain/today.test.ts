@@ -7,6 +7,7 @@ const stages = [
   { id: 'b', kind: 'open' as const, position: 1 },
   { id: 'a', kind: 'open' as const, position: 0 },
   { id: 'won', kind: 'won' as const, position: 4 },
+  { id: 'lost', kind: 'lost' as const, position: 5 },
 ]
 
 const item = (stage_id: string, next_action_date: string | null, extra = {}) => ({
@@ -27,6 +28,7 @@ describe('openFollowUps / groupFollowUps', () => {
     item('a', '2027-01-30'),
     item('a', null),
     item('won', '2026-12-01'),
+    item('lost', null),
   ]
 
   it('keeps open stages with a date, oldest first', () => {
@@ -37,6 +39,11 @@ describe('openFollowUps / groupFollowUps', () => {
       '2026-12-20',
       '2027-01-30',
     ])
+  })
+
+  it('keeps lost deals to recontact, never won ones', () => {
+    const list = [item('lost', '2027-06-16'), item('won', '2027-06-16')]
+    expect(openFollowUps(list, stages)).toEqual([list[0]])
   })
 
   it('groups overdue, today and this week', () => {

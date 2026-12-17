@@ -34,7 +34,9 @@ function cardBadge(opp: OpportunityWithContact, stage: Stage | undefined) {
     }
   if (stage?.kind === 'lost' && opp.lost_at)
     return {
-      label: fr.pipeline.lostOn(formatDayMonth(localDay(opp.lost_at))),
+      label: opp.lost_reason
+        ? fr.lost.badge(fr.lostReasons[opp.lost_reason])
+        : fr.pipeline.lostOn(formatDayMonth(localDay(opp.lost_at))),
       tone: 'neutral' as const,
     }
   return followUpBadge(opp, todayString())

@@ -217,6 +217,32 @@ export const fakeProfile = {
 
 export const fakeStages = {
   listStages: vi.fn(async () => clone([...db.stages].sort((a, b) => a.position - b.position))),
+  createStage: vi.fn(async (input: StagesApi.StageInput) => {
+    const row: Stage = {
+      id: uuid(),
+      user_id: TEST_USER_ID,
+      kind: 'open',
+      created_at: NOW,
+      ...input,
+    }
+    db.stages.push(row)
+    return clone(row)
+  }),
+  updateStage: vi.fn(async (id: string, patch: StagesApi.StagePatch) => {
+    const st = db.stages.find((x) => x.id === id)!
+    Object.assign(st, patch)
+    return clone(st)
+  }),
+  deleteStage: vi.fn(async (id: string) => {
+    if (db.opportunities.some((o) => o.stage_id === id)) throw new Error('stage_not_empty')
+    db.stages = db.stages.filter((x) => x.id !== id)
+  }),
+  reorderStages: vi.fn(async (ids: string[]) => {
+    ids.forEach((id, position) => {
+      const st = db.stages.find((x) => x.id === id)
+      if (st) st.position = position
+    })
+  }),
 } satisfies typeof StagesApi
 
 export const fakeContacts = {
@@ -241,6 +267,10 @@ export const fakeContacts = {
       })),
   ),
   getContact: vi.fn(async (id: string) => clone(db.contacts.find((c) => c.id === id) ?? null)),
+  createContacts: vi.fn(async (inputs: ContactsApi.ContactInput[]) => {
+    for (const input of inputs) seedContact({ ...input, created_at: new Date().toISOString() })
+    return inputs.length
+  }),
   createContact: vi.fn(async (input: ContactsApi.ContactInput) =>
     clone(seedContact({ ...input, source: input.source ?? 'autre' })),
   ),

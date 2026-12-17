@@ -21,12 +21,12 @@ _Les captures utilisent des données d'exemple._
 ## Ce que fait l'application
 
 - **Aujourd'hui** : les relances en retard, du jour et de la semaine. « Fait » enregistre l'échange et propose la prochaine relance ; « Reporter » la décale. WhatsApp et email en un clic.
-- **Pipeline** : tes opportunités par étape (Prospect → Premier échange → Devis envoyé → Négociation → Gagné / Perdu), à déplacer à la souris, au doigt ou au clavier. Une opportunité gagnée fait passer le contact en « Client ».
-- **Contacts** : recherche, filtre Clients / Prospects, détection des doublons, fiche avec opportunités et historique des échanges.
+- **Pipeline** : tes opportunités par étape (Prospect → Premier échange → Devis envoyé → Négociation → Gagné / Perdu), à déplacer à la souris, au doigt ou au clavier. Une opportunité gagnée fait passer le contact en « Client » ; une opportunité perdue garde sa raison (trop cher, pas le bon moment…) et peut revenir dans « Aujourd'hui » 6 mois plus tard.
+- **Contacts** : recherche, filtre Clients / Prospects, détection des doublons, import depuis un fichier CSV (modèle téléchargeable, aperçu, doublons ignorés), fiche avec opportunités et historique des échanges.
 - **Modèles de messages** : WhatsApp ou email pré-rempli (prénom, projet, montant…), l'échange est ajouté à l'historique et la prochaine relance proposée.
 - **Appli installable** : sur l'écran d'accueil (Android, ordinateur, iPhone via Safari), pastille du nombre de relances en retard sur l'icône, rappel du jour en notification si tu l'actives.
 - **Tableau de bord** : CA signé, CA en cours pondéré, taux de conversion, sources, objectif du mois avec repères Charges / Objectif et TJM à viser.
-- **Réglages** : prénom, devise par défaut (DT par défaut), délai de relance, objectif et charges, modèles de messages, appli et rappels, thème clair / sombre / système.
+- **Réglages** : prénom, devise par défaut (DT par défaut), délai de relance, étapes du pipeline (renommer, probabilité, ajouter, réordonner, supprimer), objectif et charges, modèles de messages, appli et rappels, thème clair / sombre / système.
 
 ## Stack
 
@@ -93,6 +93,8 @@ La base se crée en collant `supabase/migrations/0001_init.sql`, puis `0002_v2.s
 
 1. inscription → créer un contact → créer une opportunité → la déplacer jusqu'à Gagné → le contact devient Client ;
 2. relance en retard → « Fait » → nouvelle relance dans 3 jours.
+
+`e2e/journeys-v2.spec.ts` rejoue le parcours V2 ([`docs/SPEC_V2.md`](docs/SPEC_V2.md)) : import CSV → message WhatsApp avec le modèle → opportunité perdue avec une raison → objectif visible sur le tableau de bord. La base de test doit avoir les migrations `0001` et `0002`.
 
 Ils créent de vrais comptes : utilise un **projet Supabase de test**, jamais celui de production. Dans ce projet de test, désactive la confirmation d'email (*Authentication → Sign In / Providers → Email → Confirm email*), puis :
 

@@ -15,7 +15,7 @@ import {
 } from '@/data/opportunities'
 import { applyStageMove } from '@/domain/probability'
 import { queryKeys } from '@/lib/queryKeys'
-import type { Opportunity, Stage } from '@/types/database'
+import type { LostReason, Opportunity, Stage } from '@/types/database'
 
 export function useOpportunities() {
   return useQuery({ queryKey: queryKeys.opportunities, queryFn: listOpportunities })
@@ -110,7 +110,13 @@ export function useDeleteOpportunity() {
   })
 }
 
-type MoveVars = { opportunity: Opportunity; from: Stage; to: Stage }
+type MoveVars = {
+  opportunity: Opportunity
+  from: Stage
+  to: Stage
+  /** Passage en Perdu : raison et éventuelle relance à 6 mois. */
+  lost?: { reason: LostReason | null; remindDate: string | null; remindNote: string | null }
+}
 
 /**
  * Change d'étape : mise à jour optimiste (mêmes règles que la fonction SQL),
@@ -119,8 +125,16 @@ type MoveVars = { opportunity: Opportunity; from: Stage; to: Stage }
 export function useMoveOpportunity() {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: ({ opportunity, to }: MoveVars) => moveOpportunityToStage(opportunity.id, to.id),
-    onMutate: async ({ opportunity, from, to }) => {
+    mutationFn: async ({ opportunity, to, lost }: MoveVars) => {
+      const moved = await moveOpportunityToStage(opportunity.id, to.id)
+      if (to.kind !== 'lost' || !lost) return moved
+      return updateOpportunity(opportunity.id, {
+        lost_reason: lost.reason,
+        next_action_date: lost.remindDate,
+        next_action_note: lost.remindNote,
+      })
+    },
+    onMutate: async ({ opportunity, from, to, lost }) => {
       await queryClient.cancelQueries({ queryKey: queryKeys.opportunities })
       const previousList = queryClient.getQueryData<OpportunityWithContact[]>(
         queryKeys.opportunities,
@@ -134,6 +148,13 @@ export function useMoveOpportunity() {
         stage_id: to.id,
         won_at: to.kind === 'won' ? now : null,
         lost_at: to.kind === 'lost' ? now : null,
+        ...(to.kind === 'lost' && lost
+          ? {
+              lost_reason: lost.reason,
+              next_action_date: lost.remindDate,
+              next_action_note: lost.remindNote,
+            }
+          : {}),
       }))
       return { previousList, previousOne }
     },

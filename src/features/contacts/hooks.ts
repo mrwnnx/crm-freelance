@@ -4,6 +4,7 @@ import { listActivities } from '@/data/activities'
 import {
   countContactDependencies,
   createContact,
+  createContacts,
   deleteContact,
   getContact,
   listContacts,
@@ -11,6 +12,7 @@ import {
   type ContactInput,
 } from '@/data/contacts'
 import { listOpportunitiesForContact } from '@/data/opportunities'
+import { chunk } from '@/domain/csv'
 import { queryKeys } from '@/lib/queryKeys'
 
 export function useContacts() {
@@ -40,6 +42,19 @@ export function useContactDependencies(id: string, enabled: boolean) {
     queryKey: queryKeys.contactDependencies(id),
     queryFn: () => countContactDependencies(id),
     enabled,
+  })
+}
+
+/** Import CSV : lots de 100, renvoie le nombre de contacts créés. */
+export function useImportContacts() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: async (inputs: ContactInput[]) => {
+      let total = 0
+      for (const batch of chunk(inputs, 100)) total += await createContacts(batch)
+      return total
+    },
+    onSettled: () => void queryClient.invalidateQueries({ queryKey: queryKeys.contacts }),
   })
 }
 

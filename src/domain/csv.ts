@@ -1,0 +1,202 @@
+/**
+ * Import CSV de contacts (docs/SPEC_V2.md §3.4). Fonctions pures.
+ */
+import { toWhatsappDigits } from './phone'
+import type { ContactSource } from '@/types/database'
+
+export const CSV_MAX_ROWS = 2000
+
+export const CONTACT_FIELDS = ['name', 'company', 'phone', 'email', 'source', 'notes'] as const
+export type ContactField = (typeof CONTACT_FIELDS)[number]
+export type ColumnMapping = Partial<Record<ContactField, number>>
+
+/** Séparateur le plus présent sur la première ligne (hors guillemets) : « ; » ou « , ». */
+export function detectDelimiter(text: string): ',' | ';' {
+  let commas = 0
+  let semicolons = 0
+  let quoted = false
+  for (const char of text) {
+    if (char === '"') quoted = !quoted
+    else if (!quoted && (char === '\n' || char === '\r')) break
+    else if (!quoted && char === ',') commas++
+    else if (!quoted && char === ';') semicolons++
+  }
+  return semicolons > commas ? ';' : ','
+}
+
+/** Découpe un CSV (guillemets doublés, retours à la ligne dans les guillemets, BOM). */
+export function parseCsv(input: string, delimiter = detectDelimiter(input)): string[][] {
+  const text = input.replace(/^\uFEFF/, '')
+  const rows: string[][] = []
+  let row: string[] = []
+  let field = ''
+  let quoted = false
+  for (let i = 0; i < text.length; i++) {
+    const char = text[i]
+    if (quoted) {
+      if (char === '"' && text[i + 1] === '"') {
+        field += '"'
+        i++
+      } else if (char === '"') quoted = false
+      else field += char
+    } else if (char === '"') quoted = true
+    else if (char === delimiter) {
+      row.push(field)
+      field = ''
+    } else if (char === '\n' || char === '\r') {
+      if (char === '\r' && text[i + 1] === '\n') i++
+      row.push(field)
+      rows.push(row)
+      row = []
+      field = ''
+    } else field += char
+  }
+  if (field !== '' || row.length > 0) {
+    row.push(field)
+    rows.push(row)
+  }
+  return rows.filter((r) => r.some((cell) => cell.trim() !== ''))
+}
+
+const normalize = (value: string) =>
+  value
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z]/g, '')
+
+const HEADER_ALIASES: Record<ContactField, string[]> = {
+  name: ['nom', 'name', 'nomcomplet', 'fullname', 'contact', 'prenomnom', 'client'],
+  company: ['entreprise', 'societe', 'company', 'organisation', 'organization', 'marque'],
+  phone: ['telephone', 'tel', 'phone', 'mobile', 'portable', 'gsm', 'whatsapp', 'numero'],
+  email: ['email', 'mail', 'courriel', 'adresseemail', 'emailaddress'],
+  source: ['source', 'origine', 'canal', 'provenance'],
+  notes: ['notes', 'note', 'commentaire', 'commentaires', 'remarques', 'description'],
+}
+
+/** Correspondance pré-remplie d'après les en-têtes. */
+export function guessMapping(headers: string[]): ColumnMapping {
+  const mapping: ColumnMapping = {}
+  headers.forEach((header, index) => {
+    const key = normalize(header)
+    const field = CONTACT_FIELDS.find(
+      (f) => mapping[f] === undefined && HEADER_ALIASES[f].includes(key),
+    )
+    if (field) mapping[field] = index
+  })
+  return mapping
+}
+
+const SOURCE_ALIASES: Record<string, ContactSource> = {
+  instagram: 'instagram',
+  insta: 'instagram',
+  linkedin: 'linkedin',
+  facebook: 'facebook',
+  fb: 'facebook',
+  tiktok: 'tiktok',
+  boucheaoreille: 'bouche_a_oreille',
+  bouche_a_oreille: 'bouche_a_oreille',
+  recommandation: 'bouche_a_oreille',
+  siteweb: 'site_web',
+  site: 'site_web',
+  web: 'site_web',
+  evenement: 'evenement',
+  salon: 'evenement',
+  email: 'email',
+  mail: 'email',
+}
+
+/** Source reconnue, sinon « autre ». */
+export function parseSource(value: string): ContactSource {
+  return SOURCE_ALIASES[normalize(value)] ?? 'autre'
+}
+
+export type ImportContact = {
+  name: string
+  company: string | null
+  phone: string | null
+  email: string | null
+  source: ContactSource
+  notes: string | null
+}
+
+export type ImportPlan = {
+  /** Contacts à créer (ni sans nom, ni doublon). */
+  contacts: ImportContact[]
+  /** Lignes ignorées faute de nom. */
+  skipped: number
+  /** Doublons (même email ou même numéro, dans la base ou plus haut dans le fichier). */
+  duplicates: number
+  /** Lignes au-delà de la limite. */
+  overLimit: number
+}
+
+const phoneKey = (phone: string, countryCode: string) =>
+  toWhatsappDigits(phone, countryCode) ?? phone.replace(/\D/g, '')
+
+/** Prépare l'import : `rows` sans la ligne d'en-têtes. */
+export function planImport(input: {
+  rows: string[][]
+  mapping: ColumnMapping
+  existing: { email: string | null; phone: string | null }[]
+  countryCode: string
+}): ImportPlan {
+  const { rows, mapping, existing, countryCode } = input
+  const cell = (row: string[], field: ContactField) => {
+    const index = mapping[field]
+    const value = index === undefined ? '' : (row[index] ?? '').trim()
+    return value === '' ? null : value
+  }
+  const emails = new Set(existing.flatMap((c) => (c.email ? [c.email.toLowerCase()] : [])))
+  const phones = new Set(existing.flatMap((c) => (c.phone ? [phoneKey(c.phone, countryCode)] : [])))
+
+  const plan: ImportPlan = {
+    contacts: [],
+    skipped: 0,
+    duplicates: 0,
+    overLimit: Math.max(0, rows.length - CSV_MAX_ROWS),
+  }
+  for (const row of rows.slice(0, CSV_MAX_ROWS)) {
+    const name = cell(row, 'name')
+    if (!name) {
+      plan.skipped++
+      continue
+    }
+    const email = cell(row, 'email')
+    const phone = cell(row, 'phone')
+    const emailKey = email?.toLowerCase()
+    const phoneValue = phone ? phoneKey(phone, countryCode) : null
+    if ((emailKey && emails.has(emailKey)) || (phoneValue && phones.has(phoneValue))) {
+      plan.duplicates++
+      continue
+    }
+    if (emailKey) emails.add(emailKey)
+    if (phoneValue) phones.add(phoneValue)
+    const source = cell(row, 'source')
+    plan.contacts.push({
+      name: name.slice(0, 120),
+      company: cell(row, 'company'),
+      phone,
+      email,
+      source: source ? parseSource(source) : 'autre',
+      notes: cell(row, 'notes'),
+    })
+  }
+  return plan
+}
+
+/** Contenu du fichier modèle « modele-contacts.csv ». */
+export function templateCsv(): string {
+  return [
+    'Nom;Entreprise;Téléphone;Email;Source;Notes',
+    'Nadia Exemple;Mon entreprise;20 000 000;nadia@exemple.tn;Instagram;À relancer en janvier',
+    '',
+  ].join('\r\n')
+}
+
+/** Découpe en lots (import par 100). */
+export function chunk<T>(items: T[], size: number): T[][] {
+  const out: T[][] = []
+  for (let i = 0; i < items.length; i += size) out.push(items.slice(i, i + size))
+  return out
+}
