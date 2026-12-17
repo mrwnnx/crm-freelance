@@ -551,6 +551,42 @@ export const fr = {
     deleteConfirm: 'Supprimer le modèle',
     deleted: 'Modèle supprimé.',
   },
+  pwa: {
+    title: 'Appli et rappels',
+    installTitle: 'Installer l’appli',
+    installHelp: 'Ajoute CRM Freelance à ton écran d’accueil : elle s’ouvre comme une vraie appli.',
+    install: 'Installer l’appli',
+    installed: 'Appli installée.',
+    iosSteps: [
+      'Ouvre ce site dans Safari.',
+      'Touche le bouton Partager (le carré avec une flèche).',
+      'Choisis « Sur l’écran d’accueil », puis « Ajouter ».',
+    ],
+    otherHelp:
+      'Ouvre le menu de ton navigateur (⋮ ou ⋯) puis « Installer l’appli » ou « Ajouter à l’écran d’accueil ».',
+    reminderTitle: 'Rappel du jour',
+    reminderHelp:
+      'Une notification à la première ouverture de la journée s’il y a des relances en retard ou prévues aujourd’hui.',
+    reminderOn: 'Rappel du jour activé.',
+    reminderOff: 'Rappel du jour désactivé.',
+    reminderDenied:
+      'Les notifications sont bloquées. Autorise-les dans les réglages de ton navigateur.',
+    reminderUnsupported:
+      'Ton navigateur ne gère pas les notifications. Installe l’appli pour les recevoir.',
+    badgeHelp: 'L’icône de l’appli affiche le nombre de relances en retard.',
+    notificationTitle: 'Tes relances du jour',
+    notificationBody: (overdue: number, today: number) =>
+      [
+        overdue > 0
+          ? overdue === 1
+            ? '1 relance en retard'
+            : `${overdue} relances en retard`
+          : '',
+        today > 0 ? (today === 1 ? '1 pour aujourd’hui' : `${today} pour aujourd’hui`) : '',
+      ]
+        .filter(Boolean)
+        .join(', ') + '.',
+  },
   theme: {
     label: 'Thème',
     light: 'Clair',

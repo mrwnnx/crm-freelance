@@ -7,6 +7,10 @@ import { RouterProvider } from 'react-router/dom'
 
 import { Providers } from './app/providers'
 import { router } from './app/router'
+import { listenForInstallPrompt, registerServiceWorker } from './lib/pwa'
+
+listenForInstallPrompt()
+registerServiceWorker()
 
 const root = document.getElementById('root')
 if (!root) throw new Error('#root introuvable')

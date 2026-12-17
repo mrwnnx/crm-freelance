@@ -1,5 +1,6 @@
 import { Outlet } from 'react-router'
 
+import { useAppReminders } from '@/features/app/useAppReminders'
 import { fr } from '@/i18n/fr'
 
 import { AddFab } from './AddFab'
@@ -12,6 +13,7 @@ import { Sidebar } from './Sidebar'
  * Mobile < 768 px : contenu sur le fond gris, barre d'onglets en bas + bouton « + ».
  */
 export function AppLayout() {
+  useAppReminders()
   return (
     <div className="min-h-dvh bg-page md:flex md:h-dvh md:overflow-hidden">
       <a

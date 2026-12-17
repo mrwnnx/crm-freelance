@@ -23,7 +23,9 @@ _Les captures utilisent des données d'exemple._
 - **Aujourd'hui** : les relances en retard, du jour et de la semaine. « Fait » enregistre l'échange et propose la prochaine relance ; « Reporter » la décale. WhatsApp et email en un clic.
 - **Pipeline** : tes opportunités par étape (Prospect → Premier échange → Devis envoyé → Négociation → Gagné / Perdu), à déplacer à la souris, au doigt ou au clavier. Une opportunité gagnée fait passer le contact en « Client ».
 - **Contacts** : recherche, filtre Clients / Prospects, détection des doublons, fiche avec opportunités et historique des échanges.
-- **Réglages** : prénom, devise par défaut (DT par défaut), délai de relance, thème clair / sombre / système.
+- **Modèles de messages** : WhatsApp ou email pré-rempli (prénom, projet, montant…), l'échange est ajouté à l'historique et la prochaine relance proposée.
+- **Appli installable** : sur l'écran d'accueil (Android, ordinateur, iPhone via Safari), pastille du nombre de relances en retard sur l'icône, rappel du jour en notification si tu l'actives.
+- **Réglages** : prénom, devise par défaut (DT par défaut), délai de relance, modèles de messages, appli et rappels, thème clair / sombre / système.
 
 ## Stack
 
