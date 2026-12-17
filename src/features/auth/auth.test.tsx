@@ -112,6 +112,26 @@ describe('Space login', () => {
     ).not.toBeInTheDocument()
   })
 
+  it('shows only the Space button when Space login is configured', async () => {
+    vi.mocked(auth.isSpaceLoginEnabled).mockReturnValue(true)
+    renderApp('/connexion')
+    await screen.findByRole('button', { name: 'Se connecter avec mon compte Space' })
+    expect(screen.queryByLabelText('Email')).not.toBeInTheDocument()
+    expect(screen.queryByLabelText('Mot de passe')).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Se connecter' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('link')).not.toBeInTheDocument()
+  })
+
+  it.each(['/inscription', '/verifie-ton-email', '/mot-de-passe-oublie', '/nouveau-mot-de-passe'])(
+    '%s goes back to the login page when Space login is configured',
+    async (path) => {
+      vi.mocked(auth.isSpaceLoginEnabled).mockReturnValue(true)
+      const { router } = renderApp(path)
+      await screen.findByRole('button', { name: 'Se connecter avec mon compte Space' })
+      expect(router.state.location.pathname).toBe('/connexion')
+    },
+  )
+
   it('starts the Space login from the login page', async () => {
     vi.mocked(auth.isSpaceLoginEnabled).mockReturnValue(true)
     renderApp('/connexion')
@@ -136,6 +156,13 @@ describe('Space login', () => {
       state: 'xyz',
       error: null,
     })
+  })
+
+  it('does not mention a password when the email already has a CRM account', async () => {
+    vi.mocked(auth.completeSpaceLogin).mockResolvedValue({ error: 'email_account_exists' })
+    renderApp('/connexion/space?code=abc&state=xyz')
+    expect(await screen.findByText(/Un compte CRM existe déjà avec cet email/)).toBeInTheDocument()
+    expect(screen.queryByText(/mot de passe/)).not.toBeInTheDocument()
   })
 
   it('explains when the Space account has no Sales course', async () => {

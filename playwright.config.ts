@@ -38,7 +38,13 @@ export default defineConfig({
           command: `pnpm exec vite --port ${port} --strictPort`,
           port,
           reuseExistingServer: !process.env.CI,
-          env: { VITE_SUPABASE_URL: url, VITE_SUPABASE_ANON_KEY: anonKey },
+          // Sans Space : les parcours créent leur compte par email.
+          env: {
+            VITE_SUPABASE_URL: url,
+            VITE_SUPABASE_ANON_KEY: anonKey,
+            VITE_SPACE_URL: '',
+            VITE_SPACE_CLIENT_ID: '',
+          },
         }
       : undefined,
 })

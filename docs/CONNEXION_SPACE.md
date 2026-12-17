@@ -1,6 +1,6 @@
 # Se connecter avec mon compte Space
 
-Les participants du cours **Sales** de Space Academy se connectent au CRM avec leur compte du site Space (WordPress + Tutor LMS). L'inscription par email + mot de passe reste ouverte à tout le monde.
+Les participants du cours **Sales** de Space Academy se connectent au CRM avec leur compte du site Space (WordPress + Tutor LMS). C'est la seule connexion affichée : dès que `VITE_SPACE_URL` et `VITE_SPACE_CLIENT_ID` sont remplies, les écrans email + mot de passe (connexion, inscription, mot de passe oublié) disparaissent. Sans ces deux variables, le CRM garde la connexion par email.
 
 ## Comment ça marche
 
@@ -11,7 +11,7 @@ Les participants du cours **Sales** de Space Academy se connectent au CRM avec l
 
 Règles :
 - Les **administrateurs** du site WordPress ont toujours accès (pratique pour tester).
-- Un compte CRM déjà créé avec email + mot de passe **n'est pas ouvert** par le bouton Space, même avec le même email : la personne continue avec son mot de passe. C'est une protection, car l'email d'un compte WordPress n'est pas forcément vérifié.
+- Un compte CRM déjà créé avec email + mot de passe **n'est pas ouvert** par le bouton Space, même avec le même email : un message l'invite à contacter Space Academy. C'est une protection, car l'email d'un compte WordPress n'est pas forcément vérifié.
 - Si l'accès Sales est retiré plus tard, le compte CRM existant n'est pas supprimé. Seule la prochaine connexion par Space est refusée.
 
 Les morceaux :
@@ -21,7 +21,7 @@ Les morceaux :
 | WordPress | plugin **WP OAuth Server** | Fournit la connexion (`/?oauth=authorize`, `/?oauth=token`, `/?oauth=me`) |
 | WordPress | `integrations/wordpress/space-crm-access.php` | Ajoute `space_sales_access` et `first_name` à `/?oauth=me`, corrige le retour après connexion |
 | Supabase | `supabase/functions/space-login/index.ts` | Vérifie le code et l'accès Sales, crée le compte, ouvre la session |
-| CRM | `VITE_SPACE_URL`, `VITE_SPACE_CLIENT_ID` | Affichent le bouton (sans elles, il est caché) |
+| CRM | `VITE_SPACE_URL`, `VITE_SPACE_CLIENT_ID` | Affichent le bouton Space à la place de la connexion par email |
 
 ## Mise en place (à faire une fois)
 

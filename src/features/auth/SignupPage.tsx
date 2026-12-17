@@ -14,7 +14,6 @@ import { fr } from '@/i18n/fr'
 import { AuthHeader, TextLink } from './AuthHeader'
 import { translateAuthError } from './errors'
 import { signupSchema } from './schemas'
-import { SpaceLoginButton } from './SpaceLoginButton'
 
 type Values = z.infer<typeof signupSchema>
 
@@ -42,7 +41,6 @@ export function SignupPage() {
   return (
     <>
       <AuthHeader title={t.title} subtitle={t.subtitle} />
-      <SpaceLoginButton hint={fr.auth.space.signupHint} />
       <form onSubmit={handleSubmit(onSubmit)} noValidate className="flex flex-col gap-4">
         {error && <Callout tone="danger">{error}</Callout>}
         <Field label={fr.auth.firstName} error={errors.firstName?.message}>
