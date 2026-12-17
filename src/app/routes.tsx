@@ -15,7 +15,7 @@ import { OpportunityDetailPage } from '@/features/opportunities/OpportunityDetai
 import { PipelinePage } from '@/features/pipeline/PipelinePage'
 import { SettingsPage } from '@/features/settings/SettingsPage'
 import { TodayPage } from '@/features/today/TodayPage'
-import { fr } from '@/i18n/fr'
+import { texts } from '@/i18n'
 
 import { AppLayout } from './AppLayout'
 import { EmailAccountOnly, PublicOnly, RequireAuth } from './AuthGuard'
@@ -52,9 +52,9 @@ export const routes: RouteObject[] = [
     ],
   },
   // Pages légales : publiques, avec ou sans session.
-  { path: '/conditions-utilisation', element: <LegalPage document={fr.legal.terms} /> },
-  { path: '/confidentialite', element: <LegalPage document={fr.legal.privacy} /> },
-  { path: '/mentions-legales', element: <LegalPage document={fr.legal.notice} /> },
+  { path: '/conditions-utilisation', element: <LegalPage document={texts.legal.terms} /> },
+  { path: '/confidentialite', element: <LegalPage document={texts.legal.privacy} /> },
+  { path: '/mentions-legales', element: <LegalPage document={texts.legal.notice} /> },
   {
     element: <RequireAuth />,
     children: [

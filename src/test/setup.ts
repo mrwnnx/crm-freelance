@@ -3,6 +3,8 @@ import '@testing-library/jest-dom/vitest'
 import { cleanup } from '@testing-library/react'
 import { afterEach, beforeEach, vi } from 'vitest'
 
+import { applyLanguage } from '@/i18n'
+
 import { resetDb } from './fakeDb'
 
 // Toutes les fonctions d'accès aux données sont remplacées par un faux backend en mémoire.
@@ -24,6 +26,13 @@ afterEach(() => {
   cleanup()
   localStorage.clear()
   document.documentElement.classList.remove('dark')
+  applyLanguage('fr')
+})
+
+// Navigateur en français par défaut (jsdom annonce « en-US »).
+Object.defineProperty(window.navigator, 'languages', {
+  configurable: true,
+  get: () => ['fr-FR'],
 })
 
 // jsdom ne fournit pas scrollTo (appelé par <ScrollRestoration>).

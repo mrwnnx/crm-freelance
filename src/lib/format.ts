@@ -1,5 +1,5 @@
-import { format } from 'date-fns'
-import { fr as frLocale } from 'date-fns/locale'
+import { format, type Locale } from 'date-fns'
+import { enUS, fr as frLocale } from 'date-fns/locale'
 
 import {
   diffDays,
@@ -8,35 +8,47 @@ import {
   todayString,
   type DateString,
 } from '@/domain/followUp'
-import { fr } from '@/i18n/fr'
+import * as money from '@/domain/money'
+import { getLanguage, numberLocale, texts, type Language } from '@/i18n'
+
+const dateLocales: Record<Language, Locale> = { fr: frLocale, en: enUS }
+
+/** Locale date-fns de la langue active (sélecteurs de date, etc.). */
+export function dateLocale(): Locale {
+  return dateLocales[getLanguage()]
+}
 
 function capitalize(s: string) {
   return s.charAt(0).toUpperCase() + s.slice(1)
 }
 
-/** « Jeu. 17 déc. » */
+function formatDay(date: DateString, pattern: string) {
+  return format(parseDateString(date), pattern, { locale: dateLocale() })
+}
+
+/** « Jeu. 17 déc. » · « Thu, Dec 17 » */
 export function formatShortDate(date: DateString): string {
-  return capitalize(format(parseDateString(date), 'EEE d MMM', { locale: frLocale }))
+  return capitalize(formatDay(date, texts.formats.shortDate))
 }
 
-/** « 17 déc. » */
+/** « 17 déc. » · « Dec 17 » */
 export function formatDayMonth(date: DateString): string {
-  return format(parseDateString(date), 'd MMM', { locale: frLocale })
+  return formatDay(date, texts.formats.dayMonth)
 }
 
-/** « 2 déc. 2026 » */
+/** « 2 déc. 2026 » · « Dec 2, 2026 » */
 export function formatLongDate(date: DateString): string {
-  return format(parseDateString(date), 'd MMM yyyy', { locale: frLocale })
+  return formatDay(date, texts.formats.longDate)
 }
 
-/** « Mercredi 16 décembre 2026 » */
+/** « Mercredi 16 décembre 2026 » · « Wednesday, December 16, 2026 » */
 export function formatFullDate(date: DateString): string {
-  return capitalize(format(parseDateString(date), 'EEEE d MMMM yyyy', { locale: frLocale }))
+  return capitalize(formatDay(date, texts.formats.fullDate))
 }
 
 /** « 19:42 » */
 export function formatTime(timestamp: string): string {
-  return format(new Date(timestamp), 'HH:mm', { locale: frLocale })
+  return format(new Date(timestamp), texts.formats.time, { locale: dateLocale() })
 }
 
 /** Jour local (YYYY-MM-DD) d'un horodatage. */
@@ -48,8 +60,33 @@ export function localDay(timestamp: string): DateString {
 export function formatRelativeDay(timestamp: string, today: DateString = todayString()): string {
   const day = localDay(timestamp)
   const ago = diffDays(day, today)
-  if (ago <= 0) return fr.dates.today
-  if (ago === 1) return fr.dates.yesterday
-  if (ago < 7) return fr.dates.daysAgo(ago)
+  if (ago <= 0) return texts.dates.today
+  if (ago === 1) return texts.dates.yesterday
+  if (ago < 7) return texts.dates.daysAgo(ago)
   return formatDayMonth(day)
+}
+
+/** Séparateur décimal des saisies de montant : « , » en français, « . » sinon. */
+export function decimalSeparator(language: Language = getLanguage()): ',' | '.' {
+  return language === 'fr' ? ',' : '.'
+}
+
+/** « 6 000 » · « 6,000 » : nombre entier dans la langue active (exemples de saisie). */
+export function formatNumber(value: number): string {
+  return new Intl.NumberFormat(numberLocale()).format(value)
+}
+
+/** « 2 400 DT » · « 2,400 DT », dans la langue active. */
+export function formatMoney(minor: number, currency: string): string {
+  return money.formatMoney(minor, currency, numberLocale())
+}
+
+/** Saisie d'un montant, avec le séparateur décimal de la langue active. */
+export function parseAmount(input: string, currency: string): number | null {
+  return money.parseAmount(input, currency, decimalSeparator())
+}
+
+/** Valeur d'un champ montant, avec le séparateur décimal de la langue active. */
+export function minorToInput(minor: number, currency: string): string {
+  return money.minorToInput(minor, currency, decimalSeparator())
 }

@@ -1,3 +1,6 @@
+import { en } from '@/i18n/en'
+import { fr } from '@/i18n/fr'
+
 import {
   chunk,
   contactsToCsv,
@@ -118,9 +121,15 @@ describe('planImport', () => {
   })
 })
 
+const FR = fr.csv
+const EN = en.csv
+
 describe('templateCsv / chunk', () => {
-  it('provides a template that maps itself', () => {
-    const [headers] = parseCsv(templateCsv())
+  it.each([
+    ['fr', FR],
+    ['en', EN],
+  ])('provides a template that maps itself (%s)', (_language, csv) => {
+    const [headers] = parseCsv(templateCsv(csv.headers, csv.sample))
     expect(guessMapping(headers ?? [])).toEqual({
       name: 0,
       company: 1,
@@ -130,6 +139,18 @@ describe('templateCsv / chunk', () => {
       notes: 5,
     })
   })
+  it('keeps the French template unchanged', () => {
+    expect(templateCsv(FR.headers, FR.sample)).toBe(
+      'Nom;Entreprise;Téléphone;Email;Source;Notes\r\n' +
+        'Nadia Exemple;Mon entreprise;20 000 000;nadia@exemple.tn;Instagram;À relancer en janvier\r\n',
+    )
+  })
+  it('recognises English source labels', () => {
+    expect(parseSource('Word of mouth')).toBe('bouche_a_oreille')
+    expect(parseSource('Website')).toBe('site_web')
+    expect(parseSource('Event')).toBe('evenement')
+    expect(parseSource('Bouche-à-oreille')).toBe('bouche_a_oreille')
+  })
   it('splits in batches', () => {
     expect(chunk([1, 2, 3, 4, 5], 2)).toEqual([[1, 2], [3, 4], [5]])
   })
@@ -137,17 +158,20 @@ describe('templateCsv / chunk', () => {
 
 describe('contactsToCsv', () => {
   it('writes a header and one line per contact, escaping when needed', () => {
-    const csv = contactsToCsv([
-      {
-        name: 'Sarra Ben Ali',
-        company: 'Atelier; Lina',
-        phone: '20 123 456',
-        email: null,
-        source: 'Instagram',
-        status: 'Client',
-        notes: 'Dit "oui"\nen janvier',
-      },
-    ])
+    const csv = contactsToCsv(
+      [
+        {
+          name: 'Sarra Ben Ali',
+          company: 'Atelier; Lina',
+          phone: '20 123 456',
+          email: null,
+          source: 'Instagram',
+          status: 'Client',
+          notes: 'Dit "oui"\nen janvier',
+        },
+      ],
+      FR.headers,
+    )
     expect(csv).toBe(
       'Nom;Entreprise;Téléphone;Email;Source;Statut;Notes\r\n' +
         'Sarra Ben Ali;"Atelier; Lina";20 123 456;;Instagram;Client;"Dit ""oui""\nen janvier"\r\n',
@@ -155,18 +179,22 @@ describe('contactsToCsv', () => {
   })
 
   it('can be read back by the importer', () => {
-    const csv = contactsToCsv([
-      {
-        name: 'Youssef',
-        company: null,
-        phone: null,
-        email: 'y@ex.tn',
-        source: 'LinkedIn',
-        status: 'Prospect',
-        notes: null,
-      },
-    ])
+    const csv = contactsToCsv(
+      [
+        {
+          name: 'Youssef',
+          company: null,
+          phone: null,
+          email: 'y@ex.tn',
+          source: 'LinkedIn',
+          status: 'Prospect',
+          notes: null,
+        },
+      ],
+      EN.headers,
+    )
     const rows = parseCsv(csv)
+    expect(rows[0]).toEqual(['Name', 'Company', 'Phone', 'Email', 'Source', 'Status', 'Notes'])
     expect(guessMapping(rows[0]!)).toMatchObject({ name: 0, email: 3, source: 4, notes: 6 })
     expect(rows[1]).toEqual(['Youssef', '', '', 'y@ex.tn', 'LinkedIn', 'Prospect', ''])
   })

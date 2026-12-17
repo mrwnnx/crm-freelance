@@ -5,7 +5,7 @@ import { shouldShowDailyReminder } from '@/domain/reminders'
 import { groupFollowUps } from '@/domain/today'
 import { useOpportunities } from '@/features/opportunities/hooks'
 import { useStages } from '@/features/pipeline/hooks'
-import { fr } from '@/i18n/fr'
+import { texts } from '@/i18n'
 import { notificationPermission, reminderStorage, setAppBadge, showNotification } from '@/lib/pwa'
 
 /** Pastille sur l'icône + rappel du jour à l'ouverture (docs/SPEC_V2.md §3.2). */
@@ -34,7 +34,10 @@ export function useAppReminders() {
     })
     if (show) {
       reminderStorage.setLastShown(today)
-      void showNotification(fr.pwa.notificationTitle, fr.pwa.notificationBody(overdue, dueToday))
+      void showNotification(
+        texts.pwa.notificationTitle,
+        texts.pwa.notificationBody(overdue, dueToday),
+      )
     }
   }, [ready, overdue, dueToday, today])
 }

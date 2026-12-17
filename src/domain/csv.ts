@@ -1,5 +1,7 @@
 /**
- * Import CSV de contacts (docs/SPEC_V2.md §3.4). Fonctions pures.
+ * Import et export CSV de contacts (docs/SPEC_V2.md §3.4). Fonctions pures.
+ * Les en-têtes et libellés sont reconnus en français et en anglais, quelle que soit
+ * la langue de l'interface : un ancien fichier en français s'importe toujours.
  */
 import { toWhatsappDigits } from './phone'
 import type { ContactSource } from '@/types/database'
@@ -66,12 +68,41 @@ const normalize = (value: string) =>
     .replace(/[^a-z]/g, '')
 
 const HEADER_ALIASES: Record<ContactField, string[]> = {
-  name: ['nom', 'name', 'nomcomplet', 'fullname', 'contact', 'prenomnom', 'client'],
-  company: ['entreprise', 'societe', 'company', 'organisation', 'organization', 'marque'],
-  phone: ['telephone', 'tel', 'phone', 'mobile', 'portable', 'gsm', 'whatsapp', 'numero'],
-  email: ['email', 'mail', 'courriel', 'adresseemail', 'emailaddress'],
-  source: ['source', 'origine', 'canal', 'provenance'],
-  notes: ['notes', 'note', 'commentaire', 'commentaires', 'remarques', 'description'],
+  name: ['nom', 'name', 'nomcomplet', 'fullname', 'contact', 'prenomnom', 'client', 'contactname'],
+  company: [
+    'entreprise',
+    'societe',
+    'company',
+    'organisation',
+    'organization',
+    'marque',
+    'business',
+    'brand',
+  ],
+  phone: [
+    'telephone',
+    'tel',
+    'phone',
+    'mobile',
+    'portable',
+    'gsm',
+    'whatsapp',
+    'numero',
+    'phonenumber',
+    'number',
+  ],
+  email: ['email', 'mail', 'courriel', 'adresseemail', 'emailaddress', 'emails'],
+  source: ['source', 'origine', 'canal', 'provenance', 'origin', 'channel'],
+  notes: [
+    'notes',
+    'note',
+    'commentaire',
+    'commentaires',
+    'remarques',
+    'description',
+    'comment',
+    'comments',
+  ],
 }
 
 /** Correspondance pré-remplie d'après les en-têtes. */
@@ -104,6 +135,13 @@ const SOURCE_ALIASES: Record<string, ContactSource> = {
   salon: 'evenement',
   email: 'email',
   mail: 'email',
+  // Anglais
+  wordofmouth: 'bouche_a_oreille',
+  referral: 'bouche_a_oreille',
+  website: 'site_web',
+  event: 'evenement',
+  other: 'autre',
+  autre: 'autre',
 }
 
 /** Source reconnue, sinon « autre ». */
@@ -185,11 +223,14 @@ export function planImport(input: {
   return plan
 }
 
-/** Contenu du fichier modèle « modele-contacts.csv ». */
-export function templateCsv(): string {
+/** En-têtes des colonnes, dans la langue de l'interface (`texts.csv.headers`). */
+export type CsvHeaders = Record<ContactField | 'status', string>
+
+/** Contenu du fichier modèle « modele-contacts.csv ». `sample` : ligne d'exemple. */
+export function templateCsv(headers: CsvHeaders, sample: Record<ContactField, string>): string {
   return [
-    'Nom;Entreprise;Téléphone;Email;Source;Notes',
-    'Nadia Exemple;Mon entreprise;20 000 000;nadia@exemple.tn;Instagram;À relancer en janvier',
+    CONTACT_FIELDS.map((f) => csvCell(headers[f])).join(';'),
+    CONTACT_FIELDS.map((f) => csvCell(sample[f])).join(';'),
     '',
   ].join('\r\n')
 }
@@ -211,9 +252,10 @@ function csvCell(value: string | null): string {
 }
 
 /** Export de la liste des contacts (mêmes colonnes que le modèle d'import, + Statut). */
-export function contactsToCsv(rows: ExportContactRow[]): string {
+export function contactsToCsv(rows: ExportContactRow[], headers: CsvHeaders): string {
+  const columns = ['name', 'company', 'phone', 'email', 'source', 'status', 'notes'] as const
   const lines = [
-    'Nom;Entreprise;Téléphone;Email;Source;Statut;Notes',
+    columns.map((c) => csvCell(headers[c])).join(';'),
     ...rows.map((r) =>
       [r.name, r.company, r.phone, r.email, r.source, r.status, r.notes].map(csvCell).join(';'),
     ),

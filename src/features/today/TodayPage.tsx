@@ -12,7 +12,6 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import type { OpportunityWithContact } from '@/data/opportunities'
 import { daysOverdue, todayString, type DateString } from '@/domain/followUp'
-import { formatMoney } from '@/domain/money'
 import { whatsappUrl } from '@/domain/phone'
 import { groupFollowUps, pipelineSummary } from '@/domain/today'
 import { ContactFormDialog } from '@/features/contacts/ContactFormDialog'
@@ -23,8 +22,8 @@ import { OpportunityFormDialog } from '@/features/opportunities/OpportunityFormD
 import { useStages } from '@/features/pipeline/hooks'
 import { usePreferences } from '@/features/settings/hooks'
 import { useIsDesktop } from '@/hooks/useMediaQuery'
-import { fr } from '@/i18n/fr'
-import { formatFullDate, formatShortDate } from '@/lib/format'
+import { texts } from '@/i18n'
+import { formatFullDate, formatMoney, formatShortDate } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import type { Stage, TemplateChannel } from '@/types/database'
 
@@ -33,7 +32,7 @@ import { SendMessageDialog, type MessageTarget } from '@/features/messages/SendM
 import { FollowUpDoneDialog } from './FollowUpDoneDialog'
 import { PostponeMenu } from './PostponeMenu'
 
-const t = fr.today
+const t = texts.today
 type SectionKey = 'overdue' | 'today' | 'upcoming'
 
 const sectionStyle: Record<
@@ -145,7 +144,7 @@ export function TodayPage() {
             </Button>
             <Button onClick={() => setCreating('opportunity')}>
               <Plus strokeWidth={2} aria-hidden />
-              {fr.opportunities.newOpportunity}
+              {texts.opportunities.newOpportunity}
             </Button>
           </div>
         }
@@ -236,9 +235,9 @@ function dueLabel(opp: OpportunityWithContact, key: SectionKey, today: DateStrin
   const date = String(opp.next_action_date)
   if (key === 'overdue') {
     const n = daysOverdue(date, today)
-    return short ? fr.followUp.overdueCompact(n) : fr.followUp.overdueDays(n)
+    return short ? texts.followUp.overdueCompact(n) : texts.followUp.overdueDays(n)
   }
-  if (key === 'today') return fr.followUp.today
+  if (key === 'today') return texts.followUp.today
   return formatShortDate(date)
 }
 
@@ -265,7 +264,7 @@ function FollowUpRow({
   const wa = contact?.phone ? whatsappUrl(contact.phone, countryCode) : null
   const canEmail = Boolean(contact?.email)
   const subtitle = [
-    lost ? fr.lost.toRecontact : null,
+    lost ? texts.lost.toRecontact : null,
     opportunity.title,
     opportunity.next_action_note,
   ]
@@ -406,7 +405,7 @@ function PipelineSummaryCard({
 
 function TodaySkeleton() {
   return (
-    <div className="flex flex-col gap-3" role="status" aria-label={fr.common.loading}>
+    <div className="flex flex-col gap-3" role="status" aria-label={texts.common.loading}>
       <Skeleton className="h-5 w-32" />
       {[0, 1, 2].map((i) => (
         <div key={i} className="flex items-center gap-3 rounded-lg border border-border p-4">

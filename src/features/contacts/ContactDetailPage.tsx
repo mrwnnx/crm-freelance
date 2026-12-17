@@ -33,7 +33,6 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { contactStatus } from '@/domain/contactStatus'
 import { todayString } from '@/domain/followUp'
-import { formatMoney } from '@/domain/money'
 import { telUrl, whatsappUrl } from '@/domain/phone'
 import { ActivityTimeline } from '@/features/activities/ActivityTimeline'
 import { AddActivityDialog } from '@/features/activities/AddActivityDialog'
@@ -42,9 +41,9 @@ import { followUpSentence, toneText } from '@/features/opportunities/followUpLab
 import { OpportunityFormDialog } from '@/features/opportunities/OpportunityFormDialog'
 import { useStages } from '@/features/pipeline/hooks'
 import { usePreferences } from '@/features/settings/hooks'
-import { fr } from '@/i18n/fr'
+import { texts } from '@/i18n'
 import { errorMessage } from '@/lib/errors'
-import { formatLongDate, localDay } from '@/lib/format'
+import { formatLongDate, formatMoney, localDay } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import type { Contact, Opportunity, Stage, TemplateChannel } from '@/types/database'
 
@@ -57,7 +56,7 @@ import {
   useDeleteContact,
 } from './hooks'
 
-const t = fr.contacts.detail
+const t = texts.contacts.detail
 
 export function ContactDetailPage() {
   const { id = '' } = useParams()
@@ -77,7 +76,7 @@ export function ContactDetailPage() {
     return (
       <>
         <BackLink />
-        <h1 className="sr-only">{fr.pages.contactDetail.title}</h1>
+        <h1 className="sr-only">{texts.pages.contactDetail.title}</h1>
         <EmptyState icon={UserX} title={t.notFound} />
       </>
     )
@@ -123,8 +122,8 @@ function ContactDetail({ contact }: { contact: Contact }) {
   const message = (channel: TemplateChannel) => () => setMessaging(channel)
   const subtitle = [
     contact.company,
-    t.sourceLabel(fr.sources[contact.source]),
-    fr.dates.addedOn(formatLongDate(localDay(contact.created_at))),
+    t.sourceLabel(texts.sources[contact.source]),
+    texts.dates.addedOn(formatLongDate(localDay(contact.created_at))),
   ]
     .filter(Boolean)
     .join(' · ')
@@ -202,9 +201,9 @@ function ContactDetail({ contact }: { contact: Contact }) {
           <Card title={t.details}>
             <dl className="flex flex-col gap-3">
               <DetailRow icon={Phone} label={t.phone} value={contact.phone} />
-              <DetailRow icon={Mail} label={fr.contacts.form.email} value={contact.email} />
+              <DetailRow icon={Mail} label={texts.contacts.form.email} value={contact.email} />
               <DetailRow icon={Building2} label={t.company} value={contact.company} />
-              <DetailRow icon={Sparkles} label={t.source} value={fr.sources[contact.source]} />
+              <DetailRow icon={Sparkles} label={t.source} value={texts.sources[contact.source]} />
             </dl>
           </Card>
           <Card title={t.notes}>
@@ -240,7 +239,7 @@ function ContactDetail({ contact }: { contact: Contact }) {
             action={
               <Button variant="secondary" size="sm" onClick={() => setAddingActivity(true)}>
                 <Plus strokeWidth={2} aria-hidden />
-                {fr.addActivity.button}
+                {texts.addActivity.button}
               </Button>
             }
           >
@@ -418,14 +417,16 @@ function DeleteContactDialog({
 }) {
   const deps = useContactDependencies(contact.id, open)
   const remove = useDeleteContact()
-  const d = fr.contacts.delete
+  const d = texts.contacts.delete
   return (
     <ConfirmDialog
       open={open}
       onOpenChange={onOpenChange}
       title={d.title(contact.name)}
       description={
-        deps.data ? d.description(deps.data.opportunities, deps.data.activities) : fr.common.loading
+        deps.data
+          ? d.description(deps.data.opportunities, deps.data.activities)
+          : texts.common.loading
       }
       confirmLabel={d.confirm}
       pending={remove.isPending}

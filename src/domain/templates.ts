@@ -12,6 +12,19 @@ export const TEMPLATE_VARIABLES = [
 ] as const
 export type TemplateVariable = (typeof TEMPLATE_VARIABLES)[number]
 
+/**
+ * Noms anglais des variables ({{first_name}}…), utilisés par l'interface en anglais
+ * et en arabe. Les deux noms marchent toujours, quelle que soit la langue.
+ */
+export const TEMPLATE_VARIABLE_ALIASES: Record<string, TemplateVariable> = {
+  first_name: 'prenom',
+  full_name: 'nom_complet',
+  company: 'entreprise',
+  project: 'projet',
+  amount: 'montant',
+  my_first_name: 'mon_prenom',
+}
+
 export type TemplateContext = {
   contactName: string
   company?: string | null
@@ -19,6 +32,8 @@ export type TemplateContext = {
   amountMinor?: number | null
   currency?: string | null
   myFirstName?: string | null
+  /** Locale Intl du montant (« fr-TN » par défaut). */
+  locale?: string
 }
 
 /** Premier mot du nom (« Sarra Ben Ali » → « Sarra »). */
@@ -27,7 +42,8 @@ export function firstWord(name: string): string {
 }
 
 export function templateValues(ctx: TemplateContext): Record<TemplateVariable, string> {
-  const amount = ctx.amountMinor && ctx.currency ? formatMoney(ctx.amountMinor, ctx.currency) : ''
+  const amount =
+    ctx.amountMinor && ctx.currency ? formatMoney(ctx.amountMinor, ctx.currency, ctx.locale) : ''
   return {
     prenom: firstWord(ctx.contactName),
     nom_complet: ctx.contactName.trim(),
@@ -41,6 +57,11 @@ export function templateValues(ctx: TemplateContext): Record<TemplateVariable, s
 const isVariable = (name: string): name is TemplateVariable =>
   (TEMPLATE_VARIABLES as readonly string[]).includes(name)
 
+function resolveVariable(name: string): TemplateVariable | null {
+  if (isVariable(name)) return name
+  return TEMPLATE_VARIABLE_ALIASES[name] ?? null
+}
+
 /**
  * Remplace les {{variables}}. Variable inconnue : laissée telle quelle.
  * Variable vide : supprimée, puis parenthèses vides, espaces doubles et
@@ -48,9 +69,10 @@ const isVariable = (name: string): name is TemplateVariable =>
  */
 export function renderTemplate(body: string, ctx: TemplateContext): string {
   const values = templateValues(ctx)
-  const replaced = body.replace(/\{\{\s*([a-z_]+)\s*\}\}/g, (match, name: string) =>
-    isVariable(name) ? values[name] : match,
-  )
+  const replaced = body.replace(/\{\{\s*([a-z_]+)\s*\}\}/g, (match, name: string) => {
+    const variable = resolveVariable(name)
+    return variable ? values[variable] : match
+  })
   return replaced
     .split('\n')
     .map((line) =>
@@ -114,14 +136,17 @@ export function movePositions<T extends Positioned>(
     .map(({ id: itemId, position }) => ({ id: itemId, position }))
 }
 
-/** Insère « {{variable}} » à la position du curseur ; renvoie le texte et le nouveau curseur. */
+/**
+ * Insère « {{nom}} » à la position du curseur ; renvoie le texte et le nouveau curseur.
+ * `name` : nom de la variable dans la langue de l'interface (« prenom », « first_name »).
+ */
 export function insertVariable(
   text: string,
   selectionStart: number,
   selectionEnd: number,
-  variable: TemplateVariable,
+  name: string,
 ): { text: string; cursor: number } {
-  const token = `{{${variable}}}`
+  const token = `{{${name}}}`
   const start = Math.max(0, Math.min(selectionStart, text.length))
   const end = Math.max(start, Math.min(selectionEnd, text.length))
   return { text: text.slice(0, start) + token + text.slice(end), cursor: start + token.length }

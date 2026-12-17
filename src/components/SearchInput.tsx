@@ -2,7 +2,7 @@ import { Search, X } from 'lucide-react'
 import type * as React from 'react'
 
 import { Input } from '@/components/ui/input'
-import { fr } from '@/i18n/fr'
+import { texts } from '@/i18n'
 import { cn } from '@/lib/utils'
 
 export function SearchInput({
@@ -31,7 +31,7 @@ export function SearchInput({
       {value && (
         <button
           type="button"
-          aria-label={fr.contacts.noResults.clear}
+          aria-label={texts.contacts.noResults.clear}
           onClick={() => onValueChange('')}
           className="touch-target absolute top-1/2 right-2 flex size-6 -translate-y-1/2 cursor-pointer items-center justify-center rounded-sm text-fg-secondary hover:text-fg"
         >

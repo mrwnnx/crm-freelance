@@ -16,27 +16,26 @@ import {
 } from '@/components/ui/dropdown-menu'
 import type { OpportunityWithContact } from '@/data/opportunities'
 import { todayString } from '@/domain/followUp'
-import { formatMoney } from '@/domain/money'
 import { StageRadioItems } from '@/features/opportunities/stageChange'
 import { followUpBadge } from '@/features/opportunities/followUpLabel'
-import { fr } from '@/i18n/fr'
-import { formatDayMonth, localDay } from '@/lib/format'
+import { texts } from '@/i18n'
+import { formatDayMonth, formatMoney, localDay } from '@/lib/format'
 import type { Stage } from '@/types/database'
 
-const t = fr.pipeline.card
+const t = texts.pipeline.card
 
 /** Badge en bas à droite : relance pour une étape ouverte, date de clôture sinon. */
 function cardBadge(opp: OpportunityWithContact, stage: Stage | undefined) {
   if (stage?.kind === 'won' && opp.won_at)
     return {
-      label: fr.pipeline.wonOn(formatDayMonth(localDay(opp.won_at))),
+      label: texts.pipeline.wonOn(formatDayMonth(localDay(opp.won_at))),
       tone: 'success' as const,
     }
   if (stage?.kind === 'lost' && opp.lost_at)
     return {
       label: opp.lost_reason
-        ? fr.lost.badge(fr.lostReasons[opp.lost_reason])
-        : fr.pipeline.lostOn(formatDayMonth(localDay(opp.lost_at))),
+        ? texts.lost.badge(texts.lostReasons[opp.lost_reason])
+        : texts.pipeline.lostOn(formatDayMonth(localDay(opp.lost_at))),
       tone: 'neutral' as const,
     }
   return followUpBadge(opp, todayString())
@@ -80,7 +79,7 @@ export function CardBody({
           {formatMoney(opportunity.amount_minor, opportunity.currency)}
         </span>
         <span className="text-small text-fg-secondary">
-          {fr.opportunities.probability(opportunity.probability)}
+          {texts.opportunities.probability(opportunity.probability)}
         </span>
         <Badge tone={badge.tone} className="ml-auto">
           {badge.label}

@@ -6,6 +6,7 @@ import { TooltipProvider } from '@/components/ui/tooltip'
 import { AuthProvider } from '@/features/auth/AuthProvider'
 import { queryClient as defaultQueryClient } from '@/lib/queryClient'
 
+import { I18nProvider } from './I18nProvider'
 import { ThemeProvider } from './ThemeProvider'
 
 export function Providers({
@@ -18,12 +19,14 @@ export function Providers({
   return (
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
-        <ThemeProvider>
-          <TooltipProvider>
-            {children}
-            <Toaster />
-          </TooltipProvider>
-        </ThemeProvider>
+        <I18nProvider>
+          <ThemeProvider>
+            <TooltipProvider>
+              {children}
+              <Toaster />
+            </TooltipProvider>
+          </ThemeProvider>
+        </I18nProvider>
       </AuthProvider>
     </QueryClientProvider>
   )

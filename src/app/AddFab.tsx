@@ -13,7 +13,7 @@ import {
 } from '@/components/ui/sheet'
 import { ContactFormDialog } from '@/features/contacts/ContactFormDialog'
 import { OpportunityFormDialog } from '@/features/opportunities/OpportunityFormDialog'
-import { fr } from '@/i18n/fr'
+import { texts } from '@/i18n'
 import { cn } from '@/lib/utils'
 
 /** Bouton flottant « + » noir 56 px en bas à droite, mobile uniquement. */
@@ -31,7 +31,7 @@ export function AddFab({ className }: { className?: string }) {
     <>
       <Sheet open={open} onOpenChange={setOpen}>
         <SheetTrigger
-          aria-label={fr.nav.add}
+          aria-label={texts.nav.add}
           className={cn(
             'fixed right-4 bottom-[calc(64px+16px+env(safe-area-inset-bottom))] z-40 flex size-14 cursor-pointer items-center justify-center rounded-full bg-accent text-on-accent shadow-dialog transition-transform hover:bg-accent-hover active:scale-95',
             className,
@@ -41,18 +41,18 @@ export function AddFab({ className }: { className?: string }) {
         </SheetTrigger>
         <SheetContent side="bottom">
           <SheetHeader>
-            <SheetTitle>{fr.nav.addTitle}</SheetTitle>
-            <SheetDescription>{fr.nav.addSubtitle}</SheetDescription>
+            <SheetTitle>{texts.nav.addTitle}</SheetTitle>
+            <SheetDescription>{texts.nav.addSubtitle}</SheetDescription>
           </SheetHeader>
           <SheetBody className="gap-2">
             <FabChoice
               icon={UserPlus}
-              label={fr.nav.newContact}
+              label={texts.nav.newContact}
               onClick={() => choose('contact')}
             />
             <FabChoice
               icon={Briefcase}
-              label={fr.nav.newOpportunity}
+              label={texts.nav.newOpportunity}
               onClick={() => choose('opportunity')}
             />
           </SheetBody>

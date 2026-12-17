@@ -1,7 +1,7 @@
 import { Badge } from '@/components/ui/badge'
 import { Skeleton } from '@/components/ui/skeleton'
 import { diffDays, todayString } from '@/domain/followUp'
-import { fr } from '@/i18n/fr'
+import { texts } from '@/i18n'
 import { formatLongDate, formatTime, localDay } from '@/lib/format'
 import type { Activity, ActivityOutcome } from '@/types/database'
 
@@ -15,9 +15,9 @@ const outcomeTone: Record<ActivityOutcome, 'success' | 'warning' | 'danger'> = {
 
 function dayLabel(day: string, today: string) {
   const ago = diffDays(day, today)
-  if (ago <= 0) return fr.dates.today
-  if (ago === 1) return fr.dates.yesterday
-  if (ago < 7) return fr.dates.daysAgo(ago)
+  if (ago <= 0) return texts.dates.today
+  if (ago === 1) return texts.dates.yesterday
+  if (ago < 7) return texts.dates.daysAgo(ago)
   return formatLongDate(day)
 }
 
@@ -34,7 +34,7 @@ export function ActivityTimeline({
 }) {
   if (loading || !activities) {
     return (
-      <div className="flex flex-col gap-4" role="status" aria-label={fr.common.loading}>
+      <div className="flex flex-col gap-4" role="status" aria-label={texts.common.loading}>
         {[0, 1, 2].map((i) => (
           <div key={i} className="flex gap-3">
             <Skeleton className="size-8 rounded-full" />
@@ -49,7 +49,7 @@ export function ActivityTimeline({
   }
 
   if (activities.length === 0) {
-    return <p className="text-small text-fg-secondary">{fr.activities.empty}</p>
+    return <p className="text-small text-fg-secondary">{texts.activities.empty}</p>
   }
 
   const today = todayString()
@@ -78,11 +78,11 @@ export function ActivityTimeline({
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-2">
                       <span className="text-body-strong text-fg">
-                        {fr.activities.types[activity.type]}
+                        {texts.activities.types[activity.type]}
                       </span>
                       {activity.outcome && (
                         <Badge tone={outcomeTone[activity.outcome]}>
-                          {fr.activities.outcomes[activity.outcome]}
+                          {texts.activities.outcomes[activity.outcome]}
                         </Badge>
                       )}
                       <time

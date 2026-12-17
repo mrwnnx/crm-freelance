@@ -28,14 +28,14 @@ import { SearchInput } from '@/components/SearchInput'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import type { OpportunityWithContact } from '@/data/opportunities'
-import { formatMoney } from '@/domain/money'
 import { buildColumns, openSummary, type Column } from '@/domain/pipeline'
 import { useIsDesktop } from '@/hooks/useMediaQuery'
 import { useDeleteOpportunity, useOpportunities } from '@/features/opportunities/hooks'
 import { OpportunityFormDialog } from '@/features/opportunities/OpportunityFormDialog'
 import { useStageChanger } from '@/features/opportunities/useStageChanger'
 import { usePreferences } from '@/features/settings/hooks'
-import { fr } from '@/i18n/fr'
+import { texts } from '@/i18n'
+import { formatMoney } from '@/lib/format'
 import { errorMessage } from '@/lib/errors'
 import { cn } from '@/lib/utils'
 import type { Stage } from '@/types/database'
@@ -44,7 +44,7 @@ import { useStages } from './hooks'
 import { cardClasses } from './cardClasses'
 import { CardBody, CardMenu } from './OpportunityCard'
 
-const t = fr.pipeline
+const t = texts.pipeline
 type ClosedFilter = 'recent' | 'all'
 type BoardColumn = Column<Stage, OpportunityWithContact>
 
@@ -90,7 +90,7 @@ export function PipelinePage() {
     [stages.data, opportunities.data, currency, query, closedFilter],
   )
   const summary = openSummary(stages.data ?? [], opportunities.data ?? [], currency)
-  const inProgress = fr.opportunities.inProgress(formatMoney(summary.total, currency))
+  const inProgress = texts.opportunities.inProgress(formatMoney(summary.total, currency))
 
   const actions: CardActions = {
     stages: stages.data ?? [],
@@ -101,7 +101,7 @@ export function PipelinePage() {
   const newButton = (
     <Button onClick={() => setCreating({})} className="max-md:hidden">
       <Plus strokeWidth={2} aria-hidden />
-      {fr.opportunities.newOpportunity}
+      {texts.opportunities.newOpportunity}
     </Button>
   )
 
@@ -159,13 +159,13 @@ export function PipelinePage() {
   return (
     <>
       <PageHeader
-        title={fr.pages.pipeline.title}
+        title={texts.pages.pipeline.title}
         subtitle={
           opportunities.data
             ? isDesktop
-              ? `${fr.opportunities.count(summary.count)} · ${inProgress}`
+              ? `${texts.opportunities.count(summary.count)} · ${inProgress}`
               : inProgress
-            : fr.pages.pipeline.subtitle
+            : texts.pages.pipeline.subtitle
         }
         actions={newButton}
       />
@@ -198,15 +198,15 @@ export function PipelinePage() {
       <ConfirmDialog
         open={deleting !== null}
         onOpenChange={(open) => !open && setDeleting(null)}
-        title={fr.opportunities.delete.title(deleting?.title ?? '')}
-        description={fr.opportunities.delete.description}
-        confirmLabel={fr.opportunities.delete.confirm}
+        title={texts.opportunities.delete.title(deleting?.title ?? '')}
+        description={texts.opportunities.delete.description}
+        confirmLabel={texts.opportunities.delete.confirm}
         pending={remove.isPending}
         onConfirm={() =>
           deleting &&
           remove.mutate(deleting.id, {
             onSuccess: () => {
-              toast(fr.opportunities.delete.done)
+              toast(texts.opportunities.delete.done)
               setDeleting(null)
             },
             onError: (err) => toast.error(errorMessage(err)),
@@ -460,7 +460,7 @@ function DraggableCard({
 
 function BoardSkeleton() {
   return (
-    <div className="flex gap-3 overflow-hidden" role="status" aria-label={fr.common.loading}>
+    <div className="flex gap-3 overflow-hidden" role="status" aria-label={texts.common.loading}>
       {[0, 1, 2, 3].map((i) => (
         <div key={i} className="flex w-[280px] shrink-0 flex-col gap-2 rounded-lg bg-muted p-2">
           <Skeleton className="mx-1.5 my-1 h-4 w-28" />

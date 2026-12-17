@@ -1,7 +1,7 @@
 import { NavLink, useLocation } from 'react-router'
 
 import { useOverdueCount } from '@/features/today/hooks'
-import { fr } from '@/i18n/fr'
+import { texts } from '@/i18n'
 import { cn } from '@/lib/utils'
 
 import { isNavItemActive, mobileTabs } from './navigation'
@@ -12,7 +12,7 @@ export function MobileTabBar({ className }: { className?: string }) {
   const overdue = useOverdueCount()
   return (
     <nav
-      aria-label={fr.nav.mainNavigation}
+      aria-label={texts.nav.mainNavigation}
       className={cn(
         'fixed inset-x-0 bottom-0 z-40 border-t border-border bg-surface pb-safe',
         className,
@@ -45,7 +45,7 @@ export function MobileTabBar({ className }: { className?: string }) {
                 </span>
                 {item.shortLabel ?? item.label}
                 {item.to === '/' && overdue > 0 && (
-                  <span className="sr-only">{fr.nav.overdueBadge(overdue)}</span>
+                  <span className="sr-only">{texts.nav.overdueBadge(overdue)}</span>
                 )}
               </NavLink>
             </li>

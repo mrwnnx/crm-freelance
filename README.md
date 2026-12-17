@@ -89,7 +89,7 @@ Avant chaque pull request : `pnpm lint && pnpm typecheck && pnpm test && pnpm bu
 
 La clé *anon* est publique par conception : la sécurité repose sur la Row Level Security de Postgres (chaque utilisateur ne voit que ses données). **N'utilise jamais la clé `service_role` / `secret` dans le front.**
 
-La base se crée en collant `supabase/migrations/0001_init.sql`, puis `0002_v2.sql`, dans l'éditeur SQL de Supabase (chaque fichier une seule fois, dans l'ordre) (voir [`LISEZ-MOI.md`](LISEZ-MOI.md)).
+La base se crée en collant `supabase/migrations/0001_init.sql`, puis `0002_v2.sql`, puis `0003_language.sql`, dans l'éditeur SQL de Supabase (chaque fichier une seule fois, dans l'ordre) (voir [`LISEZ-MOI.md`](LISEZ-MOI.md)).
 
 ## Tests de bout en bout
 

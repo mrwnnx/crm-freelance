@@ -23,12 +23,12 @@ import { useStages } from '@/features/pipeline/hooks'
 import { usePreferences } from '@/features/settings/hooks'
 import { useTemplates } from '@/features/templates/hooks'
 import { nextFollowUpOptions } from '@/features/today/nextFollowUp'
-import { fr } from '@/i18n/fr'
+import { numberLocale, texts } from '@/i18n'
 import { errorMessage } from '@/lib/errors'
 import { openExternal } from '@/lib/external'
 import type { MessageTemplate, Opportunity, TemplateChannel } from '@/types/database'
 
-const t = fr.sendMessage
+const t = texts.sendMessage
 
 export type MessageContact = {
   id: string
@@ -127,7 +127,7 @@ function SendMessageFlow({ target, onClose }: { target: MessageTarget; onClose: 
               {t.later}
             </Button>
             <Button type="submit" form={formId} loading={setNext.isPending}>
-              {fr.common.save}
+              {texts.common.save}
             </Button>
           </>
         }
@@ -146,7 +146,7 @@ function SendMessageFlow({ target, onClose }: { target: MessageTarget; onClose: 
       footer={
         <>
           <Button variant="secondary" onClick={onClose}>
-            {fr.common.cancel}
+            {texts.common.cancel}
           </Button>
           <Button type="submit" form={formId} loading={createActivity.isPending}>
             {isWhatsapp ? (
@@ -189,6 +189,7 @@ function ComposeForm({
     amountMinor: target.opportunity?.amount_minor,
     currency: target.opportunity?.currency,
     myFirstName: firstName,
+    locale: numberLocale(),
   }
 
   const [templateId, setTemplateId] = useState<string | null>(null)
@@ -307,7 +308,7 @@ function NextForm({
   const handleSubmit = (event: FormEvent) => {
     event.preventDefault()
     if (!none && !date) {
-      setError(fr.followUpDone.dateRequired)
+      setError(texts.followUpDone.dateRequired)
       return
     }
     onSubmit(none ? null : date, none ? null : note.trim() || null)
@@ -328,7 +329,7 @@ function NextForm({
       />
       {!none && (
         <div className="grid gap-4 md:grid-cols-2">
-          <Field label={fr.followUpDone.date} error={error}>
+          <Field label={texts.followUpDone.date} error={error}>
             {(p) => (
               <Input
                 {...p}
@@ -342,13 +343,13 @@ function NextForm({
               />
             )}
           </Field>
-          <Field label={fr.followUpDone.nextNote}>
+          <Field label={texts.followUpDone.nextNote}>
             {(p) => (
               <Input
                 {...p}
                 value={note}
                 onChange={(e) => setNote(e.target.value)}
-                placeholder={fr.followUpDone.nextNotePlaceholder}
+                placeholder={texts.followUpDone.nextNotePlaceholder}
                 maxLength={500}
               />
             )}

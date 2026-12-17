@@ -1,5 +1,5 @@
 /**
- * Types écrits à la main depuis supabase/migrations/0001_init.sql et 0002_v2.sql,
+ * Types écrits à la main depuis supabase/migrations/0001_init.sql, 0002_v2.sql et 0003_language.sql,
  * au format de `supabase gen types typescript`.
  * À régénérer (ou mettre à jour) à chaque nouvelle migration.
  */
@@ -19,6 +19,7 @@ export type Database = {
           monthly_goal_minor: number | null
           monthly_charges_minor: number | null
           working_days_per_month: number
+          language: string | null
           created_at: string
           updated_at: string
         }
@@ -31,6 +32,7 @@ export type Database = {
           monthly_goal_minor?: number | null
           monthly_charges_minor?: number | null
           working_days_per_month?: number
+          language?: string | null
           created_at?: string
           updated_at?: string
         }
@@ -43,6 +45,7 @@ export type Database = {
           monthly_goal_minor?: number | null
           monthly_charges_minor?: number | null
           working_days_per_month?: number
+          language?: string | null
           created_at?: string
           updated_at?: string
         }

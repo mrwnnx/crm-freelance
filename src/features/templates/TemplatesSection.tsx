@@ -19,7 +19,7 @@ import {
   TEMPLATE_VARIABLES,
 } from '@/domain/templates'
 import { usePreferences } from '@/features/settings/hooks'
-import { fr } from '@/i18n/fr'
+import { numberLocale, texts } from '@/i18n'
 import { errorMessage } from '@/lib/errors'
 import type { MessageTemplate, TemplateChannel } from '@/types/database'
 
@@ -31,7 +31,7 @@ import {
   useUpdateTemplate,
 } from './hooks'
 
-const t = fr.templates
+const t = texts.templates
 const CHANNELS: TemplateChannel[] = ['whatsapp', 'email']
 
 type Editing = { mode: 'create' } | { mode: 'edit'; template: MessageTemplate }
@@ -255,13 +255,14 @@ function TemplateFormDialog({
     amountMinor: 2_400_000,
     currency: 'TND',
     myFirstName: firstName,
+    locale: numberLocale(),
   }
 
   const insert = (variable: (typeof TEMPLATE_VARIABLES)[number]) => {
     const el = bodyRef.current
     const start = el?.selectionStart ?? body.length
     const end = el?.selectionEnd ?? body.length
-    const next = insertVariable(body, start, end, variable)
+    const next = insertVariable(body, start, end, t.tokens[variable])
     setBody(next.text)
     setErrors((e) => ({ ...e, body: undefined }))
     requestAnimationFrame(() => {
@@ -316,10 +317,10 @@ function TemplateFormDialog({
       footer={
         <>
           <Button variant="secondary" onClick={onClose}>
-            {fr.common.cancel}
+            {texts.common.cancel}
           </Button>
           <Button type="submit" form={formId} loading={create.isPending || update.isPending}>
-            {fr.common.save}
+            {texts.common.save}
           </Button>
         </>
       }
