@@ -63,5 +63,5 @@ En cas de souci, les erreurs détaillées sont dans **Supabase → Edge Function
 
 ## Bon à savoir (site Space Academy)
 
-- Le chemin `/oauth/…` du site est déjà pris par un autre plugin (serveur OAuth du MCP), qui répond « Unknown OAuth client ». Le CRM utilise donc `/?oauth=authorize`, `/?oauth=token` et `/?oauth=me`. Le plugin `space-crm-access` (version 1.1.0 ou plus) corrige l'adresse de retour après la connexion WordPress.
+- Le chemin `/oauth/…` du site est déjà pris par un autre plugin (serveur OAuth du MCP), qui répond « Unknown OAuth client ». Le CRM utilise donc `/?oauth=authorize`, `/?oauth=token` et `/?oauth=me`. Le plugin `space-crm-access` (version 1.1.0 ou plus) corrige l'adresse de retour après la connexion WordPress. La version 1.2.0 montre la connexion Tutor LMS du site (`/dashboard/`, réglable avec `SPACE_CRM_LOGIN_PATH`) au lieu de la page WordPress classique.
 - Le pare-feu du site bloque les adresses qui contiennent « localhost ». Pour tester sur ton ordi, lance `pnpm dev --host 127.0.0.1`, ouvre http://127.0.0.1:5173 et mets `http://127.0.0.1:5173/connexion/space` comme Redirect URI du client.
