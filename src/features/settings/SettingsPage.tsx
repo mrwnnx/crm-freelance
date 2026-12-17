@@ -15,6 +15,7 @@ import { Input } from '@/components/ui/input'
 import { NativeSelect } from '@/components/ui/select'
 import { signOut } from '@/data/auth'
 import { CURRENCIES } from '@/domain/money'
+import { AppSection } from '@/features/app/AppSection'
 import { useAuth } from '@/features/auth/authContext'
 import { TemplatesSection } from '@/features/templates/TemplatesSection'
 import { fr } from '@/i18n/fr'
@@ -62,6 +63,7 @@ export function SettingsPage() {
           />
         )}
         <TemplatesSection />
+        <AppSection />
         <ThemeSection />
         <AccountSection />
       </div>
