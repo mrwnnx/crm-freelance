@@ -2,11 +2,13 @@
 /**
  * Plugin Name: Space CRM — accès Sales
  * Description: Ajoute à la réponse /oauth/me de WP OAuth Server si la personne est inscrite à un cours Tutor LMS de la catégorie « Sales » (accès au CRM Freelance).
- * Version: 1.0.0
+ * Version: 1.2.0
  *
- * Installation : copier ce fichier dans wp-content/mu-plugins/ (créer le dossier s'il n'existe pas).
+ * Installation : Extensions → Ajouter → Téléverser (zip du dossier space-crm-access/).
  * La catégorie se règle avec la constante SPACE_CRM_COURSE_CATEGORY dans wp-config.php
  * (slug de la catégorie de cours, « sales » par défaut).
+ * La page de connexion montrée aux participants se règle avec SPACE_CRM_LOGIN_PATH
+ * (« /dashboard/ » par défaut : la connexion Tutor LMS aux couleurs du site).
  */
 
 if (!defined('ABSPATH')) {
@@ -62,3 +64,54 @@ add_filter('wo_me_resource_return', function ($data) {
     $data['space_sales_access'] = space_crm_has_sales_access($user_id);
     return $data;
 }, 10, 1);
+
+/**
+ * Sur ce site, un autre plugin (serveur OAuth du MCP) occupe déjà /oauth/authorize.
+ * Le CRM passe donc par /?oauth=authorize. Mais après la connexion, WP OAuth Server
+ * renvoie vers /oauth/authorize?oauth=authorize… : on corrige cette adresse ici.
+ */
+function space_crm_fix_authorize_url($location)
+{
+    if (!is_string($location) || strpos($location, 'oauth=authorize') === false) {
+        return $location;
+    }
+    $parts = wp_parse_url($location);
+    $path = isset($parts['path']) ? untrailingslashit($parts['path']) : '';
+    $home_path = untrailingslashit((string) wp_parse_url(home_url('/'), PHP_URL_PATH));
+    if ($path !== $home_path . '/oauth/authorize' || empty($parts['query'])) {
+        return $location;
+    }
+    return home_url('/?' . $parts['query']);
+}
+add_filter('wp_redirect', 'space_crm_fix_authorize_url', 10, 1);
+add_filter('login_redirect', 'space_crm_fix_authorize_url', 99, 1);
+
+/**
+ * Quand une personne non connectée arrive depuis le CRM, WP OAuth Server l'envoie vers la page
+ * de connexion WordPress classique. On la remplace par la connexion Tutor LMS du site.
+ * Tutor renvoie ensuite vers cette même page : space_crm_next indique où reprendre.
+ */
+add_filter('login_url', function ($login_url, $redirect) {
+    if (!is_string($redirect) || strpos($redirect, 'oauth=authorize') === false) {
+        return $login_url;
+    }
+    $path = defined('SPACE_CRM_LOGIN_PATH') ? SPACE_CRM_LOGIN_PATH : '/dashboard/';
+    return add_query_arg(
+        'space_crm_next',
+        rawurlencode(space_crm_fix_authorize_url($redirect)),
+        home_url($path)
+    );
+}, 100, 2);
+
+add_action('template_redirect', function () {
+    if (empty($_GET['space_crm_next']) || !is_user_logged_in()) {
+        return;
+    }
+    $next = space_crm_fix_authorize_url(wp_unslash($_GET['space_crm_next']));
+    // Seulement vers l'autorisation OAuth de ce site.
+    if (strpos($next, home_url('/?')) !== 0 || strpos($next, 'oauth=authorize') === false) {
+        return;
+    }
+    wp_safe_redirect($next);
+    exit;
+}, 1);

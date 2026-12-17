@@ -10,8 +10,9 @@ describe('buildSpaceAuthorizeUrl', () => {
         state: 'xyz',
       }),
     )
-    expect(url.origin + url.pathname).toBe('https://space.academy/oauth/authorize')
+    expect(url.origin + url.pathname).toBe('https://space.academy/')
     expect(Object.fromEntries(url.searchParams)).toEqual({
+      oauth: 'authorize',
       response_type: 'code',
       client_id: 'abc',
       redirect_uri: 'https://crm.example/connexion/space',

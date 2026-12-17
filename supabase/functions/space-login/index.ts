@@ -57,8 +57,8 @@ Deno.serve(async (req) => {
   }
   if (!code || !redirectUri) return reply({ error: 'missing_code' })
 
-  // 1. Code → jeton d'accès Space.
-  const tokenRes = await fetch(`${spaceUrl}/oauth/token`, {
+  // 1. Code → jeton d'accès Space. (`/?oauth=…` : le chemin `/oauth/…` est pris par un autre plugin.)
+  const tokenRes = await fetch(`${spaceUrl}/?oauth=token`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
     body: new URLSearchParams({
@@ -77,11 +77,11 @@ Deno.serve(async (req) => {
   if (!accessToken) return reply({ error: 'unknown' })
 
   // 2. Qui est connecté, et a-t-il accès à un cours Sales ?
-  const meRes = await fetch(`${spaceUrl}/oauth/me`, {
+  const meRes = await fetch(`${spaceUrl}/?oauth=me`, {
     headers: { Authorization: `Bearer ${accessToken}` },
   })
   if (!meRes.ok) {
-    console.error('space-login: /oauth/me failed', meRes.status)
+    console.error('space-login: ?oauth=me failed', meRes.status)
     return reply({ error: 'unknown' })
   }
   const me = (await meRes.json()) as SpaceMe

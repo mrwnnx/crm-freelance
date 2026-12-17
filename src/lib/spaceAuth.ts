@@ -30,7 +30,10 @@ export function buildSpaceAuthorizeUrl(params: {
   redirectUri: string
   state: string
 }): string {
-  const url = new URL('/oauth/authorize', params.spaceUrl)
+  // `/?oauth=authorize` et non `/oauth/authorize` : sur le site Space, un autre plugin
+  // (serveur OAuth du MCP) occupe déjà le chemin `/oauth/…`.
+  const url = new URL('/', params.spaceUrl)
+  url.searchParams.set('oauth', 'authorize')
   url.searchParams.set('response_type', 'code')
   url.searchParams.set('client_id', params.clientId)
   url.searchParams.set('redirect_uri', params.redirectUri)

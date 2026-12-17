@@ -18,8 +18,8 @@ Les morceaux :
 
 | Où | Fichier | Rôle |
 |---|---|---|
-| WordPress | plugin **WP OAuth Server** | Fournit la connexion (`/oauth/authorize`, `/oauth/token`, `/oauth/me`) |
-| WordPress | `integrations/wordpress/space-crm-access.php` | Ajoute `space_sales_access` et `first_name` à `/oauth/me` |
+| WordPress | plugin **WP OAuth Server** | Fournit la connexion (`/?oauth=authorize`, `/?oauth=token`, `/?oauth=me`) |
+| WordPress | `integrations/wordpress/space-crm-access.php` | Ajoute `space_sales_access` et `first_name` à `/?oauth=me`, corrige le retour après connexion |
 | Supabase | `supabase/functions/space-login/index.ts` | Vérifie le code et l'accès Sales, crée le compte, ouvre la session |
 | CRM | `VITE_SPACE_URL`, `VITE_SPACE_CLIENT_ID` | Affichent le bouton (sans elles, il est caché) |
 
@@ -60,3 +60,8 @@ Ajoute `VITE_SPACE_URL` et `VITE_SPACE_CLIENT_ID` (valeurs publiques), puis red�
 3. Avec un compte sans cours Sales → message « Ton compte Space n'a pas encore accès à un cours Sales… ».
 
 En cas de souci, les erreurs détaillées sont dans **Supabase → Edge Functions → space-login → Logs**.
+
+## Bon à savoir (site Space Academy)
+
+- Le chemin `/oauth/…` du site est déjà pris par un autre plugin (serveur OAuth du MCP), qui répond « Unknown OAuth client ». Le CRM utilise donc `/?oauth=authorize`, `/?oauth=token` et `/?oauth=me`. Le plugin `space-crm-access` (version 1.1.0 ou plus) corrige l'adresse de retour après la connexion WordPress. La version 1.2.0 montre la connexion Tutor LMS du site (`/dashboard/`, réglable avec `SPACE_CRM_LOGIN_PATH`) au lieu de la page WordPress classique.
+- Le pare-feu du site bloque les adresses qui contiennent « localhost ». Pour tester sur ton ordi, lance `pnpm dev --host 127.0.0.1`, ouvre http://127.0.0.1:5173 et mets `http://127.0.0.1:5173/connexion/space` comme Redirect URI du client.
