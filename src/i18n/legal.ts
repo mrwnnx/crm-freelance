@@ -5,6 +5,19 @@
  */
 export type LegalSection = { title: string; content: readonly (string | readonly string[])[] }
 export type LegalDocument = { title: string; intro: string; sections: readonly LegalSection[] }
+export type LegalTexts = {
+  updatedAt: string
+  back: string
+  navigation: string
+  question: string
+  contactEmail: string
+  acceptTerms: string
+  /** Traductions seulement : rappelle que la version française fait foi. */
+  translationNotice: string | null
+  terms: LegalDocument
+  privacy: LegalDocument
+  notice: LegalDocument
+}
 
 const terms: LegalDocument = {
   title: 'Conditions d’utilisation',
@@ -119,7 +132,7 @@ const privacy: LegalDocument = {
       title: '2. Les données enregistrées',
       content: [
         [
-          'Ton compte : email, prénom, identifiant de ton compte Space, réglages (devise, délai de relance, objectif, charges).',
+          'Ton compte : email, prénom, identifiant de ton compte Space, réglages (langue, devise, délai de relance, objectif, charges).',
           'Ce que tu saisis : contacts (nom, entreprise, téléphone, email, source, notes), opportunités, montants, échanges, relances et modèles de messages.',
           'Des données techniques de connexion : date, adresse IP et type de navigateur.',
         ],
@@ -167,7 +180,7 @@ const privacy: LegalDocument = {
     {
       title: '7. Ce qui est gardé sur ton appareil',
       content: [
-        'Le CRM n’utilise pas de cookie publicitaire. Il garde dans ton navigateur ce qui est nécessaire à son fonctionnement : ta session, ton choix de thème, l’activation du rappel du jour et les fichiers de l’application. Se déconnecter efface la session.',
+        'Le CRM n’utilise pas de cookie publicitaire. Il garde dans ton navigateur ce qui est nécessaire à son fonctionnement : ta session, ton choix de thème et de langue, l’activation du rappel du jour et les fichiers de l’application. Se déconnecter efface la session.',
         'La page de connexion du site thespace.academy a ses propres cookies, décrits dans la politique de confidentialité du site.',
       ],
     },
@@ -234,13 +247,14 @@ const notice: LegalDocument = {
   ],
 }
 
-export const legal = {
+export const legal: LegalTexts = {
   updatedAt: 'Dernière mise à jour : 17 décembre 2026',
   back: 'Retour au CRM',
   navigation: 'Informations légales',
   question: 'Une question ?',
   contactEmail: 'hello@thespace.academy',
   acceptTerms: 'En te connectant, tu acceptes les conditions d’utilisation.',
+  translationNotice: null,
   terms,
   privacy,
   notice,

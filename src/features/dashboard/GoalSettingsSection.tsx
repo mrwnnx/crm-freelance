@@ -6,13 +6,14 @@ import { toast } from 'sonner'
 import { Field } from '@/components/Field'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { currencySymbol, minorToInput, parseAmount } from '@/domain/money'
+import { currencySymbol } from '@/domain/money'
 import { useProfile, useUpdateProfile } from '@/features/settings/hooks'
-import { fr } from '@/i18n/fr'
+import { texts } from '@/i18n'
+import { formatNumber, minorToInput, parseAmount } from '@/lib/format'
 import { errorMessage } from '@/lib/errors'
 import type { Profile } from '@/types/database'
 
-const t = fr.goal
+const t = texts.goal
 
 /** Réglages → Objectif et charges (docs/SPEC_V2.md §3.3). */
 export function GoalSettingsSection() {
@@ -94,7 +95,7 @@ function GoalForm({ profile }: { profile: Profile }) {
               {...p}
               value={goal}
               inputMode="decimal"
-              placeholder="6 000"
+              placeholder={formatNumber(6000)}
               onChange={(e) => change(setGoal)(e.target.value)}
             />
           )}
@@ -105,7 +106,7 @@ function GoalForm({ profile }: { profile: Profile }) {
               {...p}
               value={charges}
               inputMode="decimal"
-              placeholder="2 000"
+              placeholder={formatNumber(2000)}
               onChange={(e) => change(setCharges)(e.target.value)}
             />
           )}
@@ -127,7 +128,7 @@ function GoalForm({ profile }: { profile: Profile }) {
       <div className="flex justify-end">
         <Button type="submit" loading={update.isPending} disabled={!dirty}>
           <Check strokeWidth={2} aria-hidden />
-          {fr.common.save}
+          {texts.common.save}
         </Button>
       </div>
     </form>

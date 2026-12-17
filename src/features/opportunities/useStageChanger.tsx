@@ -3,14 +3,14 @@ import { toast } from 'sonner'
 
 import { ConfirmDialog } from '@/components/ConfirmDialog'
 import type { OpportunityWithContact } from '@/data/opportunities'
-import { fr } from '@/i18n/fr'
+import { texts } from '@/i18n'
 import { errorMessage } from '@/lib/errors'
 import type { Stage } from '@/types/database'
 
 import { useMoveOpportunity } from './hooks'
 import { LostDialog, type LostChoice } from './LostDialog'
 
-const t = fr.opportunities.stage
+const t = texts.opportunities.stage
 
 type Pending = { opportunity: OpportunityWithContact; from: Stage; to: Stage }
 
@@ -68,7 +68,7 @@ export function useStageChanger(stages: Stage[] | undefined) {
         }
         confirmLabel={won ? t.wonConfirm : t.lostConfirm}
         variant={won ? 'primary' : 'danger'}
-        loadingText={fr.common.saving}
+        loadingText={texts.common.saving}
         pending={move.isPending}
         onConfirm={() => pending && run(pending, () => setPending(null))}
       />

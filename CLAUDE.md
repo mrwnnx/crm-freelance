@@ -21,7 +21,9 @@ Vite + React 19 + TypeScript strict · React Router 7 · Tailwind CSS 4 · shadc
 - Clés lues depuis `import.meta.env.VITE_SUPABASE_URL` et `VITE_SUPABASE_ANON_KEY`. Aucun secret dans le code.
 - Argent : entier en unités mineures (`amount_minor`, TND = 3 décimales). Jamais de flottant. Format : `Intl.NumberFormat('fr-TN')` → « 2 400 DT ».
 - Dates de relance : type `date` (YYYY-MM-DD), comparées dans le fuseau local de l'utilisateur.
-- Tous les textes d'interface dans `src/i18n/fr.ts`. Tutoiement, ton simple et chaleureux.
+- Tous les textes d'interface dans `src/i18n/` : `fr.ts` (référence), `en.ts` (et `ar.ts`), même type `Messages` : une clé oubliée casse le typecheck. Tutoiement, ton simple et chaleureux.
+- Dans le code, lire les textes via `texts` (`import { texts } from '@/i18n'`), jamais au chargement d'un module (ex. `const label = texts.nav.today` hors fonction) : la langue peut changer sans recharger. `const t = texts.pipeline` est permis. Test : `src/i18n/moduleScope.test.ts`.
+- Montants et dates affichés : passer par `src/lib/format.ts` (langue active), pas directement par `src/domain/money.ts`.
 - Couleurs uniquement via les variables CSS de `docs/DESIGN.md` (clair + sombre). Aucune couleur en dur.
 - Mobile d'abord : barre d'onglets en bas < 1024 px, sidebar ≥ 1024 px. Cibles tactiles ≥ 44 px.
 - Accessibilité : focus visible (anneau bleu `--info`), `aria-label` sur les boutons icônes, kanban utilisable au clavier.

@@ -1,21 +1,20 @@
 import { Link } from 'react-router'
 
-import { fr } from '@/i18n/fr'
+import { texts } from '@/i18n'
 import { cn } from '@/lib/utils'
-
-const links = [
-  { to: '/conditions-utilisation', label: fr.legal.terms.title },
-  { to: '/confidentialite', label: fr.legal.privacy.title },
-  { to: '/mentions-legales', label: fr.legal.notice.title },
-]
 
 /** « Créé et offert par Space Academy » + liens vers les pages légales. */
 export function LegalFooter({ className }: { className?: string }) {
+  const links = [
+    { to: '/conditions-utilisation', label: texts.legal.terms.title },
+    { to: '/confidentialite', label: texts.legal.privacy.title },
+    { to: '/mentions-legales', label: texts.legal.notice.title },
+  ]
   return (
     <footer className={cn('text-center text-small text-fg-secondary', className)}>
-      <p>{fr.app.offeredBy}</p>
+      <p>{texts.app.offeredBy}</p>
       <nav
-        aria-label={fr.legal.navigation}
+        aria-label={texts.legal.navigation}
         className="mt-1 flex flex-wrap items-center justify-center gap-x-4"
       >
         {links.map((link) => (

@@ -112,6 +112,7 @@ export function resetDb() {
       monthly_goal_minor: null,
       monthly_charges_minor: null,
       working_days_per_month: 20,
+      language: 'fr',
       created_at: NOW,
       updated_at: NOW,
     },

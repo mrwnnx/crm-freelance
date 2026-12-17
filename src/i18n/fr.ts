@@ -553,6 +553,15 @@ export const fr = {
       preview: 'Aperçu',
       previewHelp: 'Avec un contact d’exemple.',
     },
+    /** Nom des variables insérées dans les modèles ({{prenom}}). */
+    tokens: {
+      prenom: 'prenom',
+      nom_complet: 'nom_complet',
+      entreprise: 'entreprise',
+      projet: 'projet',
+      montant: 'montant',
+      mon_prenom: 'mon_prenom',
+    },
     variables: {
       prenom: 'Prénom',
       nom_complet: 'Nom complet',
@@ -756,6 +765,102 @@ export const fr = {
     dark: 'Sombre',
     system: 'Système',
   },
+  language: {
+    label: 'Langue',
+    help: 'La langue de l’interface. Tes contacts, notes et projets ne sont pas traduits.',
+    saved: 'Langue enregistrée.',
+    promptTitle: 'Choisis ta langue',
+    promptSubtitle: 'Tu pourras la changer à tout moment dans les Réglages.',
+    promptSaving: 'Enregistrement…',
+  },
+  /** Formats date-fns. */
+  formats: {
+    shortDate: 'EEE d MMM',
+    dayMonth: 'd MMM',
+    longDate: 'd MMM yyyy',
+    fullDate: 'EEEE d MMMM yyyy',
+    time: 'HH:mm',
+  },
+  /** Colonnes des fichiers CSV (modèle d'import et export). */
+  csv: {
+    headers: {
+      name: 'Nom',
+      company: 'Entreprise',
+      phone: 'Téléphone',
+      email: 'Email',
+      source: 'Source',
+      status: 'Statut',
+      notes: 'Notes',
+    },
+    sample: {
+      name: 'Nadia Exemple',
+      company: 'Mon entreprise',
+      phone: '20 000 000',
+      email: 'nadia@exemple.tn',
+      source: 'Instagram',
+      notes: 'À relancer en janvier',
+    },
+  },
+  /**
+   * Étapes et modèles créés par la base à l'inscription (supabase/migrations).
+   * Les valeurs françaises doivent rester identiques à celles de la base : elles servent
+   * à reconnaître les éléments jamais modifiés, traduits au premier choix de langue.
+   */
+  defaults: {
+    stages: {
+      prospect: 'Prospect',
+      firstContact: 'Premier échange',
+      quoteSent: 'Devis envoyé',
+      negotiation: 'Négociation',
+      won: 'Gagné',
+      lost: 'Perdu',
+    },
+    templates: {
+      quoteWhatsapp: {
+        name: 'Relance après devis',
+        subject: null,
+        body: 'Bonjour {{prenom}}, j’espère que vous allez bien ! Je reviens vers vous au sujet du devis pour {{projet}} ({{montant}}). Avez-vous eu le temps d’y jeter un œil ? Je reste disponible pour en parler. {{mon_prenom}}',
+      },
+      silenceWhatsapp: {
+        name: 'Relance après un silence',
+        subject: null,
+        body: 'Bonjour {{prenom}}, je me permets de revenir vers vous pour {{projet}}. Est-ce que le projet est toujours d’actualité de votre côté ? {{mon_prenom}}',
+      },
+      closingWhatsapp: {
+        name: 'Avant de conclure',
+        subject: null,
+        body: 'Bonjour {{prenom}}, pour lancer {{projet}} dans les temps, il me faudrait votre accord cette semaine. On s’appelle 10 minutes pour régler les derniers détails ? {{mon_prenom}}',
+      },
+      firstContactWhatsapp: {
+        name: 'Premier contact',
+        subject: null,
+        body: 'Bonjour {{prenom}}, c’est {{mon_prenom}}. Merci pour votre message ! Pour bien comprendre votre besoin, est-ce qu’on peut prévoir un court appel cette semaine ?',
+      },
+      quoteEmail: {
+        name: 'Relance après devis',
+        subject: 'Votre devis pour {{projet}}',
+        body: 'Bonjour {{prenom}},\n\nJ’espère que vous allez bien. Je reviens vers vous au sujet du devis pour {{projet}} ({{montant}}).\n\nAvez-vous eu le temps de le consulter ? Je suis disponible pour en discuter ou l’ajuster si besoin.\n\nBelle journée,\n{{mon_prenom}}',
+      },
+      silenceEmail: {
+        name: 'Relance après un silence',
+        subject: '{{projet}} : toujours d’actualité ?',
+        body: 'Bonjour {{prenom}},\n\nJe me permets de revenir vers vous concernant {{projet}}. Le projet est-il toujours d’actualité de votre côté ?\n\nSi le moment n’est pas le bon, dites-le-moi simplement : je reviendrai vers vous plus tard.\n\nBelle journée,\n{{mon_prenom}}',
+      },
+    },
+  },
 } as const
 
-export type Messages = typeof fr
+/** Même forme que `fr`, avec des chaînes libres : chaque langue doit fournir toutes les clés. */
+type Widen<T> = T extends string
+  ? string
+  : T extends null
+    ? null
+    : T extends (...args: infer A) => infer R
+      ? (...args: A) => Widen<R>
+      : T extends readonly (infer U)[]
+        ? readonly Widen<U>[]
+        : T extends object
+          ? { readonly [K in keyof T]: Widen<T[K]> }
+          : T
+
+export type Messages = Widen<typeof fr>

@@ -9,14 +9,14 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { canDeleteStage, moveStageIds, orderedStageIds } from '@/domain/stages'
 import { useOpportunities } from '@/features/opportunities/hooks'
-import { fr } from '@/i18n/fr'
+import { texts } from '@/i18n'
 import { errorMessage } from '@/lib/errors'
 import { cn } from '@/lib/utils'
 import type { Stage } from '@/types/database'
 
 import { useAddStage, useDeleteStage, useReorderStages, useStages, useUpdateStage } from './hooks'
 
-const t = fr.stagesSettings
+const t = texts.stagesSettings
 
 /** Réglages → Étapes du pipeline (docs/SPEC_V2.md §3.4). */
 export function StagesSection() {

@@ -72,3 +72,21 @@ describe('money', () => {
     expect(weightedAmount(1000, 0)).toBe(0)
   })
 })
+
+describe('money in other languages', () => {
+  it('formats with the locale digits and separators', () => {
+    expect(formatMoney(2_400_000, 'TND', 'en-US')).toBe('2,400\u202fDT')
+    expect(formatMoney(2_400_500, 'TND', 'en-US')).toBe('2,400.500\u202fDT')
+  })
+  it('reads English amounts: comma for thousands, dot for decimals', () => {
+    expect(parseAmount('2,400', 'TND', '.')).toBe(2_400_000)
+    expect(parseAmount('2,400.5', 'TND', '.')).toBe(2_400_500)
+    expect(parseAmount('2400.5', 'EUR', '.')).toBe(240_050)
+    // En français, la virgule reste décimale.
+    expect(parseAmount('2,4', 'TND')).toBe(2_400)
+  })
+  it('writes the input value with the language decimal separator', () => {
+    expect(minorToInput(2_400_500, 'TND', '.')).toBe('2400.5')
+    expect(minorToInput(2_400_500, 'TND')).toBe('2400,5')
+  })
+})

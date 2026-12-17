@@ -31,7 +31,7 @@ import { Input } from '@/components/ui/input'
 import { NativeSelect } from '@/components/ui/select'
 import type { OpportunityPatch, OpportunityWithContact } from '@/data/opportunities'
 import { daysOverdue, followUpBucket, todayString } from '@/domain/followUp'
-import { CURRENCIES, minorToInput, parseAmount } from '@/domain/money'
+import { CURRENCIES } from '@/domain/money'
 import { clampProbability, manualProbability, resetProbability } from '@/domain/probability'
 import { ActivityTimeline } from '@/features/activities/ActivityTimeline'
 import { AddActivityDialog } from '@/features/activities/AddActivityDialog'
@@ -39,7 +39,8 @@ import { useStages } from '@/features/pipeline/hooks'
 import { SendMessageDialog } from '@/features/messages/SendMessageDialog'
 import { FollowUpDoneDialog } from '@/features/today/FollowUpDoneDialog'
 import { PostponeMenu } from '@/features/today/PostponeMenu'
-import { fr } from '@/i18n/fr'
+import { texts } from '@/i18n'
+import { minorToInput, parseAmount } from '@/lib/format'
 import { errorMessage } from '@/lib/errors'
 import type { Stage, TemplateChannel } from '@/types/database'
 
@@ -53,7 +54,7 @@ import {
 import { StageSelect } from './stageChange'
 import { useStageChanger } from './useStageChanger'
 
-const t = fr.opportunities.detail
+const t = texts.opportunities.detail
 
 export function OpportunityDetailPage() {
   const { id = '' } = useParams()
@@ -82,7 +83,7 @@ export function OpportunityDetailPage() {
     return (
       <>
         <BackLink />
-        <h1 className="sr-only">{fr.pages.opportunityDetail.title}</h1>
+        <h1 className="sr-only">{texts.pages.opportunityDetail.title}</h1>
         <EmptyState icon={Briefcase} title={t.notFound} />
       </>
     )
@@ -138,18 +139,18 @@ function OpportunityDetail({
               <h1 className="text-title-1 break-words text-fg">{opportunity.title}</h1>
               {bucket === 'overdue' && opportunity.next_action_date && kind === 'open' && (
                 <Badge tone="danger">
-                  {fr.followUp.relaunchOverdueShort(
+                  {texts.followUp.relaunchOverdueShort(
                     daysOverdue(opportunity.next_action_date, today),
                   )}
                 </Badge>
               )}
               {bucket === 'today' && kind === 'open' && (
-                <Badge tone="warning">{fr.followUp.relaunchToday}</Badge>
+                <Badge tone="warning">{texts.followUp.relaunchToday}</Badge>
               )}
               {kind === 'lost' && (
                 <Badge>
-                  {fr.lost.badge(
-                    opportunity.lost_reason ? fr.lostReasons[opportunity.lost_reason] : null,
+                  {texts.lost.badge(
+                    opportunity.lost_reason ? texts.lostReasons[opportunity.lost_reason] : null,
                   )}
                 </Badge>
               )}
@@ -211,7 +212,7 @@ function OpportunityDetail({
               <>
                 <Button size="sm" variant="secondary" onClick={() => setCompleting(true)}>
                   <Check strokeWidth={2} aria-hidden />
-                  {fr.today.row.done}
+                  {texts.today.row.done}
                 </Button>
                 <PostponeMenu
                   opportunityId={opportunity.id}
@@ -219,7 +220,7 @@ function OpportunityDetail({
                   trigger={
                     <Button size="sm" variant="ghost">
                       <Clock strokeWidth={1.75} aria-hidden />
-                      {fr.today.row.postpone}
+                      {texts.today.row.postpone}
                     </Button>
                   }
                 />
@@ -234,7 +235,7 @@ function OpportunityDetail({
           action={
             <Button variant="secondary" size="sm" onClick={() => setAddingActivity(true)}>
               <Plus strokeWidth={2} aria-hidden />
-              {fr.addActivity.button}
+              {texts.addActivity.button}
             </Button>
           }
         >
@@ -245,14 +246,14 @@ function OpportunityDetail({
       <ConfirmDialog
         open={deleting}
         onOpenChange={setDeleting}
-        title={fr.opportunities.delete.title(opportunity.title)}
-        description={fr.opportunities.delete.description}
-        confirmLabel={fr.opportunities.delete.confirm}
+        title={texts.opportunities.delete.title(opportunity.title)}
+        description={texts.opportunities.delete.description}
+        confirmLabel={texts.opportunities.delete.confirm}
         pending={remove.isPending}
         onConfirm={() =>
           remove.mutate(opportunity.id, {
             onSuccess: () => {
-              toast(fr.opportunities.delete.done)
+              toast(texts.opportunities.delete.done)
               setDeleting(false)
               navigate('/pipeline', { replace: true })
             },
@@ -362,7 +363,7 @@ function DetailsCard({
 
   const saveAmount = () => {
     const minor = amount.trim() === '' ? 0 : parseAmount(amount, currency)
-    if (minor === null) return setAmountError(fr.opportunities.form.amountInvalid)
+    if (minor === null) return setAmountError(texts.opportunities.form.amountInvalid)
     setAmountError(undefined)
     if (minor !== opportunity.amount_minor) save({ amount_minor: minor })
   }
@@ -389,7 +390,7 @@ function DetailsCard({
       }
     >
       <div className="grid gap-4 md:grid-cols-2">
-        <Field label={fr.opportunities.form.amount} error={amountError}>
+        <Field label={texts.opportunities.form.amount} error={amountError}>
           {(p) => (
             <Input
               {...p}
@@ -401,7 +402,7 @@ function DetailsCard({
             />
           )}
         </Field>
-        <Field label={fr.opportunities.form.currency}>
+        <Field label={texts.opportunities.form.currency}>
           {(p) => (
             <NativeSelect
               {...p}
@@ -415,7 +416,7 @@ function DetailsCard({
             >
               {CURRENCIES.map((c) => (
                 <option key={c} value={c}>
-                  {fr.currencies[c]}
+                  {texts.currencies[c]}
                 </option>
               ))}
             </NativeSelect>
@@ -450,7 +451,7 @@ function DetailsCard({
             />
           )}
         </Field>
-        <Field label={fr.opportunities.form.expectedClose}>
+        <Field label={texts.opportunities.form.expectedClose}>
           {(p) => (
             <Input
               {...p}
@@ -462,7 +463,7 @@ function DetailsCard({
         </Field>
         {isOpen && (
           <>
-            <Field label={fr.opportunities.form.nextAction}>
+            <Field label={texts.opportunities.form.nextAction}>
               {(p) => (
                 <Input
                   {...p}
@@ -472,12 +473,12 @@ function DetailsCard({
                 />
               )}
             </Field>
-            <Field label={fr.opportunities.form.nextActionNote}>
+            <Field label={texts.opportunities.form.nextActionNote}>
               {(p) => (
                 <Input
                   {...p}
                   value={note}
-                  placeholder={fr.opportunities.form.nextActionNotePlaceholder}
+                  placeholder={texts.opportunities.form.nextActionNotePlaceholder}
                   maxLength={500}
                   onChange={(e) => setNote(e.target.value)}
                   onBlur={() => {

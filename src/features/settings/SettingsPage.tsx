@@ -5,6 +5,7 @@ import { useForm } from 'react-hook-form'
 import { toast } from 'sonner'
 import { z } from 'zod'
 
+import { useLanguage } from '@/app/language'
 import { useTheme, type ThemePreference } from '@/app/theme'
 import { ErrorState } from '@/components/ErrorState'
 import { Field } from '@/components/Field'
@@ -21,26 +22,28 @@ import { useAuth } from '@/features/auth/authContext'
 import { GoalSettingsSection } from '@/features/dashboard/GoalSettingsSection'
 import { StagesSection } from '@/features/pipeline/StagesSection'
 import { TemplatesSection } from '@/features/templates/TemplatesSection'
-import { fr } from '@/i18n/fr'
+import { LANGUAGE_NAMES, LANGUAGES, texts } from '@/i18n'
 import { errorMessage } from '@/lib/errors'
 import { cn } from '@/lib/utils'
 
-import { useProfile, useUpdateProfile } from './hooks'
+import { useProfile, useSaveLanguage, useUpdateProfile } from './hooks'
 
-const themeOptions: { value: ThemePreference; label: string; icon: typeof Sun }[] = [
-  { value: 'light', label: fr.theme.light, icon: Sun },
-  { value: 'dark', label: fr.theme.dark, icon: Moon },
-  { value: 'system', label: fr.theme.system, icon: Monitor },
+const themeOptions: { value: ThemePreference; icon: typeof Sun }[] = [
+  { value: 'light', icon: Sun },
+  { value: 'dark', icon: Moon },
+  { value: 'system', icon: Monitor },
 ]
 
+const daysRange = { error: () => texts.validation.daysRange }
+
 const schema = z.object({
-  firstName: z.string().trim().min(1, fr.validation.firstNameRequired).max(60),
+  firstName: z
+    .string()
+    .trim()
+    .min(1, { error: () => texts.validation.firstNameRequired })
+    .max(60),
   currency: z.enum(CURRENCIES),
-  followUpDays: z.coerce
-    .number<string>()
-    .int(fr.validation.daysRange)
-    .min(1, fr.validation.daysRange)
-    .max(60, fr.validation.daysRange),
+  followUpDays: z.coerce.number<string>().int(daysRange).min(1, daysRange).max(60, daysRange),
 })
 type FormInput = z.input<typeof schema>
 type FormOutput = z.output<typeof schema>
@@ -50,7 +53,7 @@ export function SettingsPage() {
 
   return (
     <>
-      <PageHeader title={fr.pages.settings.title} subtitle={fr.pages.settings.subtitle} />
+      <PageHeader title={texts.pages.settings.title} subtitle={texts.pages.settings.subtitle} />
       <div className="flex max-w-xl flex-col gap-4">
         {profile.isPending ? (
           <div className="flex justify-center py-10">
@@ -69,6 +72,7 @@ export function SettingsPage() {
         <StagesSection />
         <TemplatesSection />
         <AppSection />
+        <LanguageSection />
         <ThemeSection />
         <AccountSection />
         <LegalFooter className="mt-2" />
@@ -120,37 +124,37 @@ function ProfileForm(defaults: { firstName: string; currency: string; followUpDa
       {
         onSuccess: () => {
           reset({ ...values, followUpDays: String(values.followUpDays) })
-          toast(fr.settings.saved)
+          toast(texts.settings.saved)
         },
         onError: (err) => toast.error(errorMessage(err)),
       },
     )
 
   return (
-    <Section title={fr.settings.profile} id="settings-profile">
+    <Section title={texts.settings.profile} id="settings-profile">
       <form onSubmit={handleSubmit(onSubmit)} noValidate className="flex flex-col gap-4">
         <div className="grid gap-4 md:grid-cols-2">
-          <Field label={fr.settings.firstName} error={errors.firstName?.message}>
+          <Field label={texts.settings.firstName} error={errors.firstName?.message}>
             {(p) => <Input {...p} {...register('firstName')} autoComplete="given-name" />}
           </Field>
-          <Field label={fr.settings.email}>
+          <Field label={texts.settings.email}>
             {(p) => <Input {...p} value={user?.email ?? ''} readOnly disabled />}
           </Field>
-          <Field label={fr.settings.currency} error={errors.currency?.message}>
+          <Field label={texts.settings.currency} error={errors.currency?.message}>
             {(p) => (
               <NativeSelect {...p} {...register('currency')}>
                 {CURRENCIES.map((c) => (
                   <option key={c} value={c}>
-                    {fr.currencies[c]}
+                    {texts.currencies[c]}
                   </option>
                 ))}
               </NativeSelect>
             )}
           </Field>
           <Field
-            label={`${fr.settings.followUpDays} (${fr.settings.days})`}
+            label={`${texts.settings.followUpDays} (${texts.settings.days})`}
             error={errors.followUpDays?.message}
-            help={fr.settings.followUpDaysHelp}
+            help={texts.settings.followUpDaysHelp}
           >
             {(p) => (
               <Input
@@ -167,7 +171,7 @@ function ProfileForm(defaults: { firstName: string; currency: string; followUpDa
         <div className="flex justify-end">
           <Button type="submit" loading={update.isPending} disabled={!isDirty}>
             <Check strokeWidth={2} aria-hidden />
-            {fr.common.save}
+            {texts.common.save}
           </Button>
         </div>
       </form>
@@ -175,13 +179,57 @@ function ProfileForm(defaults: { firstName: string; currency: string; followUpDa
   )
 }
 
+function LanguageSection() {
+  const { language } = useLanguage()
+  const save = useSaveLanguage()
+  return (
+    <Section title={texts.language.label} id="settings-language">
+      <p className="-mt-2 mb-3 text-small text-fg-secondary">{texts.language.help}</p>
+      <div role="radiogroup" aria-labelledby="settings-language" className="flex flex-wrap gap-2">
+        {LANGUAGES.map((value) => {
+          const selected = language === value
+          return (
+            <button
+              key={value}
+              type="button"
+              role="radio"
+              lang={value}
+              aria-checked={selected}
+              disabled={save.isPending}
+              onClick={() =>
+                !selected &&
+                save.mutate(
+                  { language: value, first: false },
+                  {
+                    onSuccess: () => toast(texts.language.saved),
+                    onError: (error) => toast.error(errorMessage(error)),
+                  },
+                )
+              }
+              className={cn(
+                'touch-target inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full border px-3 text-body-strong transition-colors disabled:cursor-default',
+                selected
+                  ? 'border-accent bg-accent-soft text-fg'
+                  : 'border-border bg-surface text-fg-secondary hover:bg-muted hover:text-fg',
+              )}
+            >
+              {selected && <Check className="size-4" strokeWidth={2} aria-hidden />}
+              {LANGUAGE_NAMES[value]}
+            </button>
+          )
+        })}
+      </div>
+    </Section>
+  )
+}
+
 function ThemeSection() {
   const { theme, setTheme } = useTheme()
   return (
-    <Section title={fr.theme.label} id="settings-theme">
+    <Section title={texts.theme.label} id="settings-theme">
       {/* Puces de choix : sélectionnée = fond accent-soft + bordure accent */}
       <div role="radiogroup" aria-labelledby="settings-theme" className="flex flex-wrap gap-2">
-        {themeOptions.map(({ value, label, icon: Icon }) => {
+        {themeOptions.map(({ value, icon: Icon }) => {
           const selected = theme === value
           return (
             <button
@@ -198,7 +246,7 @@ function ThemeSection() {
               )}
             >
               <Icon className="size-4" strokeWidth={1.75} aria-hidden />
-              {label}
+              {texts.theme[value]}
             </button>
           )
         })}
@@ -220,15 +268,15 @@ function AccountSection() {
     }
   }
   return (
-    <Section title={fr.settings.account} id="settings-account">
+    <Section title={texts.settings.account} id="settings-account">
       <Button
         variant="secondary"
         onClick={onSignOut}
         loading={pending}
-        loadingText={fr.settings.signingOut}
+        loadingText={texts.settings.signingOut}
       >
         <LogOut strokeWidth={1.75} aria-hidden />
-        {fr.settings.signOut}
+        {texts.settings.signOut}
       </Button>
     </Section>
   )

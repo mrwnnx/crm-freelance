@@ -151,3 +151,17 @@ describe('insertVariable', () => {
     expect(insertVariable('ab', 10, 2, 'projet')).toEqual({ text: 'ab{{projet}}', cursor: 12 })
   })
 })
+
+describe('template variables in English', () => {
+  it('replaces the English variable names too', () => {
+    expect(
+      renderTemplate('Hello {{first_name}} ({{amount}}) — {{my_first_name}}', {
+        contactName: 'Sarra Ben Ali',
+        amountMinor: 2_400_000,
+        currency: 'TND',
+        myFirstName: 'Marwen',
+        locale: 'en-US',
+      }),
+    ).toBe('Hello Sarra (2,400\u202fDT) — Marwen')
+  })
+})

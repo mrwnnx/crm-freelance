@@ -6,12 +6,12 @@ import type { OpportunityWithContact } from '@/data/opportunities'
 import { daysOverdue, followUpBucket, todayString } from '@/domain/followUp'
 import { whatsappUrl } from '@/domain/phone'
 import { usePreferences } from '@/features/settings/hooks'
-import { fr } from '@/i18n/fr'
+import { texts } from '@/i18n'
 import { formatDayMonth } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import type { StageKind, TemplateChannel } from '@/types/database'
 
-const t = fr.opportunities.detail
+const t = texts.opportunities.detail
 
 /** Encadré « Relance prévue le … » de la fiche opportunité (rouge si en retard). */
 export function FollowUpBox({
@@ -77,11 +77,11 @@ export function FollowUpBox({
       <div className="mt-3 flex flex-wrap gap-2">
         <Button size="sm" disabled={!wa} onClick={() => onMessage('whatsapp')}>
           <MessageCircle strokeWidth={1.75} aria-hidden />
-          {fr.contacts.detail.whatsapp}
+          {texts.contacts.detail.whatsapp}
         </Button>
         <Button size="sm" variant="secondary" disabled={!email} onClick={() => onMessage('email')}>
           <Mail strokeWidth={1.75} aria-hidden />
-          {fr.contacts.detail.email}
+          {texts.contacts.detail.email}
         </Button>
         {actions}
       </div>

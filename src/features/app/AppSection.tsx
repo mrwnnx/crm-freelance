@@ -4,7 +4,7 @@ import { toast } from 'sonner'
 
 import { Button } from '@/components/ui/button'
 import { installPlatform } from '@/domain/reminders'
-import { fr } from '@/i18n/fr'
+import { texts } from '@/i18n'
 import {
   isStandalone,
   notificationPermission,
@@ -15,7 +15,7 @@ import {
 } from '@/lib/pwa'
 import { cn } from '@/lib/utils'
 
-const t = fr.pwa
+const t = texts.pwa
 
 /** Réglages → Appli et rappels : installation + rappel du jour. */
 export function AppSection() {

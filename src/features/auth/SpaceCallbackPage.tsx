@@ -4,14 +4,14 @@ import { useNavigate, useSearchParams } from 'react-router'
 import { Callout } from '@/components/Callout'
 import { Button } from '@/components/ui/button'
 import { completeSpaceLogin, startSpaceLogin } from '@/data/auth'
-import { fr } from '@/i18n/fr'
+import { texts } from '@/i18n'
 import type { SpaceLoginError } from '@/lib/spaceAuth'
 
 import { AuthHeader, TextLink } from './AuthHeader'
 
 /** Retour du site Space (/connexion/space?code=…&state=…). */
 export function SpaceCallbackPage() {
-  const t = fr.auth.space
+  const t = texts.auth.space
   const [params] = useSearchParams()
   const navigate = useNavigate()
   const [error, setError] = useState<SpaceLoginError | null>(null)

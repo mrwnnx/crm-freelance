@@ -1,4 +1,4 @@
-import { fr } from '@/i18n/fr'
+import { texts } from '@/i18n'
 import { cn } from '@/lib/utils'
 
 /** Carré noir « C » + « CRM Freelance ». */
@@ -11,8 +11,8 @@ export function Logo({ showName = true, className }: { showName?: boolean; class
       >
         C
       </span>
-      {showName && <span className="text-body-strong text-fg">{fr.app.name}</span>}
-      {!showName && <span className="sr-only">{fr.app.name}</span>}
+      {showName && <span className="text-body-strong text-fg">{texts.app.name}</span>}
+      {!showName && <span className="sr-only">{texts.app.name}</span>}
     </span>
   )
 }
