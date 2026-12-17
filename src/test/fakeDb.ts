@@ -205,6 +205,9 @@ export const fakeAuth = {
   sendPasswordReset: vi.fn(async () => {}),
   updatePassword: vi.fn(async () => {}),
   signOut: vi.fn(async () => {}),
+  isSpaceLoginEnabled: vi.fn(() => false),
+  startSpaceLogin: vi.fn(() => {}),
+  completeSpaceLogin: vi.fn(async () => ({ error: null })),
 } satisfies typeof AuthApi
 
 export const fakeProfile = {

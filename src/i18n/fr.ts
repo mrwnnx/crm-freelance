@@ -115,6 +115,25 @@ export const fr = {
       expired: 'Ce lien a expiré ou a déjà servi. Demande un nouveau lien.',
       requestNew: 'Demander un nouveau lien',
     },
+    space: {
+      button: 'Se connecter avec mon compte Space',
+      or: 'ou',
+      signupHint: 'Tu as suivi le cours Sales de Space Academy ? Utilise ton compte Space.',
+      connecting: 'Connexion avec ton compte Space…',
+      failedTitle: 'Connexion impossible',
+      retry: 'Réessayer avec mon compte Space',
+      backToLogin: 'Retour à la connexion',
+      errors: {
+        no_sales_access:
+          'Ton compte Space n’a pas encore accès à un cours Sales. Le CRM est offert aux participants du cours Sales.',
+        email_account_exists:
+          'Un compte CRM existe déjà avec cet email. Connecte-toi avec ton email et ton mot de passe.',
+        state_mismatch: 'La connexion a expiré. Recommence depuis l’écran de connexion.',
+        access_denied: 'Tu as annulé la connexion avec ton compte Space.',
+        missing_code: 'La connexion a expiré. Recommence depuis l’écran de connexion.',
+        unknown: 'Une erreur est survenue. Réessaie dans un instant.',
+      },
+    },
     errors: {
       invalidCredentials: 'Email ou mot de passe incorrect.',
       emailNotConfirmed: 'Ton email n’est pas encore confirmé.',

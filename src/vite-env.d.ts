@@ -3,6 +3,10 @@
 interface ImportMetaEnv {
   readonly VITE_SUPABASE_URL: string
   readonly VITE_SUPABASE_ANON_KEY: string
+  /** Adresse du site Space Academy (WordPress), ex. https://space.academy. Optionnel. */
+  readonly VITE_SPACE_URL?: string
+  /** Client ID créé dans WP OAuth Server (public). Optionnel. */
+  readonly VITE_SPACE_CLIENT_ID?: string
 }
 
 interface ImportMeta {

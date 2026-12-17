@@ -102,3 +102,48 @@ describe('ResetPasswordPage', () => {
     expect(await screen.findByText(/Ce lien a expiré/)).toBeInTheDocument()
   })
 })
+
+describe('Space login', () => {
+  it('hides the Space button when not configured', async () => {
+    renderApp('/connexion')
+    await screen.findByRole('button', { name: 'Se connecter' })
+    expect(
+      screen.queryByRole('button', { name: 'Se connecter avec mon compte Space' }),
+    ).not.toBeInTheDocument()
+  })
+
+  it('starts the Space login from the login page', async () => {
+    vi.mocked(auth.isSpaceLoginEnabled).mockReturnValue(true)
+    renderApp('/connexion')
+    await userEvent.click(
+      await screen.findByRole('button', { name: 'Se connecter avec mon compte Space' }),
+    )
+    expect(auth.startSpaceLogin).toHaveBeenCalled()
+  })
+
+  it('opens the app after a successful callback', async () => {
+    vi.mocked(auth.completeSpaceLogin).mockImplementation(async () => {
+      const session = fakeSession()
+      db.session = session
+      vi.mocked(auth.onAuthStateChange).mock.lastCall?.[0]('SIGNED_IN', session)
+      return { error: null }
+    })
+    const { router } = renderApp('/connexion/space?code=abc&state=xyz')
+    await vi.waitFor(() => expect(router.state.location.pathname).toBe('/'))
+    expect(auth.completeSpaceLogin).toHaveBeenCalledTimes(1)
+    expect(auth.completeSpaceLogin).toHaveBeenCalledWith({
+      code: 'abc',
+      state: 'xyz',
+      error: null,
+    })
+  })
+
+  it('explains when the Space account has no Sales course', async () => {
+    vi.mocked(auth.completeSpaceLogin).mockResolvedValue({ error: 'no_sales_access' })
+    renderApp('/connexion/space?code=abc&state=xyz')
+    expect(await screen.findByText(/n’a pas encore accès à un cours Sales/)).toBeInTheDocument()
+    expect(
+      screen.queryByRole('button', { name: 'Réessayer avec mon compte Space' }),
+    ).not.toBeInTheDocument()
+  })
+})

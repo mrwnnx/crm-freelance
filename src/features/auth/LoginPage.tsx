@@ -15,6 +15,7 @@ import { fr } from '@/i18n/fr'
 import { AuthHeader, TextLink } from './AuthHeader'
 import { authErrorCode, translateAuthError } from './errors'
 import { loginSchema } from './schemas'
+import { SpaceLoginButton } from './SpaceLoginButton'
 
 type Values = z.infer<typeof loginSchema>
 
@@ -58,6 +59,7 @@ export function LoginPage() {
   return (
     <>
       <AuthHeader title={t.title} subtitle={t.subtitle} />
+      <SpaceLoginButton />
       <form onSubmit={handleSubmit(onSubmit)} noValidate className="flex flex-col gap-4">
         {error && <Callout tone="danger">{error}</Callout>}
         {unconfirmedEmail && (

@@ -20,6 +20,7 @@ _Les captures utilisent des données d'exemple._
 
 ## Ce que fait l'application
 
+- **Connexion** : email + mot de passe, ou « Se connecter avec mon compte Space » pour les participants du cours Sales de Space Academy (voir [`docs/CONNEXION_SPACE.md`](docs/CONNEXION_SPACE.md)).
 - **Aujourd'hui** : les relances en retard, du jour et de la semaine. « Fait » enregistre l'échange et propose la prochaine relance ; « Reporter » la décale. WhatsApp et email en un clic.
 - **Pipeline** : tes opportunités par étape (Prospect → Premier échange → Devis envoyé → Négociation → Gagné / Perdu), à déplacer à la souris, au doigt ou au clavier. Une opportunité gagnée fait passer le contact en « Client » ; une opportunité perdue garde sa raison (trop cher, pas le bon moment…) et peut revenir dans « Aujourd'hui » 6 mois plus tard.
 - **Contacts** : recherche, filtre Clients / Prospects, détection des doublons, import depuis un fichier CSV (modèle téléchargeable, aperçu, doublons ignorés), fiche avec opportunités et historique des échanges.
@@ -82,6 +83,8 @@ Avant chaque pull request : `pnpm lint && pnpm typecheck && pnpm test && pnpm bu
 | --- | --- |
 | `VITE_SUPABASE_URL` | Supabase → Project Settings → API → *Project URL* |
 | `VITE_SUPABASE_ANON_KEY` | Supabase → Project Settings → API → clé publique *anon* / *publishable* |
+| `VITE_SPACE_URL` (optionnel) | Adresse du site Space Academy : affiche « Se connecter avec mon compte Space » |
+| `VITE_SPACE_CLIENT_ID` (optionnel) | Client ID créé dans WP OAuth Server (voir [`docs/CONNEXION_SPACE.md`](docs/CONNEXION_SPACE.md)) |
 
 La clé *anon* est publique par conception : la sécurité repose sur la Row Level Security de Postgres (chaque utilisateur ne voit que ses données). **N'utilise jamais la clé `service_role` / `secret` dans le front.**
 
