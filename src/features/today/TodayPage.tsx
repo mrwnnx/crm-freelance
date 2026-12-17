@@ -16,6 +16,8 @@ import { formatMoney } from '@/domain/money'
 import { whatsappUrl } from '@/domain/phone'
 import { groupFollowUps, pipelineSummary } from '@/domain/today'
 import { ContactFormDialog } from '@/features/contacts/ContactFormDialog'
+import { GoalCard } from '@/features/dashboard/GoalCard'
+import { useGoal } from '@/features/dashboard/hooks'
 import { useOpportunities } from '@/features/opportunities/hooks'
 import { OpportunityFormDialog } from '@/features/opportunities/OpportunityFormDialog'
 import { useStages } from '@/features/pipeline/hooks'
@@ -47,6 +49,7 @@ export function TodayPage() {
   const navigate = useNavigate()
   const isDesktop = useIsDesktop()
   const prefs = usePreferences()
+  const goal = useGoal()
   const stages = useStages()
   const opportunities = useOpportunities()
   const [completing, setCompleting] = useState<OpportunityWithContact | null>(null)
@@ -144,13 +147,23 @@ export function TodayPage() {
       />
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_280px]">
         <div className="min-w-0">{content}</div>
-        {stages.data && opportunities.data && (
-          <PipelineSummaryCard
-            stages={stages.data}
-            opportunities={opportunities.data}
-            currency={prefs.currency}
-          />
-        )}
+        <div className="hidden flex-col gap-4 self-start lg:flex">
+          {goal.progress && (
+            <GoalCard
+              compact
+              progress={goal.progress}
+              currency={goal.currency}
+              workingDays={goal.workingDays}
+            />
+          )}
+          {stages.data && opportunities.data && (
+            <PipelineSummaryCard
+              stages={stages.data}
+              opportunities={opportunities.data}
+              currency={prefs.currency}
+            />
+          )}
+        </div>
       </div>
 
       <SendMessageDialog target={messaging} onClose={() => setMessaging(null)} />
@@ -349,7 +362,7 @@ function PipelineSummaryCard({
   return (
     <aside
       aria-labelledby="pipeline-summary"
-      className="hidden self-start rounded-lg border border-border bg-surface p-5 lg:block"
+      className="rounded-lg border border-border bg-surface p-5"
     >
       <h2 id="pipeline-summary" className="mb-3 text-title-2 text-fg">
         {t.pipelineSummary}

@@ -75,7 +75,11 @@ describe('routes (connecté)', () => {
     const firstName = await screen.findByLabelText('Prénom')
     await userEvent.clear(firstName)
     await userEvent.type(firstName, 'Nour')
-    await userEvent.click(screen.getByRole('button', { name: 'Enregistrer' }))
+    await userEvent.click(
+      within(screen.getByRole('region', { name: 'Profil' })).getByRole('button', {
+        name: 'Enregistrer',
+      }),
+    )
     expect(profile.updateProfile).toHaveBeenCalledWith(TEST_USER_ID, {
       first_name: 'Nour',
       default_currency: 'TND',

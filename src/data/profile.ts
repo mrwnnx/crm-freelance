@@ -10,7 +10,13 @@ export async function getProfile(): Promise<Profile | null> {
 
 export type ProfilePatch = Pick<
   TablesUpdate<'profiles'>,
-  'first_name' | 'default_currency' | 'follow_up_default_days' | 'default_country_code'
+  | 'first_name'
+  | 'default_currency'
+  | 'follow_up_default_days'
+  | 'default_country_code'
+  | 'monthly_goal_minor'
+  | 'monthly_charges_minor'
+  | 'working_days_per_month'
 >
 
 export async function updateProfile(id: string, patch: ProfilePatch): Promise<Profile> {

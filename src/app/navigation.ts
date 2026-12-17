@@ -1,4 +1,11 @@
-import { CalendarCheck, Columns3, SlidersHorizontal, Users, type LucideIcon } from 'lucide-react'
+import {
+  BarChart3,
+  CalendarCheck,
+  Columns3,
+  SlidersHorizontal,
+  Users,
+  type LucideIcon,
+} from 'lucide-react'
 
 import { fr } from '@/i18n/fr'
 
@@ -6,15 +13,27 @@ export type NavItem = {
   to: string
   label: string
   icon: LucideIcon
+  /** Libellé court de la barre d'onglets mobile. */
+  shortLabel?: string
   /** Autres préfixes d'URL qui activent cet onglet (ex. fiches). */
   matches?: string[]
 }
 
-/** Section « Suivi » de la sidebar. « Pilotage » (Tableau de bord, Modèles) est masqué dans le MVP. */
+/** Section « Suivi » de la sidebar. */
 export const followUpNav: NavItem[] = [
   { to: '/', label: fr.nav.today, icon: CalendarCheck },
   { to: '/pipeline', label: fr.nav.pipeline, icon: Columns3, matches: ['/opportunites'] },
   { to: '/contacts', label: fr.nav.contacts, icon: Users },
+]
+
+/** Section « Pilotage » (V2). Les modèles de messages sont dans les Réglages. */
+export const steeringNav: NavItem[] = [
+  {
+    to: '/tableau-de-bord',
+    label: fr.nav.dashboard,
+    shortLabel: fr.nav.dashboardShort,
+    icon: BarChart3,
+  },
 ]
 
 export const settingsNav: NavItem = {
@@ -24,7 +43,7 @@ export const settingsNav: NavItem = {
 }
 
 /** Barre d'onglets mobile. */
-export const mobileTabs: NavItem[] = [...followUpNav, settingsNav]
+export const mobileTabs: NavItem[] = [...followUpNav, ...steeringNav, settingsNav]
 
 export function isNavItemActive(item: NavItem, pathname: string): boolean {
   const prefixes = [item.to, ...(item.matches ?? [])]
