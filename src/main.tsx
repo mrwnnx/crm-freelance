@@ -1,4 +1,8 @@
 import '@fontsource-variable/inter'
+// Arabe : seulement les glyphes arabes ; le latin reste en Inter.
+import '@fontsource/ibm-plex-sans-arabic/arabic-400.css'
+import '@fontsource/ibm-plex-sans-arabic/arabic-500.css'
+import '@fontsource/ibm-plex-sans-arabic/arabic-600.css'
 import './index.css'
 
 import { StrictMode } from 'react'

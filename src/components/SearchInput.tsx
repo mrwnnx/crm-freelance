@@ -17,7 +17,7 @@ export function SearchInput({
   return (
     <div className={cn('relative', className)}>
       <Search
-        className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-fg-secondary"
+        className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-fg-secondary"
         strokeWidth={1.75}
         aria-hidden
       />
@@ -25,7 +25,7 @@ export function SearchInput({
         type="search"
         value={value}
         onChange={(e) => onValueChange(e.target.value)}
-        className="pr-9 pl-9 [&::-webkit-search-cancel-button]:hidden"
+        className="ps-9 pe-9 [&::-webkit-search-cancel-button]:hidden"
         {...props}
       />
       {value && (
@@ -33,7 +33,7 @@ export function SearchInput({
           type="button"
           aria-label={texts.contacts.noResults.clear}
           onClick={() => onValueChange('')}
-          className="touch-target absolute top-1/2 right-2 flex size-6 -translate-y-1/2 cursor-pointer items-center justify-center rounded-sm text-fg-secondary hover:text-fg"
+          className="touch-target absolute end-2 top-1/2 flex size-6 -translate-y-1/2 cursor-pointer items-center justify-center rounded-sm text-fg-secondary hover:text-fg"
         >
           <X className="size-3.5" strokeWidth={2} aria-hidden />
         </button>

@@ -1,5 +1,5 @@
 import { format, type Locale } from 'date-fns'
-import { enUS, fr as frLocale } from 'date-fns/locale'
+import { ar as arLocale, enUS, fr as frLocale } from 'date-fns/locale'
 
 import {
   diffDays,
@@ -9,9 +9,9 @@ import {
   type DateString,
 } from '@/domain/followUp'
 import * as money from '@/domain/money'
-import { getLanguage, numberLocale, texts, type Language } from '@/i18n'
+import { getLanguage, numberLocale, textDirection, texts, type Language } from '@/i18n'
 
-const dateLocales: Record<Language, Locale> = { fr: frLocale, en: enUS }
+const dateLocales: Record<Language, Locale> = { fr: frLocale, en: enUS, ar: arLocale }
 
 /** Locale date-fns de la langue active (sélecteurs de date, etc.). */
 export function dateLocale(): Locale {
@@ -78,7 +78,9 @@ export function formatNumber(value: number): string {
 
 /** « 2 400 DT » · « 2,400 DT », dans la langue active. */
 export function formatMoney(minor: number, currency: string): string {
-  return money.formatMoney(minor, currency, numberLocale())
+  const text = money.formatMoney(minor, currency, numberLocale())
+  // En arabe, le montant reste lisible de gauche à droite (« 2,400 DT ») : texte isolé.
+  return textDirection(getLanguage()) === 'rtl' ? `\u2066${text}\u2069` : text
 }
 
 /** Saisie d'un montant, avec le séparateur décimal de la langue active. */

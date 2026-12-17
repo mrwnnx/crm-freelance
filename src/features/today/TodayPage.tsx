@@ -272,11 +272,11 @@ function FollowUpRow({
     .join(' · ')
 
   return (
-    <li className="relative flex flex-col gap-3 rounded-lg border border-border bg-surface p-4 md:flex-row md:items-center md:rounded-none md:border-0 md:py-3 md:pr-3 md:pl-5">
+    <li className="relative flex flex-col gap-3 rounded-lg border border-border bg-surface p-4 md:flex-row md:items-center md:rounded-none md:border-0 md:py-3 md:ps-5 md:pe-3">
       <span
         aria-hidden
         className={cn(
-          'absolute top-2 bottom-2 left-0 hidden w-[3px] rounded-r-sm md:block',
+          'absolute start-0 top-2 bottom-2 hidden w-[3px] rounded-e-sm md:block',
           style.bar,
         )}
       />
@@ -293,7 +293,7 @@ function FollowUpRow({
         </div>
       </div>
       <div className="flex items-center gap-2">
-        <span className={cn('mr-auto text-small whitespace-nowrap md:mr-2', style.text)}>
+        <span className={cn('me-auto text-small whitespace-nowrap md:me-2', style.text)}>
           <span className="md:hidden">{dueLabel(opportunity, sectionKey, today, true)}</span>
           <span className="hidden md:inline">
             {dueLabel(opportunity, sectionKey, today, false)}

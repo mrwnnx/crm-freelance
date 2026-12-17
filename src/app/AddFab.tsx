@@ -33,7 +33,7 @@ export function AddFab({ className }: { className?: string }) {
         <SheetTrigger
           aria-label={texts.nav.add}
           className={cn(
-            'fixed right-4 bottom-[calc(64px+16px+env(safe-area-inset-bottom))] z-40 flex size-14 cursor-pointer items-center justify-center rounded-full bg-accent text-on-accent shadow-dialog transition-transform hover:bg-accent-hover active:scale-95',
+            'fixed end-4 bottom-[calc(64px+16px+env(safe-area-inset-bottom))] z-40 flex size-14 cursor-pointer items-center justify-center rounded-full bg-accent text-on-accent shadow-dialog transition-transform hover:bg-accent-hover active:scale-95',
             className,
           )}
         >
@@ -85,7 +85,7 @@ function FabChoice({
     <button
       type="button"
       onClick={onClick}
-      className="flex min-h-12 cursor-pointer items-center gap-3 rounded-md border border-border bg-surface px-4 text-left text-body-strong text-fg hover:bg-muted"
+      className="flex min-h-12 cursor-pointer items-center gap-3 rounded-md border border-border bg-surface px-4 text-start text-body-strong text-fg hover:bg-muted"
     >
       <Icon className="size-[18px] text-fg-secondary" strokeWidth={1.75} aria-hidden />
       {label}

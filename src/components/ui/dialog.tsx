@@ -50,7 +50,7 @@ export function DialogContent({
         {showClose && (
           <DialogPrimitive.Close
             aria-label={texts.common.close}
-            className="touch-target absolute top-4 right-4 inline-flex size-7 cursor-pointer items-center justify-center rounded-md text-fg hover:bg-muted"
+            className="touch-target absolute end-4 top-4 inline-flex size-7 cursor-pointer items-center justify-center rounded-md text-fg hover:bg-muted"
           >
             <X className="size-4" strokeWidth={2} aria-hidden />
           </DialogPrimitive.Close>
@@ -64,7 +64,7 @@ export function DialogHeader({ className, ...props }: React.ComponentProps<'div'
   return (
     <div
       data-slot="dialog-header"
-      className={cn('flex flex-col gap-1 px-5 pt-5 pr-12', className)}
+      className={cn('flex flex-col gap-1 px-5 pe-12 pt-5', className)}
       {...props}
     />
   )

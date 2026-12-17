@@ -1,5 +1,6 @@
 import { applyLanguage, browserLanguage, getLanguage, texts } from '@/i18n'
 
+import { ar } from './ar'
 import { en } from './en'
 import { fr } from './fr'
 
@@ -16,7 +17,7 @@ function leaves(tree: unknown, path = ''): [string, unknown][] {
   return [[path, tree]]
 }
 
-const catalogs = { fr, en }
+const catalogs = { fr, en, ar }
 
 describe('catalogues de textes', () => {
   it.each(Object.entries(catalogs))('%s : aucun texte vide', (_language, catalog) => {
@@ -24,14 +25,41 @@ describe('catalogues de textes', () => {
     expect(empty).toEqual([])
   })
 
-  it('en : mêmes clés et mêmes paramètres que fr', () => {
+  it.each([
+    ['en', en],
+    ['ar', ar],
+  ])('%s : mêmes clés et mêmes paramètres que fr', (_language, catalog) => {
     const shape = (tree: unknown) =>
       leaves(tree).map(([path, value]) =>
         typeof value === 'function' ? `${path}(${value.length})` : path,
       )
     // Les pages légales ont leurs propres sections ; leur forme est vérifiée par le type.
     const withoutLegal = (catalog: object) => ({ ...catalog, legal: null })
-    expect(shape(withoutLegal(en))).toEqual(shape(withoutLegal(fr)))
+    expect(shape(withoutLegal(catalog))).toEqual(shape(withoutLegal(fr)))
+  })
+
+  it('ar : textes en arabe, chiffres 0-9 seulement', () => {
+    const strings = leaves(ar).filter(([, value]) => typeof value === 'string') as [
+      string,
+      string,
+    ][]
+    expect(strings.filter(([, v]) => /[\u0660-\u0669\u06f0-\u06f9]/.test(v))).toEqual([])
+    const arabic = strings.filter(([, v]) => /[\u0600-\u06ff]/.test(v)).length
+    expect(arabic / strings.length).toBeGreaterThan(0.8)
+    expect(ar.contacts.count(5)).toMatch(/5/)
+    expect(ar.legal.translationNotice).toMatch(/[\u0600-\u06ff]/)
+    expect(ar.legal.terms.sections).toHaveLength(fr.legal.terms.sections.length)
+  })
+
+  it('ar : les modèles gardent leurs variables', () => {
+    const vars = (text: string | null) =>
+      [...(text ?? '').matchAll(/\{\{\w+\}\}/g)].map((x) => x[0]).sort()
+    // Mêmes noms de variables que l'anglais ({{first_name}}…), acceptés par src/domain/templates.ts.
+    for (const [key, tpl] of Object.entries(en.defaults.templates)) {
+      const target = ar.defaults.templates[key as keyof typeof ar.defaults.templates]
+      expect(vars(target.body)).toEqual(vars(tpl.body))
+      expect(vars(target.subject)).toEqual(vars(tpl.subject))
+    }
   })
 
   it('en : pas de texte resté en français', () => {
@@ -90,8 +118,13 @@ describe('changement de langue', () => {
     expect(texts.nav.overdueBadge(2)).toBe('2 overdue follow-ups')
     expect(document.documentElement.lang).toBe('en')
     expect(document.documentElement.dir).toBe('ltr')
+    applyLanguage('ar')
+    expect(t.add).toBe(ar.pipeline.add)
+    expect(document.documentElement.lang).toBe('ar')
+    expect(document.documentElement.dir).toBe('rtl')
     applyLanguage('fr')
     expect(t.add).toBe('Ajouter')
+    expect(document.documentElement.dir).toBe('ltr')
     expect(document.documentElement.lang).toBe('fr')
   })
 
@@ -99,6 +132,7 @@ describe('changement de langue', () => {
     expect(browserLanguage(['en-GB', 'fr'])).toBe('en')
     expect(browserLanguage(['fr-TN'])).toBe('fr')
     expect(browserLanguage(['de-DE', 'en-US'])).toBe('en')
+    expect(browserLanguage(['ar-TN', 'fr'])).toBe('ar')
     expect(browserLanguage(['de-DE'])).toBe('fr')
     expect(browserLanguage([])).toBe('fr')
   })

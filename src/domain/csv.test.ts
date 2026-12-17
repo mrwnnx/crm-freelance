@@ -1,3 +1,4 @@
+import { ar } from '@/i18n/ar'
 import { en } from '@/i18n/en'
 import { fr } from '@/i18n/fr'
 
@@ -128,6 +129,7 @@ describe('templateCsv / chunk', () => {
   it.each([
     ['fr', FR],
     ['en', EN],
+    ['ar', ar.csv],
   ])('provides a template that maps itself (%s)', (_language, csv) => {
     const [headers] = parseCsv(templateCsv(csv.headers, csv.sample))
     expect(guessMapping(headers ?? [])).toEqual({
@@ -150,6 +152,23 @@ describe('templateCsv / chunk', () => {
     expect(parseSource('Website')).toBe('site_web')
     expect(parseSource('Event')).toBe('evenement')
     expect(parseSource('Bouche-à-oreille')).toBe('bouche_a_oreille')
+  })
+  it('recognises every Arabic source label', () => {
+    for (const [source, label] of Object.entries(ar.sources)) {
+      expect(parseSource(label)).toBe(source)
+    }
+  })
+  it('maps Arabic headers', () => {
+    expect(
+      guessMapping(['الاسم', 'الشركة', 'الهاتف', 'البريد الإلكتروني', 'المصدر', 'ملاحظات']),
+    ).toEqual({
+      name: 0,
+      company: 1,
+      phone: 2,
+      email: 3,
+      source: 4,
+      notes: 5,
+    })
   })
   it('splits in batches', () => {
     expect(chunk([1, 2, 3, 4, 5], 2)).toEqual([[1, 2], [3, 4], [5]])

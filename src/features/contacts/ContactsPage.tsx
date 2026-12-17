@@ -274,12 +274,16 @@ function ContactsTable({ rows, onOpen }: { rows: Row[]; onOpen: (id: string) => 
               <StatusBadge status={row.status} />
             </td>
             <td className="px-3 text-body whitespace-nowrap max-lg:hidden">
-              {row.phone ?? <span className="text-fg-secondary">—</span>}
+              {row.phone ? (
+                <bdi dir="ltr">{row.phone}</bdi>
+              ) : (
+                <span className="text-fg-secondary">—</span>
+              )}
             </td>
             <td className="px-3 text-body">{t.openOpportunities(row.openCount)}</td>
             <td className="px-3 text-small text-fg-secondary">{lastActivityLabel(row)}</td>
-            <td className="pr-3 text-fg-secondary">
-              <ChevronRight className="size-4" strokeWidth={1.75} aria-hidden />
+            <td className="pe-3 text-fg-secondary">
+              <ChevronRight className="size-4 rtl:-scale-x-100" strokeWidth={1.75} aria-hidden />
             </td>
           </tr>
         ))}
@@ -320,7 +324,7 @@ function ListSkeleton() {
         <div key={i} className="flex h-12 items-center gap-3 border-b border-border px-3">
           <Skeleton className="size-7 rounded-full" />
           <Skeleton className="h-3 w-40" />
-          <Skeleton className="ml-auto h-3 w-20" />
+          <Skeleton className="ms-auto h-3 w-20" />
         </div>
       ))}
     </div>

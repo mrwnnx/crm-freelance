@@ -102,8 +102,8 @@ function Marker({ percent, label }: { percent: number; label: string }) {
     <span
       aria-hidden
       title={label}
-      className="absolute -top-1 h-[18px] w-0.5 -translate-x-1/2 rounded-full bg-fg"
-      style={{ left: `${percent}%` }}
+      className="absolute -top-1 h-[18px] w-0.5 -translate-x-1/2 rounded-full bg-fg rtl:translate-x-1/2"
+      style={{ insetInlineStart: `${percent}%` }}
     />
   )
 }
@@ -113,9 +113,13 @@ function MarkerLabel({ percent, label }: { percent: number; label: string }) {
     <span
       className={cn(
         'absolute top-0.5 whitespace-nowrap',
-        percent >= 85 ? '-translate-x-full' : percent <= 15 ? '' : '-translate-x-1/2',
+        percent >= 85
+          ? '-translate-x-full rtl:translate-x-full'
+          : percent <= 15
+            ? ''
+            : '-translate-x-1/2 rtl:translate-x-1/2',
       )}
-      style={{ left: `${percent}%` }}
+      style={{ insetInlineStart: `${percent}%` }}
     >
       {label}
     </span>

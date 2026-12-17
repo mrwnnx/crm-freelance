@@ -90,7 +90,7 @@ function BackLink() {
       to="/contacts"
       className="mb-4 inline-flex items-center gap-1 rounded-sm text-small text-fg-secondary hover:text-fg"
     >
-      <ChevronLeft className="size-4" strokeWidth={1.75} aria-hidden />
+      <ChevronLeft className="size-4 rtl:-scale-x-100" strokeWidth={1.75} aria-hidden />
       {t.back}
     </Link>
   )
@@ -152,7 +152,7 @@ function ContactDetail({ contact }: { contact: Contact }) {
         </div>
       </div>
 
-      <header className="mb-6 flex flex-col items-center gap-3 text-center md:flex-row md:items-center md:text-left">
+      <header className="mb-6 flex flex-col items-center gap-3 text-center md:flex-row md:items-center md:text-start">
         <Avatar name={contact.name} size="lg" />
         <div className="min-w-0 flex-1">
           <div className="flex flex-col items-center gap-1 md:flex-row md:gap-2">
@@ -344,7 +344,10 @@ function DetailRow({
       <Icon className="mt-0.5 size-4 shrink-0 text-fg-secondary" strokeWidth={1.75} aria-hidden />
       <div className="min-w-0">
         <dt className="text-small text-fg-secondary">{label}</dt>
-        <dd className="text-body break-words text-fg">{value || t.none}</dd>
+        {/* Téléphone, email : toujours de gauche à droite, même en arabe. */}
+        <dd className="text-body break-words text-fg">
+          {value ? <bdi dir="ltr">{value}</bdi> : t.none}
+        </dd>
       </div>
     </div>
   )
@@ -395,7 +398,11 @@ function OpportunityList({
               <span className="text-body-strong whitespace-nowrap text-fg">
                 {formatMoney(opp.amount_minor, opp.currency || currency)}
               </span>
-              <ChevronRight className="size-4 text-fg-secondary" strokeWidth={1.75} aria-hidden />
+              <ChevronRight
+                className="size-4 text-fg-secondary rtl:-scale-x-100"
+                strokeWidth={1.75}
+                aria-hidden
+              />
             </Link>
           </li>
         )

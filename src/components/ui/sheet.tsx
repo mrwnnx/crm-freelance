@@ -15,8 +15,8 @@ const sideClasses: Record<Side, string> = {
   bottom:
     'inset-x-0 bottom-0 max-h-[90dvh] rounded-t-lg pb-safe data-[state=open]:slide-in-from-bottom data-[state=closed]:slide-out-to-bottom',
   right:
-    'inset-y-0 right-0 h-full w-[85%] max-w-sm data-[state=open]:slide-in-from-right data-[state=closed]:slide-out-to-right',
-  left: 'inset-y-0 left-0 h-full w-[85%] max-w-sm data-[state=open]:slide-in-from-left data-[state=closed]:slide-out-to-left',
+    'inset-y-0 end-0 h-full w-[85%] max-w-sm data-[state=open]:slide-in-from-right data-[state=closed]:slide-out-to-right',
+  left: 'inset-y-0 start-0 h-full w-[85%] max-w-sm data-[state=open]:slide-in-from-left data-[state=closed]:slide-out-to-left',
 }
 
 /** Feuille. Sur mobile, les fenêtres montent du bas avec une poignée. */
@@ -55,7 +55,7 @@ export function SheetContent({
         {showClose && (
           <SheetPrimitive.Close
             aria-label={texts.common.close}
-            className="touch-target absolute top-4 right-4 inline-flex size-7 cursor-pointer items-center justify-center rounded-md text-fg hover:bg-muted"
+            className="touch-target absolute end-4 top-4 inline-flex size-7 cursor-pointer items-center justify-center rounded-md text-fg hover:bg-muted"
           >
             <X className="size-4" strokeWidth={2} aria-hidden />
           </SheetPrimitive.Close>
@@ -66,7 +66,7 @@ export function SheetContent({
 }
 
 export function SheetHeader({ className, ...props }: React.ComponentProps<'div'>) {
-  return <div className={cn('flex flex-col gap-1 px-5 pt-4 pr-12', className)} {...props} />
+  return <div className={cn('flex flex-col gap-1 px-5 pe-12 pt-4', className)} {...props} />
 }
 
 export function SheetBody({ className, ...props }: React.ComponentProps<'div'>) {

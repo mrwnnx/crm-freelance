@@ -131,7 +131,9 @@
 }
 
 @theme {
-  --font-sans: 'Inter Variable', 'Inter', ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-sans:
+    'Inter Variable', 'Inter', 'IBM Plex Sans Arabic', ui-sans-serif, system-ui, -apple-system,
+    sans-serif;
 
   /* Typographie — docs/DESIGN.md §2 */
   --text-display: 26px;
@@ -189,6 +191,15 @@
   body {
     @apply bg-page font-sans text-body text-fg antialiased;
     font-feature-settings: 'cv11', 'ss01';
+  }
+
+  /* Arabe : téléphones, emails et montants se saisissent de gauche à droite. */
+  [dir='rtl'] input[type='tel'],
+  [dir='rtl'] input[type='email'],
+  [dir='rtl'] input[inputmode='decimal'],
+  [dir='rtl'] input[inputmode='numeric'] {
+    direction: ltr;
+    text-align: right;
   }
 
   /* Focus clavier : anneau 3 px --info à l'extérieur */

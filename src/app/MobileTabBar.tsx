@@ -37,7 +37,7 @@ export function MobileTabBar({ className }: { className?: string }) {
                   {item.to === '/' && overdue > 0 && (
                     <span
                       aria-hidden
-                      className="absolute -top-1.5 -right-2.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-danger px-1 text-[10px] leading-none font-semibold text-on-accent"
+                      className="absolute -end-2.5 -top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-danger px-1 text-[10px] leading-none font-semibold text-on-accent"
                     >
                       {overdue}
                     </span>

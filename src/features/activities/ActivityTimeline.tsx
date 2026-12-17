@@ -87,7 +87,7 @@ export function ActivityTimeline({
                       )}
                       <time
                         dateTime={activity.occurred_at}
-                        className="ml-auto shrink-0 text-small text-fg-secondary"
+                        className="ms-auto shrink-0 text-small text-fg-secondary"
                       >
                         {formatTime(activity.occurred_at)}
                       </time>
