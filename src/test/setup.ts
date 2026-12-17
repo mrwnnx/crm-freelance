@@ -12,6 +12,7 @@ vi.mock('@/data/stages', async () => (await import('./fakeDb')).fakeStages)
 vi.mock('@/data/contacts', async () => (await import('./fakeDb')).fakeContacts)
 vi.mock('@/data/opportunities', async () => (await import('./fakeDb')).fakeOpportunities)
 vi.mock('@/data/activities', async () => (await import('./fakeDb')).fakeActivities)
+vi.mock('@/data/templates', async () => (await import('./fakeDb')).fakeTemplates)
 
 beforeEach(() => {
   // Remet chaque vi.fn() sur son implémentation d'origine (faux backend).

@@ -184,10 +184,7 @@ describe('OpportunityDetailPage', () => {
     )
     expect(screen.getByText(/en retard de 3 jours/)).toBeInTheDocument()
     expect(screen.getByText('« Rappeler pour le devis »')).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: /WhatsApp/ })).toHaveAttribute(
-      'href',
-      'https://wa.me/21620123456',
-    )
+    expect(screen.getByRole('button', { name: /WhatsApp/ })).toBeEnabled()
     expect(screen.getByLabelText('Montant')).toHaveValue('2400')
     expect(screen.getByText('Auto · valeur de l’étape')).toBeInTheDocument()
   })

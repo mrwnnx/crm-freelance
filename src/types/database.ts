@@ -1,5 +1,5 @@
 /**
- * Types écrits à la main depuis supabase/migrations/0001_init.sql,
+ * Types écrits à la main depuis supabase/migrations/0001_init.sql et 0002_v2.sql,
  * au format de `supabase gen types typescript`.
  * À régénérer (ou mettre à jour) à chaque nouvelle migration.
  */
@@ -16,6 +16,9 @@ export type Database = {
           default_currency: string
           default_country_code: string
           follow_up_default_days: number
+          monthly_goal_minor: number | null
+          monthly_charges_minor: number | null
+          working_days_per_month: number
           created_at: string
           updated_at: string
         }
@@ -25,6 +28,9 @@ export type Database = {
           default_currency?: string
           default_country_code?: string
           follow_up_default_days?: number
+          monthly_goal_minor?: number | null
+          monthly_charges_minor?: number | null
+          working_days_per_month?: number
           created_at?: string
           updated_at?: string
         }
@@ -34,6 +40,9 @@ export type Database = {
           default_currency?: string
           default_country_code?: string
           follow_up_default_days?: number
+          monthly_goal_minor?: number | null
+          monthly_charges_minor?: number | null
+          working_days_per_month?: number
           created_at?: string
           updated_at?: string
         }
@@ -124,6 +133,7 @@ export type Database = {
           next_action_note: string | null
           won_at: string | null
           lost_at: string | null
+          lost_reason: Database['public']['Enums']['lost_reason'] | null
           created_at: string
           updated_at: string
         }
@@ -142,6 +152,7 @@ export type Database = {
           next_action_note?: string | null
           won_at?: string | null
           lost_at?: string | null
+          lost_reason?: Database['public']['Enums']['lost_reason'] | null
           created_at?: string
           updated_at?: string
         }
@@ -160,6 +171,7 @@ export type Database = {
           next_action_note?: string | null
           won_at?: string | null
           lost_at?: string | null
+          lost_reason?: Database['public']['Enums']['lost_reason'] | null
           created_at?: string
           updated_at?: string
         }
@@ -234,12 +246,52 @@ export type Database = {
           },
         ]
       }
+      message_templates: {
+        Row: {
+          id: string
+          user_id: string
+          name: string
+          channel: Database['public']['Enums']['template_channel']
+          subject: string | null
+          body: string
+          position: number
+          created_at: string
+          updated_at: string
+        }
+        Insert: {
+          id?: string
+          user_id?: string
+          name: string
+          channel: Database['public']['Enums']['template_channel']
+          subject?: string | null
+          body: string
+          position?: number
+          created_at?: string
+          updated_at?: string
+        }
+        Update: {
+          id?: string
+          user_id?: string
+          name?: string
+          channel?: Database['public']['Enums']['template_channel']
+          subject?: string | null
+          body?: string
+          position?: number
+          created_at?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
     }
     Views: { [_ in never]: never }
     Functions: {
       move_opportunity_to_stage: {
         Args: { p_opportunity_id: string; p_stage_id: string }
         Returns: Database['public']['Tables']['opportunities']['Row']
+      }
+      reorder_stages: {
+        Args: { p_stage_ids: string[] }
+        Returns: undefined
       }
     }
     Enums: {
@@ -256,6 +308,8 @@ export type Database = {
         | 'autre'
       activity_type: 'call' | 'whatsapp' | 'email' | 'meeting' | 'note' | 'stage_change' | 'created'
       activity_outcome: 'interested' | 'no_answer' | 'refused'
+      template_channel: 'whatsapp' | 'email'
+      lost_reason: 'price' | 'timing' | 'competitor' | 'no_answer' | 'not_a_fit' | 'other'
     }
     CompositeTypes: { [_ in never]: never }
   }
@@ -278,3 +332,6 @@ export type StageKind = Enums<'stage_kind'>
 export type ContactSource = Enums<'contact_source'>
 export type ActivityType = Enums<'activity_type'>
 export type ActivityOutcome = Enums<'activity_outcome'>
+export type MessageTemplate = Tables<'message_templates'>
+export type TemplateChannel = Enums<'template_channel'>
+export type LostReason = Enums<'lost_reason'>

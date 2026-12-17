@@ -36,11 +36,12 @@ import { clampProbability, manualProbability, resetProbability } from '@/domain/
 import { ActivityTimeline } from '@/features/activities/ActivityTimeline'
 import { AddActivityDialog } from '@/features/activities/AddActivityDialog'
 import { useStages } from '@/features/pipeline/hooks'
+import { SendMessageDialog } from '@/features/messages/SendMessageDialog'
 import { FollowUpDoneDialog } from '@/features/today/FollowUpDoneDialog'
 import { PostponeMenu } from '@/features/today/PostponeMenu'
 import { fr } from '@/i18n/fr'
 import { errorMessage } from '@/lib/errors'
-import type { Stage } from '@/types/database'
+import type { Stage, TemplateChannel } from '@/types/database'
 
 import { FollowUpBox } from './FollowUpBox'
 import {
@@ -116,6 +117,7 @@ function OpportunityDetail({
   const [deleting, setDeleting] = useState(false)
   const [addingActivity, setAddingActivity] = useState(false)
   const [completing, setCompleting] = useState(false)
+  const [messaging, setMessaging] = useState<TemplateChannel | null>(null)
 
   const stage = stages.find((s) => s.id === opportunity.stage_id)
   const kind = stage?.kind ?? 'open'
@@ -197,6 +199,7 @@ function OpportunityDetail({
           <FollowUpBox
             opportunity={opportunity}
             stageKind={kind}
+            onMessage={setMessaging}
             actions={
               <>
                 <Button size="sm" variant="secondary" onClick={() => setCompleting(true)}>
@@ -251,6 +254,14 @@ function OpportunityDetail({
         }
       />
       {changer.dialog}
+      <SendMessageDialog
+        target={
+          messaging && opportunity.contact
+            ? { channel: messaging, contact: opportunity.contact, opportunity }
+            : null
+        }
+        onClose={() => setMessaging(null)}
+      />
       <FollowUpDoneDialog
         opportunity={completing ? opportunity : null}
         onOpenChange={setCompleting}

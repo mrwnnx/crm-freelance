@@ -214,3 +214,16 @@ export function usePostponeFollowUp() {
     },
   })
 }
+
+/** Fixe (ou retire) la prochaine relance et sa note. */
+export function useSetNextFollowUp() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: ({ id, date, note }: { id: string; date: string | null; note: string | null }) =>
+      updateOpportunity(id, { next_action_date: date, next_action_note: note }),
+    onSettled: () => {
+      void queryClient.invalidateQueries({ queryKey: queryKeys.opportunities })
+      void queryClient.invalidateQueries({ queryKey: queryKeys.contacts })
+    },
+  })
+}

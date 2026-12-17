@@ -130,16 +130,12 @@ describe('ContactDetailPage', () => {
     expect(await screen.findByText('Découverte')).toBeInTheDocument()
     expect(screen.getByText('Intéressé')).toBeInTheDocument()
 
-    const whatsapp = screen.getAllByRole('link', { name: /WhatsApp/ })[0]
-    expect(whatsapp).toHaveAttribute('href', 'https://wa.me/21620123456')
+    expect(screen.getAllByRole('button', { name: /WhatsApp/ })[0]).toBeEnabled()
     expect(screen.getAllByRole('link', { name: /Appeler/ })[0]).toHaveAttribute(
       'href',
       'tel:+21620123456',
     )
-    expect(screen.getAllByRole('link', { name: /Email/ })[0]).toHaveAttribute(
-      'href',
-      'mailto:sarra@atelierlina.tn',
-    )
+    expect(screen.getAllByRole('button', { name: /Email/ })[0]).toBeEnabled()
   })
 
   it('edits the contact', async () => {

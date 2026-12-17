@@ -9,7 +9,7 @@ import { usePreferences } from '@/features/settings/hooks'
 import { fr } from '@/i18n/fr'
 import { formatDayMonth } from '@/lib/format'
 import { cn } from '@/lib/utils'
-import type { StageKind } from '@/types/database'
+import type { StageKind, TemplateChannel } from '@/types/database'
 
 const t = fr.opportunities.detail
 
@@ -18,9 +18,12 @@ export function FollowUpBox({
   opportunity,
   stageKind,
   actions,
+  onMessage,
 }: {
   opportunity: OpportunityWithContact
   stageKind: StageKind
+  /** Ouvre la fenêtre « Envoyer un message ». */
+  onMessage: (channel: TemplateChannel) => void
   /** Boutons supplémentaires (Fait, Reporter). */
   actions?: ReactNode
 }) {
@@ -72,32 +75,14 @@ export function FollowUpBox({
         <p className="mt-2 text-body text-fg">« {opportunity.next_action_note} »</p>
       )}
       <div className="mt-3 flex flex-wrap gap-2">
-        {wa ? (
-          <Button asChild size="sm">
-            <a href={wa} target="_blank" rel="noreferrer">
-              <MessageCircle strokeWidth={1.75} aria-hidden />
-              {fr.contacts.detail.whatsapp}
-            </a>
-          </Button>
-        ) : (
-          <Button size="sm" disabled>
-            <MessageCircle strokeWidth={1.75} aria-hidden />
-            {fr.contacts.detail.whatsapp}
-          </Button>
-        )}
-        {email ? (
-          <Button asChild size="sm" variant="secondary">
-            <a href={`mailto:${email}`}>
-              <Mail strokeWidth={1.75} aria-hidden />
-              {fr.contacts.detail.email}
-            </a>
-          </Button>
-        ) : (
-          <Button size="sm" variant="secondary" disabled>
-            <Mail strokeWidth={1.75} aria-hidden />
-            {fr.contacts.detail.email}
-          </Button>
-        )}
+        <Button size="sm" disabled={!wa} onClick={() => onMessage('whatsapp')}>
+          <MessageCircle strokeWidth={1.75} aria-hidden />
+          {fr.contacts.detail.whatsapp}
+        </Button>
+        <Button size="sm" variant="secondary" disabled={!email} onClick={() => onMessage('email')}>
+          <Mail strokeWidth={1.75} aria-hidden />
+          {fr.contacts.detail.email}
+        </Button>
         {actions}
       </div>
     </section>
