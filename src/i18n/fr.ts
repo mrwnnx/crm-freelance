@@ -673,6 +673,12 @@ export const fr = {
     deleteDescription: 'L’étape disparaît du pipeline. Elle ne contient aucune opportunité.',
     deleteConfirm: 'Supprimer l’étape',
   },
+  exportCsv: {
+    button: 'Exporter',
+    label: 'Télécharger la liste des contacts (CSV)',
+    file: (date: string) => `contacts-${date}.csv`,
+    done: (count: number) => (count === 1 ? '1 contact exporté.' : `${count} contacts exportés.`),
+  },
   importCsv: {
     button: 'Importer',
     title: 'Importer des contacts',

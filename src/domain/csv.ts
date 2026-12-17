@@ -194,6 +194,33 @@ export function templateCsv(): string {
   ].join('\r\n')
 }
 
+export type ExportContactRow = {
+  name: string
+  company: string | null
+  phone: string | null
+  email: string | null
+  source: string
+  status: string
+  notes: string | null
+}
+
+/** Cellule CSV : entre guillemets si elle contient ; " ou un retour à la ligne. */
+function csvCell(value: string | null): string {
+  const text = value ?? ''
+  return /[;"\r\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text
+}
+
+/** Export de la liste des contacts (mêmes colonnes que le modèle d'import, + Statut). */
+export function contactsToCsv(rows: ExportContactRow[]): string {
+  const lines = [
+    'Nom;Entreprise;Téléphone;Email;Source;Statut;Notes',
+    ...rows.map((r) =>
+      [r.name, r.company, r.phone, r.email, r.source, r.status, r.notes].map(csvCell).join(';'),
+    ),
+  ]
+  return lines.join('\r\n') + '\r\n'
+}
+
 /** Découpe en lots (import par 100). */
 export function chunk<T>(items: T[], size: number): T[][] {
   const out: T[][] = []

@@ -100,6 +100,32 @@ describe('ContactsPage', () => {
   })
 })
 
+describe('Export CSV', () => {
+  it('downloads the contacts shown, with French labels', async () => {
+    const sarra = seedContact({ name: 'Sarra Ben Ali', source: 'instagram' })
+    seedOpportunity({ title: 'Shooting', contact_id: sarra.id, stage_id: stage('Gagné').id })
+    seedContact({ name: 'Nour Haddad' })
+    let exported: Blob | undefined
+    URL.createObjectURL = vi.fn((blob: Blob) => {
+      exported = blob
+      return 'blob:contacts'
+    })
+    URL.revokeObjectURL = vi.fn()
+    const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {})
+
+    renderApp('/contacts?statut=client')
+    await userEvent.click(await screen.findByRole('button', { name: 'Exporter' }))
+
+    expect(click).toHaveBeenCalled()
+    const text = await exported!.text()
+    expect(text).toContain('Nom;Entreprise;Téléphone;Email;Source;Statut;Notes')
+    expect(text).toContain('Sarra Ben Ali;;;;Instagram;Client;')
+    expect(text).not.toContain('Nour Haddad')
+    expect(await screen.findByText('1 contact exporté.')).toBeInTheDocument()
+    click.mockRestore()
+  })
+})
+
 describe('ContactDetailPage', () => {
   it('shows the details, opportunities and history', async () => {
     const sarra = seedContact({
