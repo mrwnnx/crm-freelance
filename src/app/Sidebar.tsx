@@ -27,24 +27,25 @@ export function Sidebar({ className }: { className?: string }) {
       </div>
 
       <nav aria-label={fr.nav.mainNavigation} className="flex flex-1 flex-col">
+        {/* Le tableau de bord en premier, puis le suivi au quotidien. */}
         <p className="mb-1 hidden px-2 text-small text-fg-secondary lg:block">
-          {fr.nav.sectionFollowUp}
+          {fr.nav.sectionSteering}
         </p>
         <ul className="flex flex-col gap-0.5">
-          {followUpNav.map((item) => (
+          {steeringNav.map((item) => (
             <li key={item.to}>
-              <SidebarLink item={item} badge={item.to === '/' ? overdue : undefined} />
+              <SidebarLink item={item} />
             </li>
           ))}
         </ul>
 
         <p className="mt-5 mb-1 hidden px-2 text-small text-fg-secondary lg:block">
-          {fr.nav.sectionSteering}
+          {fr.nav.sectionFollowUp}
         </p>
         <ul className="mt-3 flex flex-col gap-0.5 lg:mt-0">
-          {steeringNav.map((item) => (
+          {followUpNav.map((item) => (
             <li key={item.to}>
-              <SidebarLink item={item} />
+              <SidebarLink item={item} badge={item.to === '/' ? overdue : undefined} />
             </li>
           ))}
         </ul>

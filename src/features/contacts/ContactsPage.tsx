@@ -1,6 +1,8 @@
-import { ChevronRight, FileUp, Plus, SearchX, Users } from 'lucide-react'
+import { ChevronRight, FileDown, FileUp, Plus, SearchX, Users } from 'lucide-react'
+import { format } from 'date-fns'
 import { useMemo, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router'
+import { toast } from 'sonner'
 
 import { Avatar } from '@/components/Avatar'
 import { Chips } from '@/components/Chips'
@@ -13,6 +15,7 @@ import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { contactStatus, type ContactStatus } from '@/domain/contactStatus'
 import { countOpenOpportunities, matchesContactSearch } from '@/domain/contacts'
+import { contactsToCsv } from '@/domain/csv'
 import { fr } from '@/i18n/fr'
 import { formatRelativeDay } from '@/lib/format'
 import type { ContactListItem } from '@/data/contacts'
@@ -74,8 +77,37 @@ export function ContactsPage() {
     (r) => (filter === 'all' || r.status === filter) && matchesContactSearch(r, search),
   )
 
+  // Exporte ce qui est affiché (filtre et recherche compris).
+  const exportCsv = () => {
+    const csv = contactsToCsv(
+      visible.map((r) => ({
+        name: r.name,
+        company: r.company,
+        phone: r.phone,
+        email: r.email,
+        source: fr.sources[r.source],
+        status: fr.status[r.status],
+        notes: r.notes,
+      })),
+    )
+    const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8' })
+    const url = URL.createObjectURL(blob)
+    const link = document.createElement('a')
+    link.href = url
+    link.download = fr.exportCsv.file(format(new Date(), 'yyyy-MM-dd'))
+    link.click()
+    URL.revokeObjectURL(url)
+    toast(fr.exportCsv.done(visible.length))
+  }
+
   const newButton = (
     <>
+      {rows.length > 0 && (
+        <Button variant="secondary" onClick={exportCsv} title={fr.exportCsv.label}>
+          <FileDown strokeWidth={1.75} aria-hidden />
+          <span className="max-md:sr-only">{fr.exportCsv.button}</span>
+        </Button>
+      )}
       <Button variant="secondary" onClick={() => setImporting(true)}>
         <FileUp strokeWidth={1.75} aria-hidden />
         <span className="max-md:sr-only">{fr.importCsv.button}</span>

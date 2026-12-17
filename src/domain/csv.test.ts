@@ -1,5 +1,6 @@
 import {
   chunk,
+  contactsToCsv,
   CSV_MAX_ROWS,
   detectDelimiter,
   guessMapping,
@@ -131,5 +132,42 @@ describe('templateCsv / chunk', () => {
   })
   it('splits in batches', () => {
     expect(chunk([1, 2, 3, 4, 5], 2)).toEqual([[1, 2], [3, 4], [5]])
+  })
+})
+
+describe('contactsToCsv', () => {
+  it('writes a header and one line per contact, escaping when needed', () => {
+    const csv = contactsToCsv([
+      {
+        name: 'Sarra Ben Ali',
+        company: 'Atelier; Lina',
+        phone: '20 123 456',
+        email: null,
+        source: 'Instagram',
+        status: 'Client',
+        notes: 'Dit "oui"\nen janvier',
+      },
+    ])
+    expect(csv).toBe(
+      'Nom;Entreprise;Téléphone;Email;Source;Statut;Notes\r\n' +
+        'Sarra Ben Ali;"Atelier; Lina";20 123 456;;Instagram;Client;"Dit ""oui""\nen janvier"\r\n',
+    )
+  })
+
+  it('can be read back by the importer', () => {
+    const csv = contactsToCsv([
+      {
+        name: 'Youssef',
+        company: null,
+        phone: null,
+        email: 'y@ex.tn',
+        source: 'LinkedIn',
+        status: 'Prospect',
+        notes: null,
+      },
+    ])
+    const rows = parseCsv(csv)
+    expect(guessMapping(rows[0]!)).toMatchObject({ name: 0, email: 3, source: 4, notes: 6 })
+    expect(rows[1]).toEqual(['Youssef', '', '', 'y@ex.tn', 'LinkedIn', 'Prospect', ''])
   })
 })
