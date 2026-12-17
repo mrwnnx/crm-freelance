@@ -23,6 +23,7 @@ export const buttonVariants = cva(
         ghost: 'text-fg hover:bg-muted active:bg-accent-soft',
         danger:
           'bg-danger text-on-accent hover:bg-danger/90 active:bg-danger/80 dark:text-on-accent',
+        space: 'bg-space text-on-space hover:bg-space-hover active:bg-space-hover',
       },
       size: {
         md: 'h-[34px] px-3.5',

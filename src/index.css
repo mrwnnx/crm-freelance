@@ -31,6 +31,11 @@
   --accent-pressed: color-mix(in srgb, var(--accent-hover) 85%, var(--bg-page));
   --overlay: rgb(0 0 0 / 0.4);
 
+  /* Bleu Space Academy (bouton « Connexion » du site), identique en clair et en sombre. */
+  --space: #366eff;
+  --space-hover: color-mix(in srgb, var(--space) 88%, black);
+  --text-on-space: #ffffff;
+
   /* Aliases expected by shadcn/ui */
   --background: var(--bg-page);
   --foreground: var(--text);
@@ -104,6 +109,9 @@
   --color-info: var(--info);
   --color-info-soft: var(--info-soft);
   --color-overlay: var(--overlay);
+  --color-space: var(--space);
+  --color-space-hover: var(--space-hover);
+  --color-on-space: var(--text-on-space);
 
   /* shadcn/ui names */
   --color-background: var(--background);

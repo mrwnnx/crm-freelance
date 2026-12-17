@@ -24,7 +24,7 @@ export function LoginPage() {
   return (
     <>
       <AuthHeader title={fr.auth.login.title} subtitle={fr.auth.login.subtitle} />
-      <Button type="button" className="w-full" onClick={() => startSpaceLogin()}>
+      <Button type="button" variant="space" className="w-full" onClick={() => startSpaceLogin()}>
         {fr.auth.space.button}
       </Button>
     </>
