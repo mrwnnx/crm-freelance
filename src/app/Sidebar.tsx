@@ -83,7 +83,7 @@ function SidebarLink({ item, badge }: { item: NavItem; badge?: number }) {
             {badge ? (
               <span
                 aria-hidden
-                className="absolute -top-1 -right-1 size-2 rounded-full bg-danger lg:hidden"
+                className="absolute -end-1 -top-1 size-2 rounded-full bg-danger lg:hidden"
               />
             ) : null}
           </span>
@@ -118,7 +118,11 @@ function SidebarProfile() {
       <Avatar name={name} />
       <span className="hidden min-w-0 flex-1 lg:block">
         <span className="block truncate text-body-strong text-fg">{name}</span>
-        {email && <span className="block truncate text-small text-fg-secondary">{email}</span>}
+        {email && (
+          <span className="block truncate text-small text-fg-secondary">
+            <bdi dir="ltr">{email}</bdi>
+          </span>
+        )}
       </span>
     </NavLink>
   )

@@ -60,12 +60,19 @@ export function parseCsv(input: string, delimiter = detectDelimiter(input)): str
   return rows.filter((r) => r.some((cell) => cell.trim() !== ''))
 }
 
+/**
+ * Clé de comparaison : sans accents, ni espaces, ni ponctuation.
+ * Arabe : sans voyelles ni hamza (أ إ آ → ا), ة → ه, ى → ي, sans « ال » au début.
+ */
 const normalize = (value: string) =>
   value
     .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[\u0300-\u036f\u064b-\u065f\u0670\u0640]/g, '')
     .toLowerCase()
-    .replace(/[^a-z]/g, '')
+    .replace(/ة/g, 'ه')
+    .replace(/ى/g, 'ي')
+    .replace(/[^a-z\u0621-\u064a]/g, '')
+    .replace(/^ال/, '')
 
 const HEADER_ALIASES: Record<ContactField, string[]> = {
   name: ['nom', 'name', 'nomcomplet', 'fullname', 'contact', 'prenomnom', 'client', 'contactname'],
@@ -105,6 +112,18 @@ const HEADER_ALIASES: Record<ContactField, string[]> = {
   ],
 }
 
+// Arabe (comparé après normalisation, comme les autres).
+const ARABIC_HEADERS: Record<ContactField, string[]> = {
+  name: ['الاسم', 'الاسم الكامل', 'اسم جهة الاتصال', 'العميل'],
+  company: ['الشركة', 'المؤسسة', 'العلامة التجارية'],
+  phone: ['الهاتف', 'رقم الهاتف', 'الجوال', 'المحمول', 'واتساب', 'الرقم'],
+  email: ['البريد الإلكتروني', 'البريد', 'الإيميل', 'الايميل'],
+  source: ['المصدر', 'القناة'],
+  notes: ['ملاحظات', 'الملاحظات', 'ملاحظة', 'تعليق', 'الوصف'],
+}
+for (const field of CONTACT_FIELDS)
+  HEADER_ALIASES[field].push(...ARABIC_HEADERS[field].map(normalize))
+
 /** Correspondance pré-remplie d'après les en-têtes. */
 export function guessMapping(headers: string[]): ColumnMapping {
   const mapping: ColumnMapping = {}
@@ -142,6 +161,29 @@ const SOURCE_ALIASES: Record<string, ContactSource> = {
   event: 'evenement',
   other: 'autre',
   autre: 'autre',
+}
+
+// Arabe
+for (const [label, source] of [
+  ['إنستغرام', 'instagram'],
+  ['انستغرام', 'instagram'],
+  ['لينكدإن', 'linkedin'],
+  ['فيسبوك', 'facebook'],
+  ['تيك توك', 'tiktok'],
+  ['توصية', 'bouche_a_oreille'],
+  ['توصية شفهية', 'bouche_a_oreille'],
+  ['من شخص لآخر', 'bouche_a_oreille'],
+  ['الموقع الإلكتروني', 'site_web'],
+  ['موقع', 'site_web'],
+  ['فعالية', 'evenement'],
+  ['حدث', 'evenement'],
+  ['معرض', 'evenement'],
+  ['البريد الإلكتروني', 'email'],
+  ['بريد', 'email'],
+  ['أخرى', 'autre'],
+  ['آخر', 'autre'],
+] as const) {
+  SOURCE_ALIASES[normalize(label)] = source
 }
 
 /** Source reconnue, sinon « autre ». */

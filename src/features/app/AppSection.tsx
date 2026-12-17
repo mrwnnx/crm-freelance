@@ -60,13 +60,13 @@ function InstallCard({ platform }: { platform: 'ios' | 'other' }) {
       <h3 className="text-body-strong text-fg">{t.installTitle}</h3>
       <p className="text-small text-fg-secondary">{t.installHelp}</p>
       {platform === 'ios' ? (
-        <ol className="mt-1 flex list-decimal flex-col gap-1 pl-5 text-body text-fg">
+        <ol className="mt-1 flex list-decimal flex-col gap-1 ps-5 text-body text-fg">
           {t.iosSteps.map((step, i) => (
             <li key={step}>
               {step}
               {i === 1 && (
                 <Share
-                  className="ml-1 inline size-4 align-text-bottom text-fg-secondary"
+                  className="ms-1 inline size-4 align-text-bottom text-fg-secondary"
                   strokeWidth={1.75}
                   aria-hidden
                 />
@@ -143,7 +143,9 @@ function ReminderSwitch() {
             aria-hidden
             className={cn(
               'inline-block size-5 rounded-full bg-surface shadow-sm transition-transform',
-              enabled ? 'translate-x-[18px]' : 'translate-x-0.5',
+              enabled
+                ? 'translate-x-[18px] rtl:-translate-x-[18px]'
+                : 'translate-x-0.5 rtl:-translate-x-0.5',
             )}
           />
         </button>

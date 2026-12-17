@@ -63,9 +63,9 @@ export function DropdownMenuRadioItem({
   ...props
 }: React.ComponentProps<typeof DropdownMenuPrimitive.RadioItem>) {
   return (
-    <DropdownMenuPrimitive.RadioItem className={cn(itemClasses, 'pr-8', className)} {...props}>
+    <DropdownMenuPrimitive.RadioItem className={cn(itemClasses, 'pe-8', className)} {...props}>
       {children}
-      <span className="absolute right-2 flex size-4 items-center justify-center">
+      <span className="absolute end-2 flex size-4 items-center justify-center">
         <DropdownMenuPrimitive.ItemIndicator>
           <Check className="text-fg" />
         </DropdownMenuPrimitive.ItemIndicator>
@@ -109,7 +109,7 @@ export function DropdownMenuSubTrigger({
       {...props}
     >
       {children}
-      <ChevronRight className="ml-auto" />
+      <ChevronRight className="ms-auto rtl:-scale-x-100" />
     </DropdownMenuPrimitive.SubTrigger>
   )
 }

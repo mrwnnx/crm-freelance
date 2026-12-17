@@ -23,7 +23,7 @@ export function LegalPage({ document }: { document: LegalDocument }) {
               to="/"
               className="touch-target inline-flex items-center gap-1.5 rounded-sm text-small font-medium text-fg-secondary hover:text-fg"
             >
-              <ArrowLeft className="size-4" aria-hidden />
+              <ArrowLeft className="size-4 rtl:-scale-x-100" aria-hidden />
               {t.back}
             </Link>
           </div>
@@ -43,7 +43,7 @@ export function LegalPage({ document }: { document: LegalDocument }) {
               typeof block === 'string' ? (
                 <p key={block}>{block}</p>
               ) : (
-                <ul key={block[0]} className="flex list-disc flex-col gap-1 pl-5">
+                <ul key={block[0]} className="flex list-disc flex-col gap-1 ps-5">
                   {block.map((item) => (
                     <li key={item}>{item}</li>
                   ))}

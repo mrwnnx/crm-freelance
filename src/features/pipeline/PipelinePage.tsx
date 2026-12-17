@@ -182,7 +182,7 @@ export function PipelinePage() {
           {isDesktop && (
             <>
               <ClosedFilterChips value={closedFilter} onChange={setClosedFilter} />
-              <p className="ml-auto text-small text-fg-secondary">{t.dragHint}</p>
+              <p className="ms-auto text-small text-fg-secondary">{t.dragHint}</p>
             </>
           )}
         </div>
@@ -381,7 +381,7 @@ function BoardColumnView({
       <header className="flex items-center gap-2 px-1.5 pt-1 pb-2.5">
         <h2 className="text-body-strong text-fg">{stage.name}</h2>
         <span className="text-small text-fg-secondary">{items.length}</span>
-        <span className="ml-auto text-small text-fg-secondary">{formatMoney(total, currency)}</span>
+        <span className="ms-auto text-small text-fg-secondary">{formatMoney(total, currency)}</span>
       </header>
       <ul className="flex min-h-16 flex-col gap-2">
         {items.map((opp) => (

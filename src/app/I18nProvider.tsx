@@ -1,7 +1,15 @@
+import { Direction } from 'radix-ui'
 import { Fragment, useCallback, useMemo, useState, type ReactNode } from 'react'
 
 import { useProfile } from '@/features/settings/hooks'
-import { applyLanguage, initialLanguage, isLanguage, storeLanguage, type Language } from '@/i18n'
+import {
+  applyLanguage,
+  initialLanguage,
+  isLanguage,
+  storeLanguage,
+  textDirection,
+  type Language,
+} from '@/i18n'
 
 import { LanguageContext } from './language'
 
@@ -34,7 +42,10 @@ export function I18nProvider({ children }: { children: ReactNode }) {
 
   return (
     <LanguageContext.Provider value={value}>
-      <Fragment key={language}>{children}</Fragment>
+      {/* Sens de lecture pour les composants Radix (menus, clavier). */}
+      <Direction.Provider dir={textDirection(language)}>
+        <Fragment key={language}>{children}</Fragment>
+      </Direction.Provider>
     </LanguageContext.Provider>
   )
 }

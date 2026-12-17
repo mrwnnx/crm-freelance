@@ -20,7 +20,7 @@ export function Toaster(props: ToasterProps) {
           title: 'flex-1',
           description: 'text-small text-on-accent/70',
           actionButton:
-            'ml-auto shrink-0 cursor-pointer rounded-sm px-2 py-1 text-body-strong text-on-accent underline-offset-2 hover:underline',
+            'ms-auto shrink-0 cursor-pointer rounded-sm px-2 py-1 text-body-strong text-on-accent underline-offset-2 hover:underline',
           cancelButton: 'shrink-0 cursor-pointer text-small text-on-accent/70',
           icon: '[&_svg]:size-4',
         },

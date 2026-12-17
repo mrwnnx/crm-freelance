@@ -128,7 +128,7 @@ export function DashboardPage() {
                 className="inline-flex items-center gap-1 rounded-sm text-fg hover:underline"
               >
                 {t.overdueLink}
-                <ArrowRight className="size-3.5" strokeWidth={1.75} aria-hidden />
+                <ArrowRight className="size-3.5 rtl:-scale-x-100" strokeWidth={1.75} aria-hidden />
               </Link>
             </Kpi>
           </div>

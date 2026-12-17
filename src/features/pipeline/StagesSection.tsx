@@ -182,7 +182,7 @@ function StageRow({
               onChange={(e) => setProbability(e.target.value)}
               onBlur={save}
               onKeyDown={onKeyDown}
-              className="w-16 text-right"
+              className="w-16 text-end"
             />
             <span className="text-small text-fg-secondary">%</span>
           </div>
@@ -192,7 +192,7 @@ function StageRow({
             {t.fixed}
           </span>
         )}
-        <div className={cn('ml-auto flex shrink-0 items-center gap-0.5', !isOpen && 'invisible')}>
+        <div className={cn('ms-auto flex shrink-0 items-center gap-0.5', !isOpen && 'invisible')}>
           <IconButton
             label={t.moveUp(stage.name)}
             icon={ArrowUp}

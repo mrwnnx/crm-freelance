@@ -97,7 +97,7 @@ function BackLink() {
       to="/pipeline"
       className="mb-4 inline-flex items-center gap-1 rounded-sm text-small text-fg-secondary hover:text-fg"
     >
-      <ChevronLeft className="size-4" strokeWidth={1.75} aria-hidden />
+      <ChevronLeft className="size-4 rtl:-scale-x-100" strokeWidth={1.75} aria-hidden />
       {t.back}
     </Link>
   )
@@ -518,10 +518,10 @@ function ProbabilityInput({
         onChange={(e) => onChange(e.target.value)}
         onBlur={onCommit}
         onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
-        className="pr-8"
+        className="pe-8"
       />
       <span
-        className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-body text-fg-secondary"
+        className="pointer-events-none absolute end-3 top-1/2 -translate-y-1/2 text-body text-fg-secondary"
         aria-hidden
       >
         %

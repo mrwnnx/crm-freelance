@@ -10,7 +10,7 @@ export function NativeSelect({ className, children, ...props }: React.ComponentP
       <select
         data-slot="select"
         className={cn(
-          'h-[38px] w-full cursor-pointer appearance-none rounded-md border border-border bg-surface pr-9 pl-3 text-body text-fg outline-none',
+          'h-[38px] w-full cursor-pointer appearance-none rounded-md border border-border bg-surface ps-3 pe-9 text-body text-fg outline-none',
           'focus-visible:border-accent focus-visible:shadow-[inset_0_0_0_0.5px_var(--accent)]',
           'disabled:cursor-not-allowed disabled:opacity-40 aria-invalid:border-danger',
         )}
@@ -19,7 +19,7 @@ export function NativeSelect({ className, children, ...props }: React.ComponentP
         {children}
       </select>
       <ChevronDown
-        className="pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2 text-fg-secondary"
+        className="pointer-events-none absolute end-3 top-1/2 size-4 -translate-y-1/2 text-fg-secondary"
         strokeWidth={1.75}
         aria-hidden
       />

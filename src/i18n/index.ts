@@ -7,12 +7,13 @@
  * module (ex. `const label = texts.nav.today` en dehors d'une fonction) : elle resterait
  * figée. Un test vérifie cette règle (src/i18n/i18n.test.ts).
  */
+import { ar } from './ar'
 import { en } from './en'
 import { fr, type Messages } from './fr'
 
 export type { Messages } from './fr'
 
-export const LANGUAGES = ['fr', 'en'] as const
+export const LANGUAGES = ['fr', 'en', 'ar'] as const
 export type Language = (typeof LANGUAGES)[number]
 
 export const LANGUAGE_STORAGE_KEY = 'crm-language'
@@ -21,9 +22,10 @@ export const LANGUAGE_STORAGE_KEY = 'crm-language'
 export const LANGUAGE_NAMES: Record<Language, string> = {
   fr: 'Français',
   en: 'English',
+  ar: 'العربية',
 }
 
-const catalogs: Record<Language, Messages> = { fr, en }
+const catalogs: Record<Language, Messages> = { fr, en, ar }
 
 /** Tous les textes d'une langue (sans changer la langue active). */
 export function catalog(language: Language): Messages {
@@ -80,7 +82,7 @@ export function textDirection(language: Language): 'ltr' | 'rtl' {
 
 /** Locale Intl des nombres : chiffres 0-9 dans toutes les langues. */
 export function numberLocale(language: Language = current): string {
-  return { fr: 'fr-TN', en: 'en-US' }[language]
+  return { fr: 'fr-TN', en: 'en-US', ar: 'ar-u-nu-latn' }[language]
 }
 
 /** Copie gardée dans le navigateur (écran de connexion, premier rendu). */

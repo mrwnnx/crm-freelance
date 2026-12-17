@@ -1,6 +1,7 @@
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 
+import { ar } from '@/i18n/ar'
 import { en } from '@/i18n/en'
 import { fr } from '@/i18n/fr'
 import { LANGUAGE_STORAGE_KEY } from '@/i18n'
@@ -76,6 +77,20 @@ describe('langue à la première connexion', () => {
     expect(await screen.findByRole('heading', { level: 1, name: /Bonjour/ })).toBeInTheDocument()
   })
 
+  it('switches to Arabic, right to left', async () => {
+    db.profile.language = null
+    renderApp('/')
+    const dialog = await screen.findByRole('dialog', { name: 'Choisis ta langue' })
+    await userEvent.click(within(dialog).getByRole('button', { name: 'العربية' }))
+    await waitFor(() => expect(db.profile.language).toBe('ar'))
+    expect(document.documentElement.lang).toBe('ar')
+    expect(document.documentElement.dir).toBe('rtl')
+    expect(db.stages[1]?.name).toBe(ar.defaults.stages.firstContact)
+    expect(
+      await screen.findByRole('heading', { level: 1, name: new RegExp(ar.today.greeting('')) }),
+    ).toBeInTheDocument()
+  })
+
   it('does not ask again once the language is chosen', async () => {
     db.profile.language = 'en'
     renderApp('/')
@@ -127,6 +142,13 @@ describe('langue avant la connexion', () => {
     renderApp('/connexion')
     expect(await screen.findByRole('heading', { name: 'Sign in' })).toBeInTheDocument()
     expect(document.documentElement.lang).toBe('en')
+  })
+
+  it('follows an Arabic browser, right to left', async () => {
+    browserLanguages(['ar-TN', 'fr'])
+    renderApp('/connexion')
+    expect(await screen.findByRole('heading', { name: ar.auth.login.title })).toBeInTheDocument()
+    expect(document.documentElement.dir).toBe('rtl')
   })
 
   it('falls back to French for other browser languages', async () => {

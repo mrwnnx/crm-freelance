@@ -98,7 +98,7 @@ function ImportFlow({ onDone }: { onDone: () => void }) {
           type="file"
           accept=".csv,text/csv"
           onChange={(e) => void onFile(e)}
-          className="text-small text-fg-secondary file:mr-3 file:cursor-pointer file:rounded-md file:border file:border-border file:bg-surface file:px-3 file:py-1.5 file:text-body-strong file:text-fg hover:file:bg-muted"
+          className="text-small text-fg-secondary file:me-3 file:cursor-pointer file:rounded-md file:border file:border-border file:bg-surface file:px-3 file:py-1.5 file:text-body-strong file:text-fg hover:file:bg-muted"
         />
         {error && <p className="text-small text-danger">{error}</p>}
       </div>
@@ -172,7 +172,7 @@ function MappingStep({
       <div className="flex items-center gap-2 text-small text-fg-secondary">
         <FileUp className="size-4" strokeWidth={1.75} aria-hidden />
         <span className="truncate">{parsed.fileName}</span>
-        <Button variant="ghost" size="sm" className="ml-auto" onClick={onBack}>
+        <Button variant="ghost" size="sm" className="ms-auto" onClick={onBack}>
           {t.back}
         </Button>
       </div>
@@ -213,7 +213,7 @@ function MappingStep({
       <div>
         <p className="mb-2 text-body-strong text-fg">{t.preview}</p>
         <div className="overflow-x-auto rounded-md border border-border">
-          <table className="w-full text-left text-small">
+          <table className="w-full text-start text-small">
             <thead className="bg-muted text-fg-secondary">
               <tr>
                 {CONTACT_FIELDS.filter((f) => mapping[f] !== undefined).map((f) => (

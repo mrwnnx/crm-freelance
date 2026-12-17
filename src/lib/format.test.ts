@@ -5,6 +5,8 @@ import {
   formatRelativeDay,
   formatShortDate,
 } from './format'
+import { formatMoney } from './format'
+import { applyLanguage } from '@/i18n'
 
 describe('format', () => {
   it('formats dates in French', () => {
@@ -22,5 +24,19 @@ describe('format', () => {
       'Il y a 3 jours',
     )
     expect(formatRelativeDay(new Date(2026, 11, 1, 10).toISOString(), today)).toBe('1 déc.')
+  })
+})
+
+describe('format (arabe)', () => {
+  afterEach(() => applyLanguage('fr'))
+
+  it('garde les chiffres 0-9 et isole les montants', () => {
+    applyLanguage('ar')
+    expect(formatShortDate('2026-12-17')).not.toMatch(/[\u0660-\u0669\u06f0-\u06f9]/)
+    expect(formatShortDate('2026-12-17')).toContain('17')
+    const money = formatMoney(2_400_000, 'TND')
+    expect(money.startsWith('\u2066')).toBe(true)
+    expect(money.endsWith('\u2069')).toBe(true)
+    expect(money).toContain('2,400')
   })
 })

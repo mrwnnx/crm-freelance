@@ -81,7 +81,7 @@ export function CardBody({
         <span className="text-small text-fg-secondary">
           {texts.opportunities.probability(opportunity.probability)}
         </span>
-        <Badge tone={badge.tone} className="ml-auto">
+        <Badge tone={badge.tone} className="ms-auto">
           {badge.label}
         </Badge>
       </div>
@@ -109,7 +109,7 @@ export function CardMenu({
         <Button
           variant="ghost"
           size="sm"
-          className="relative z-10 -mt-1 -mr-1 size-7 px-0 text-fg-secondary"
+          className="relative z-10 -me-1 -mt-1 size-7 px-0 text-fg-secondary"
           aria-label={t.more(opportunity.title)}
           onPointerDown={(e) => e.stopPropagation()}
           onKeyDown={(e) => e.stopPropagation()}
