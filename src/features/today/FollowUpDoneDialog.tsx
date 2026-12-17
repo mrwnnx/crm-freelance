@@ -18,6 +18,7 @@ import {
 } from '@/features/activities/activityIcons'
 import { useCompleteFollowUp, type CompleteFollowUpInput } from '@/features/opportunities/hooks'
 import { useStages } from '@/features/pipeline/hooks'
+import { nextFollowUpOptions, type NextChoice } from '@/features/today/nextFollowUp'
 import { usePreferences } from '@/features/settings/hooks'
 import { fr } from '@/i18n/fr'
 import { errorMessage } from '@/lib/errors'
@@ -71,8 +72,6 @@ export function FollowUpDoneDialog({ opportunity, onOpenChange }: Props) {
   )
 }
 
-type NextChoice = 'tomorrow' | 'days' | 'week' | 'none'
-
 function DoneForm({
   formId,
   opportunity,
@@ -86,16 +85,7 @@ function DoneForm({
   const { data: stages = [] } = useStages()
   const today = todayString()
 
-  const nextOptions = useMemo(() => {
-    const all: { value: NextChoice; label: string; date: string | null }[] = [
-      { value: 'tomorrow', label: t.tomorrow, date: addDays(today, 1) },
-      { value: 'days', label: t.inDays(followUpDays), date: addDays(today, followUpDays) },
-      { value: 'week', label: t.inWeek, date: addDays(today, 7) },
-      { value: 'none', label: t.noFollowUp, date: null },
-    ]
-    // Évite deux puces identiques si le délai par défaut vaut 1 ou 7 jours.
-    return all.filter((o, i) => o.date === null || all.findIndex((x) => x.date === o.date) === i)
-  }, [today, followUpDays])
+  const nextOptions = useMemo(() => nextFollowUpOptions(today, followUpDays), [today, followUpDays])
 
   const [type, setType] = useState<ManualActivityType>('call')
   const [outcome, setOutcome] = useState<ActivityOutcome | null>(null)

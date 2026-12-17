@@ -24,7 +24,9 @@ import { useIsDesktop } from '@/hooks/useMediaQuery'
 import { fr } from '@/i18n/fr'
 import { formatFullDate, formatShortDate } from '@/lib/format'
 import { cn } from '@/lib/utils'
-import type { Stage } from '@/types/database'
+import type { Stage, TemplateChannel } from '@/types/database'
+
+import { SendMessageDialog, type MessageTarget } from '@/features/messages/SendMessageDialog'
 
 import { FollowUpDoneDialog } from './FollowUpDoneDialog'
 import { PostponeMenu } from './PostponeMenu'
@@ -48,6 +50,7 @@ export function TodayPage() {
   const stages = useStages()
   const opportunities = useOpportunities()
   const [completing, setCompleting] = useState<OpportunityWithContact | null>(null)
+  const [messaging, setMessaging] = useState<MessageTarget | null>(null)
   const [creating, setCreating] = useState<'contact' | 'opportunity' | null>(null)
 
   const today = todayString()
@@ -109,6 +112,9 @@ export function TodayPage() {
               today={today}
               countryCode={prefs.countryCode}
               onDone={setCompleting}
+              onMessage={(opp, channel) =>
+                opp.contact && setMessaging({ channel, contact: opp.contact, opportunity: opp })
+              }
             />
           ) : null,
         )}
@@ -147,6 +153,7 @@ export function TodayPage() {
         )}
       </div>
 
+      <SendMessageDialog target={messaging} onClose={() => setMessaging(null)} />
       <FollowUpDoneDialog
         opportunity={completing}
         onOpenChange={(open) => !open && setCompleting(null)}
@@ -170,12 +177,14 @@ function FollowUpSection({
   today,
   countryCode,
   onDone,
+  onMessage,
 }: {
   sectionKey: SectionKey
   items: OpportunityWithContact[]
   today: DateString
   countryCode: string
   onDone: (opp: OpportunityWithContact) => void
+  onMessage: (opp: OpportunityWithContact, channel: TemplateChannel) => void
 }) {
   const style = sectionStyle[sectionKey]
   const headingId = `section-${sectionKey}`
@@ -194,6 +203,7 @@ function FollowUpSection({
             today={today}
             countryCode={countryCode}
             onDone={() => onDone(opp)}
+            onMessage={(channel) => onMessage(opp, channel)}
           />
         ))}
       </ul>
@@ -217,18 +227,20 @@ function FollowUpRow({
   today,
   countryCode,
   onDone,
+  onMessage,
 }: {
   opportunity: OpportunityWithContact
   sectionKey: SectionKey
   today: DateString
   countryCode: string
   onDone: () => void
+  onMessage: (channel: TemplateChannel) => void
 }) {
   const style = sectionStyle[sectionKey]
   const contact = opportunity.contact
   const name = contact?.name ?? opportunity.title
   const wa = contact?.phone ? whatsappUrl(contact.phone, countryCode) : null
-  const mail = contact?.email ? `mailto:${contact.email}` : null
+  const canEmail = Boolean(contact?.email)
   const subtitle = [opportunity.title, opportunity.next_action_note].filter(Boolean).join(' · ')
 
   return (
@@ -259,8 +271,16 @@ function FollowUpRow({
             {dueLabel(opportunity, sectionKey, today, false)}
           </span>
         </span>
-        <IconLink href={wa} label={t.row.whatsapp(name)} external icon={MessageCircle} />
-        <IconLink href={mail} label={t.row.email(name)} icon={Mail} />
+        <IconAction
+          onClick={wa ? () => onMessage('whatsapp') : null}
+          label={t.row.whatsapp(name)}
+          icon={MessageCircle}
+        />
+        <IconAction
+          onClick={canEmail ? () => onMessage('email') : null}
+          label={t.row.email(name)}
+          icon={Mail}
+        />
         <Button variant="secondary" size="sm" onClick={onDone}>
           <Check strokeWidth={2} aria-hidden />
           {t.row.done}
@@ -282,18 +302,16 @@ function FollowUpRow({
   )
 }
 
-function IconLink({
-  href,
+function IconAction({
+  onClick,
   label,
   icon: Icon,
-  external,
 }: {
-  href: string | null
+  onClick: (() => void) | null
   label: string
   icon: typeof Mail
-  external?: boolean
 }) {
-  if (!href) {
+  if (!onClick) {
     return (
       <Button variant="secondary" size="icon" disabled aria-label={label} className="size-7">
         <Icon strokeWidth={1.75} aria-hidden />
@@ -303,14 +321,14 @@ function IconLink({
   return (
     <Tooltip>
       <TooltipTrigger asChild>
-        <Button asChild variant="secondary" size="icon" className="size-7">
-          <a
-            href={href}
-            aria-label={label}
-            {...(external ? { target: '_blank', rel: 'noreferrer' } : {})}
-          >
-            <Icon strokeWidth={1.75} aria-hidden />
-          </a>
+        <Button
+          variant="secondary"
+          size="icon"
+          className="size-7"
+          aria-label={label}
+          onClick={onClick}
+        >
+          <Icon strokeWidth={1.75} aria-hidden />
         </Button>
       </TooltipTrigger>
       <TooltipContent>{label}</TooltipContent>

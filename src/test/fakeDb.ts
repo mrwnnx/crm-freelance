@@ -12,8 +12,16 @@ import type * as ContactsApi from '@/data/contacts'
 import type * as OpportunitiesApi from '@/data/opportunities'
 import type * as ProfileApi from '@/data/profile'
 import type * as StagesApi from '@/data/stages'
+import type * as TemplatesApi from '@/data/templates'
 import { applyStageMove } from '@/domain/probability'
-import type { Activity, Contact, Opportunity, Profile, Stage } from '@/types/database'
+import type {
+  Activity,
+  Contact,
+  MessageTemplate,
+  Opportunity,
+  Profile,
+  Stage,
+} from '@/types/database'
 
 import { fakeSession, TEST_USER_ID } from './session'
 
@@ -24,6 +32,7 @@ type Db = {
   contacts: Contact[]
   opportunities: Opportunity[]
   activities: Activity[]
+  templates: MessageTemplate[]
 }
 
 const NOW = '2026-12-16T09:00:00.000Z'
@@ -51,6 +60,43 @@ function defaultStages(): Stage[] {
   }))
 }
 
+/** Reprend les modèles par défaut de supabase/migrations/0002_v2.sql (version courte). */
+function defaultTemplates(): MessageTemplate[] {
+  const rows: [string, MessageTemplate['channel'], string | null, string][] = [
+    [
+      'Relance après devis',
+      'whatsapp',
+      null,
+      'Bonjour {{prenom}}, je reviens vers vous au sujet du devis pour {{projet}} ({{montant}}). {{mon_prenom}}',
+    ],
+    [
+      'Relance après un silence',
+      'whatsapp',
+      null,
+      'Bonjour {{prenom}}, est-ce que {{projet}} est toujours d’actualité ? {{mon_prenom}}',
+    ],
+    [
+      'Relance après devis',
+      'email',
+      'Votre devis pour {{projet}}',
+      'Bonjour {{prenom}},\n\nJe reviens vers vous au sujet du devis pour {{projet}}.\n\n{{mon_prenom}}',
+    ],
+  ]
+  let wa = 0
+  let mail = 0
+  return rows.map(([name, channel, subject, body], i) => ({
+    id: `template-${i}`,
+    user_id: TEST_USER_ID,
+    name,
+    channel,
+    subject,
+    body,
+    position: channel === 'whatsapp' ? wa++ : mail++,
+    created_at: NOW,
+    updated_at: NOW,
+  }))
+}
+
 export const db: Db = {} as Db
 
 export function resetDb() {
@@ -63,6 +109,9 @@ export function resetDb() {
       default_currency: 'TND',
       default_country_code: '216',
       follow_up_default_days: 3,
+      monthly_goal_minor: null,
+      monthly_charges_minor: null,
+      working_days_per_month: 20,
       created_at: NOW,
       updated_at: NOW,
     },
@@ -70,6 +119,7 @@ export function resetDb() {
     contacts: [],
     opportunities: [],
     activities: [],
+    templates: defaultTemplates(),
   } satisfies Db)
 }
 
@@ -113,6 +163,7 @@ export function seedOpportunity(
     next_action_note: null,
     won_at: st.kind === 'won' ? NOW : null,
     lost_at: st.kind === 'lost' ? NOW : null,
+    lost_reason: null,
     created_at: NOW,
     updated_at: NOW,
     ...patch,
@@ -243,6 +294,7 @@ export const fakeOpportunities = {
       stage_id: to.id,
       won_at: to.kind === 'won' ? new Date().toISOString() : null,
       lost_at: to.kind === 'lost' ? new Date().toISOString() : null,
+      lost_reason: null,
     })
     seedActivity({
       contact_id: o.contact_id,
@@ -272,5 +324,36 @@ export const fakeActivities = {
     clone(seedActivity({ ...input, occurred_at: input.occurred_at ?? new Date().toISOString() })),
   ),
 } satisfies typeof ActivitiesApi
+
+export const fakeTemplates = {
+  listTemplates: vi.fn(async () =>
+    clone(
+      [...db.templates].sort(
+        (a, b) => a.channel.localeCompare(b.channel) || a.position - b.position,
+      ),
+    ),
+  ),
+  createTemplate: vi.fn(async (input: TemplatesApi.TemplateInput) => {
+    const row: MessageTemplate = {
+      id: uuid(),
+      user_id: TEST_USER_ID,
+      subject: null,
+      position: 0,
+      created_at: NOW,
+      updated_at: NOW,
+      ...input,
+    }
+    db.templates.push(row)
+    return clone(row)
+  }),
+  updateTemplate: vi.fn(async (id: string, patch: TemplatesApi.TemplatePatch) => {
+    const t = db.templates.find((x) => x.id === id)!
+    Object.assign(t, patch)
+    return clone(t)
+  }),
+  deleteTemplate: vi.fn(async (id: string) => {
+    db.templates = db.templates.filter((t) => t.id !== id)
+  }),
+} satisfies typeof TemplatesApi
 
 resetDb()

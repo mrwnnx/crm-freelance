@@ -78,14 +78,11 @@ describe('TodayPage', () => {
     expect(screen.queryByText('Gagné ancien')).not.toBeInTheDocument()
     expect(screen.getAllByText('2 relances en retard').length).toBeGreaterThan(0)
     expect(screen.getByText(/2 relances en retard, 1 pour aujourd’hui/)).toBeInTheDocument()
-    expect(within(overdue).getByRole('link', { name: 'WhatsApp à Sarra Ben Ali' })).toHaveAttribute(
-      'href',
-      'https://wa.me/21620123456',
-    )
-    expect(within(overdue).getByRole('link', { name: 'Email à Sarra Ben Ali' })).toHaveAttribute(
-      'href',
-      'mailto:sarra@exemple.tn',
-    )
+    expect(within(overdue).getByRole('button', { name: 'WhatsApp à Sarra Ben Ali' })).toBeEnabled()
+    expect(within(overdue).getByRole('button', { name: 'Email à Sarra Ben Ali' })).toBeEnabled()
+    expect(
+      within(overdue).getByRole('button', { name: 'WhatsApp à Youssef Trabelsi' }),
+    ).toBeDisabled()
   })
 
   it('shows the pipeline summary with the weighted total', async () => {

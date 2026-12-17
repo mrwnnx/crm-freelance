@@ -9,6 +9,7 @@ export const queryKeys = {
   opportunity: (id: string) => ['opportunities', id] as const,
   contactOpportunities: (contactId: string) => ['opportunities', 'contact', contactId] as const,
   activities: ['activities'] as const,
+  templates: ['templates'] as const,
   contactActivities: (contactId: string) => ['activities', 'contact', contactId] as const,
   opportunityActivities: (opportunityId: string) =>
     ['activities', 'opportunity', opportunityId] as const,

@@ -16,6 +16,7 @@ import { NativeSelect } from '@/components/ui/select'
 import { signOut } from '@/data/auth'
 import { CURRENCIES } from '@/domain/money'
 import { useAuth } from '@/features/auth/authContext'
+import { TemplatesSection } from '@/features/templates/TemplatesSection'
 import { fr } from '@/i18n/fr'
 import { errorMessage } from '@/lib/errors'
 import { cn } from '@/lib/utils'
@@ -60,6 +61,7 @@ export function SettingsPage() {
             followUpDays={profile.data?.follow_up_default_days ?? 3}
           />
         )}
+        <TemplatesSection />
         <ThemeSection />
         <AccountSection />
       </div>

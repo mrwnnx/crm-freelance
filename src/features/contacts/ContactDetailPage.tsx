@@ -37,6 +37,7 @@ import { formatMoney } from '@/domain/money'
 import { telUrl, whatsappUrl } from '@/domain/phone'
 import { ActivityTimeline } from '@/features/activities/ActivityTimeline'
 import { AddActivityDialog } from '@/features/activities/AddActivityDialog'
+import { SendMessageDialog } from '@/features/messages/SendMessageDialog'
 import { followUpSentence, toneText } from '@/features/opportunities/followUpLabel'
 import { OpportunityFormDialog } from '@/features/opportunities/OpportunityFormDialog'
 import { useStages } from '@/features/pipeline/hooks'
@@ -45,7 +46,7 @@ import { fr } from '@/i18n/fr'
 import { errorMessage } from '@/lib/errors'
 import { formatLongDate, localDay } from '@/lib/format'
 import { cn } from '@/lib/utils'
-import type { Contact, Opportunity, Stage } from '@/types/database'
+import type { Contact, Opportunity, Stage, TemplateChannel } from '@/types/database'
 
 import { ContactFormDialog } from './ContactFormDialog'
 import {
@@ -118,7 +119,8 @@ function ContactDetail({ contact }: { contact: Contact }) {
 
   const wa = contact.phone ? whatsappUrl(contact.phone, countryCode) : null
   const tel = contact.phone ? telUrl(contact.phone, countryCode) : null
-  const mail = contact.email ? `mailto:${contact.email}` : null
+  const [messaging, setMessaging] = useState<TemplateChannel | null>(null)
+  const message = (channel: TemplateChannel) => () => setMessaging(channel)
   const subtitle = [
     contact.company,
     t.sourceLabel(fr.sources[contact.source]),
@@ -128,9 +130,14 @@ function ContactDetail({ contact }: { contact: Contact }) {
     .join(' · ')
 
   const actions = [
-    { href: wa, label: t.whatsapp, icon: MessageCircle, external: true },
-    { href: mail, label: t.email, icon: Mail, external: false },
-    { href: tel, label: t.call, icon: Phone, external: false },
+    {
+      href: null,
+      onClick: wa ? message('whatsapp') : null,
+      label: t.whatsapp,
+      icon: MessageCircle,
+    },
+    { href: null, onClick: contact.email ? message('email') : null, label: t.email, icon: Mail },
+    { href: tel, onClick: null, label: t.call, icon: Phone },
   ]
 
   return (
@@ -156,8 +163,8 @@ function ContactDetail({ contact }: { contact: Contact }) {
           <p className="mt-0.5 text-small text-fg-secondary">{subtitle}</p>
         </div>
         <div className="hidden items-center gap-2 md:flex">
-          {actions.map(({ href, label, icon: Icon, external }) => (
-            <ContactAction key={label} href={href} label={label} external={external}>
+          {actions.map(({ href, onClick, label, icon: Icon }) => (
+            <ContactAction key={label} href={href} onClick={onClick} label={label}>
               <Icon strokeWidth={1.75} aria-hidden />
               {label}
             </ContactAction>
@@ -176,12 +183,12 @@ function ContactDetail({ contact }: { contact: Contact }) {
 
       {/* Mobile : 3 grands boutons */}
       <div className="mb-4 grid grid-cols-3 gap-2 md:hidden">
-        {actions.map(({ href, label, icon: Icon, external }) => (
+        {actions.map(({ href, onClick, label, icon: Icon }) => (
           <ContactAction
             key={label}
             href={href}
+            onClick={onClick}
             label={label}
-            external={external}
             className="h-auto flex-col gap-1.5 py-3"
           >
             <Icon className="size-5" strokeWidth={1.75} aria-hidden />
@@ -246,6 +253,10 @@ function ContactDetail({ contact }: { contact: Contact }) {
         </div>
       </div>
 
+      <SendMessageDialog
+        target={messaging ? { channel: messaging, contact } : null}
+        onClose={() => setMessaging(null)}
+      />
       <AddActivityDialog
         open={addingActivity}
         onOpenChange={setAddingActivity}
@@ -270,17 +281,24 @@ function ContactDetail({ contact }: { contact: Contact }) {
 
 function ContactAction({
   href,
+  onClick,
   label,
-  external,
   className,
   children,
 }: {
   href: string | null
+  onClick: (() => void) | null
   label: string
-  external: boolean
   className?: string
   children: ReactNode
 }) {
+  if (onClick) {
+    return (
+      <Button variant="secondary" className={className} onClick={onClick}>
+        {children}
+      </Button>
+    )
+  }
   if (!href) {
     return (
       <Button variant="secondary" disabled className={className} aria-label={label}>
@@ -290,9 +308,7 @@ function ContactAction({
   }
   return (
     <Button asChild variant="secondary" className={className}>
-      <a href={href} {...(external ? { target: '_blank', rel: 'noreferrer' } : {})}>
-        {children}
-      </a>
+      <a href={href}>{children}</a>
     </Button>
   )
 }
