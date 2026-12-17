@@ -27,6 +27,7 @@ export function LoginPage() {
       <Button type="button" variant="space" className="w-full" onClick={() => startSpaceLogin()}>
         {fr.auth.space.button}
       </Button>
+      <p className="mt-3 text-center text-small text-fg-secondary">{fr.legal.acceptTerms}</p>
     </>
   )
 }

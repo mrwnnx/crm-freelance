@@ -9,11 +9,13 @@ import { SpaceCallbackPage } from '@/features/auth/SpaceCallbackPage'
 import { ContactDetailPage } from '@/features/contacts/ContactDetailPage'
 import { ContactsPage } from '@/features/contacts/ContactsPage'
 import { DashboardPage } from '@/features/dashboard/DashboardPage'
+import { LegalPage } from '@/features/legal/LegalPage'
 import { NotFoundPage } from '@/features/NotFoundPage'
 import { OpportunityDetailPage } from '@/features/opportunities/OpportunityDetailPage'
 import { PipelinePage } from '@/features/pipeline/PipelinePage'
 import { SettingsPage } from '@/features/settings/SettingsPage'
 import { TodayPage } from '@/features/today/TodayPage'
+import { fr } from '@/i18n/fr'
 
 import { AppLayout } from './AppLayout'
 import { EmailAccountOnly, PublicOnly, RequireAuth } from './AuthGuard'
@@ -49,6 +51,10 @@ export const routes: RouteObject[] = [
       { path: '/connexion/space', element: <SpaceCallbackPage /> },
     ],
   },
+  // Pages légales : publiques, avec ou sans session.
+  { path: '/conditions-utilisation', element: <LegalPage document={fr.legal.terms} /> },
+  { path: '/confidentialite', element: <LegalPage document={fr.legal.privacy} /> },
+  { path: '/mentions-legales', element: <LegalPage document={fr.legal.notice} /> },
   {
     element: <RequireAuth />,
     children: [

@@ -28,6 +28,7 @@ _Les captures utilisent des données d'exemple._
 - **Appli installable** : sur l'écran d'accueil (Android, ordinateur, iPhone via Safari), pastille du nombre de relances en retard sur l'icône, rappel du jour en notification si tu l'actives.
 - **Tableau de bord** : CA signé, CA en cours pondéré, taux de conversion, sources, objectif du mois avec repères Charges / Objectif et TJM à viser.
 - **Réglages** : prénom, devise par défaut (DT par défaut), délai de relance, étapes du pipeline (renommer, probabilité, ajouter, réordonner, supprimer), objectif et charges, modèles de messages, appli et rappels, thème clair / sombre / système.
+- **Pages légales** : conditions d'utilisation, confidentialité et mentions légales, accessibles sans compte. Les textes sont dans `src/i18n/legal.ts` : si tu déploies ta propre version, remplace-les par les tiens.
 
 ## Stack
 
