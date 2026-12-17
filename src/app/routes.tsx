@@ -5,6 +5,7 @@ import { ForgotPasswordPage } from '@/features/auth/ForgotPasswordPage'
 import { LoginPage } from '@/features/auth/LoginPage'
 import { ResetPasswordPage } from '@/features/auth/ResetPasswordPage'
 import { SignupPage } from '@/features/auth/SignupPage'
+import { SpaceCallbackPage } from '@/features/auth/SpaceCallbackPage'
 import { ContactDetailPage } from '@/features/contacts/ContactDetailPage'
 import { ContactsPage } from '@/features/contacts/ContactsPage'
 import { DashboardPage } from '@/features/dashboard/DashboardPage'
@@ -34,6 +35,8 @@ export const routes: RouteObject[] = [
       },
       // Accessible avec la session de récupération créée par le lien reçu par email.
       { path: '/nouveau-mot-de-passe', element: <ResetPasswordPage /> },
+      // Retour du site Space Academy (« Se connecter avec mon compte Space »).
+      { path: '/connexion/space', element: <SpaceCallbackPage /> },
     ],
   },
   {

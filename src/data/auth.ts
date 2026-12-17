@@ -1,5 +1,12 @@
 import type { AuthChangeEvent, Session } from '@supabase/supabase-js'
 
+import {
+  buildSpaceAuthorizeUrl,
+  SPACE_CALLBACK_PATH,
+  SPACE_STATE_KEY,
+  type SpaceLoginError,
+  toSpaceLoginError,
+} from '@/lib/spaceAuth'
 import { supabase } from '@/lib/supabase'
 
 function origin() {
@@ -69,4 +76,65 @@ export async function updatePassword(password: string) {
 export async function signOut() {
   const { error } = await supabase.auth.signOut()
   if (error) throw error
+}
+
+const spaceUrl = import.meta.env.VITE_SPACE_URL
+const spaceClientId = import.meta.env.VITE_SPACE_CLIENT_ID
+
+/** true quand le bouton « Se connecter avec mon compte Space » doit apparaître. */
+export function isSpaceLoginEnabled(): boolean {
+  return Boolean(spaceUrl && spaceClientId)
+}
+
+function randomState(): string {
+  const bytes = new Uint8Array(16)
+  crypto.getRandomValues(bytes)
+  return Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('')
+}
+
+/** Envoie la personne sur le site Space pour qu'elle se connecte. */
+export function startSpaceLogin(): void {
+  if (!spaceUrl || !spaceClientId) return
+  const state = randomState()
+  sessionStorage.setItem(SPACE_STATE_KEY, state)
+  window.location.assign(
+    buildSpaceAuthorizeUrl({
+      spaceUrl,
+      clientId: spaceClientId,
+      redirectUri: `${origin()}${SPACE_CALLBACK_PATH}`,
+      state,
+    }),
+  )
+}
+
+/**
+ * Au retour du site Space : la fonction `space-login` échange le code, vérifie l'accès Sales
+ * et renvoie un jeton de connexion à usage unique, qu'on transforme en session.
+ */
+export async function completeSpaceLogin(params: {
+  code: string | null
+  state: string | null
+  error: string | null
+}): Promise<{ error: SpaceLoginError | null }> {
+  const expected = sessionStorage.getItem(SPACE_STATE_KEY)
+  sessionStorage.removeItem(SPACE_STATE_KEY)
+  if (params.error) return { error: toSpaceLoginError(params.error) }
+  if (!params.code) return { error: 'missing_code' }
+  if (!expected || params.state !== expected) return { error: 'state_mismatch' }
+
+  const { data, error } = await supabase.functions.invoke<{
+    token_hash?: string
+    error?: string
+  }>('space-login', {
+    body: { code: params.code, redirect_uri: `${origin()}${SPACE_CALLBACK_PATH}` },
+  })
+  if (error || !data) return { error: 'unknown' }
+  if (!data.token_hash) return { error: toSpaceLoginError(data.error) }
+
+  const { error: otpError } = await supabase.auth.verifyOtp({
+    token_hash: data.token_hash,
+    type: 'email',
+  })
+  if (otpError) return { error: 'unknown' }
+  return { error: null }
 }
