@@ -18,7 +18,7 @@ export function MobileTabBar({ className }: { className?: string }) {
         className,
       )}
     >
-      <ul className="grid h-16 grid-cols-4">
+      <ul className="grid h-16 grid-cols-5">
         {mobileTabs.map((item) => {
           const active = isNavItemActive(item, pathname)
           const Icon = item.icon
@@ -43,7 +43,7 @@ export function MobileTabBar({ className }: { className?: string }) {
                     </span>
                   )}
                 </span>
-                {item.label}
+                {item.shortLabel ?? item.label}
                 {item.to === '/' && overdue > 0 && (
                   <span className="sr-only">{fr.nav.overdueBadge(overdue)}</span>
                 )}

@@ -17,6 +17,7 @@ import { signOut } from '@/data/auth'
 import { CURRENCIES } from '@/domain/money'
 import { AppSection } from '@/features/app/AppSection'
 import { useAuth } from '@/features/auth/authContext'
+import { GoalSettingsSection } from '@/features/dashboard/GoalSettingsSection'
 import { TemplatesSection } from '@/features/templates/TemplatesSection'
 import { fr } from '@/i18n/fr'
 import { errorMessage } from '@/lib/errors'
@@ -62,6 +63,7 @@ export function SettingsPage() {
             followUpDays={profile.data?.follow_up_default_days ?? 3}
           />
         )}
+        <GoalSettingsSection />
         <TemplatesSection />
         <AppSection />
         <ThemeSection />

@@ -9,7 +9,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
 import { fr } from '@/i18n/fr'
 import { cn } from '@/lib/utils'
 
-import { followUpNav, isNavItemActive, settingsNav, type NavItem } from './navigation'
+import { followUpNav, isNavItemActive, settingsNav, steeringNav, type NavItem } from './navigation'
 
 /**
  * Sidebar : 240 px sur desktop (≥ 1024 px), 56 px icônes seules sur tablette (768–1023 px).
@@ -34,6 +34,17 @@ export function Sidebar({ className }: { className?: string }) {
           {followUpNav.map((item) => (
             <li key={item.to}>
               <SidebarLink item={item} badge={item.to === '/' ? overdue : undefined} />
+            </li>
+          ))}
+        </ul>
+
+        <p className="mt-5 mb-1 hidden px-2 text-small text-fg-secondary lg:block">
+          {fr.nav.sectionSteering}
+        </p>
+        <ul className="mt-3 flex flex-col gap-0.5 lg:mt-0">
+          {steeringNav.map((item) => (
+            <li key={item.to}>
+              <SidebarLink item={item} />
             </li>
           ))}
         </ul>

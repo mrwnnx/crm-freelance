@@ -7,6 +7,7 @@ import { ResetPasswordPage } from '@/features/auth/ResetPasswordPage'
 import { SignupPage } from '@/features/auth/SignupPage'
 import { ContactDetailPage } from '@/features/contacts/ContactDetailPage'
 import { ContactsPage } from '@/features/contacts/ContactsPage'
+import { DashboardPage } from '@/features/dashboard/DashboardPage'
 import { NotFoundPage } from '@/features/NotFoundPage'
 import { OpportunityDetailPage } from '@/features/opportunities/OpportunityDetailPage'
 import { PipelinePage } from '@/features/pipeline/PipelinePage'
@@ -46,6 +47,7 @@ export const routes: RouteObject[] = [
           { path: '/contacts', element: <ContactsPage /> },
           { path: '/contacts/:id', element: <ContactDetailPage /> },
           { path: '/opportunites/:id', element: <OpportunityDetailPage /> },
+          { path: '/tableau-de-bord', element: <DashboardPage /> },
           { path: '/reglages', element: <SettingsPage /> },
           { path: '*', element: <NotFoundPage /> },
         ],
