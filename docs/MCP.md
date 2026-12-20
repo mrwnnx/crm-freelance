@@ -145,7 +145,9 @@ production) :
 2. Dans Vercel, pour l'environnement **Preview**, mets `VITE_SUPABASE_URL` et
    `VITE_SUPABASE_ANON_KEY` du projet de test. Désactive la protection des Preview
    (**Settings → Deployment Protection**) le temps du test, sinon Claude ne peut pas
-   joindre le connecteur.
+   joindre le connecteur. La connexion Space ne marche pas sur le projet de test : ajoute
+   `VITE_EMAIL_LOGIN=1` sur la branche de l'aperçu pour afficher le formulaire email, et crée
+   les comptes dans Supabase (**Authentication → Users → Add user**, « Auto Confirm User »).
 3. Crée deux comptes, **A** et **B**, avec des contacts différents (ex. « Contact de A »,
    « Contact de B »).
 4. Avec le compte **A**, branche Claude (section 4). Demande : « Liste tous mes contacts »,
