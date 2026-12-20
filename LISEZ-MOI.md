@@ -28,7 +28,7 @@ Ce dossier contient tout ce qu'il faut pour que Claude Code construise le MVP du
 ## Étape 2 — Créer la base Supabase (15 min)
 
 1. supabase.com → **New project** → nom `crm-freelance`, mot de passe de base de données fort (garde-le), région **Central EU (Frankfurt)** → **Create new project**.
-2. **SQL Editor → New query** → colle tout `supabase/migrations/0001_init.sql` → **Run**. Message attendu : « Success. No rows returned ». Fais de même, dans l'ordre, avec `0002_v2.sql` puis `0003_language.sql` (une seule fois chacun).
+2. **SQL Editor → New query** → colle tout `supabase/migrations/0001_init.sql` → **Run**. Message attendu : « Success. No rows returned ». Fais de même, dans l'ordre, avec `0002_v2.sql`, `0003_language.sql` puis `0004_mcp.sql` (une seule fois chacun).
 3. Note les clés : **Project Settings → API** (ou **API Keys**) : *Project URL* et la clé publique *anon* / *publishable*. Ne partage jamais la clé *service_role* / *secret*.
 4. **Authentication → Sign In / Providers → Email** : laisse **Confirm email** activé.
 5. **Important pour la masterclass** : l'envoi d'emails intégré à Supabase est limité à quelques emails par heure. Avec 30 participants qui s'inscrivent en même temps, les emails de confirmation ne partiront pas. Branche un service d'envoi gratuit :

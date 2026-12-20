@@ -15,6 +15,8 @@ vi.mock('@/data/contacts', async () => (await import('./fakeDb')).fakeContacts)
 vi.mock('@/data/opportunities', async () => (await import('./fakeDb')).fakeOpportunities)
 vi.mock('@/data/activities', async () => (await import('./fakeDb')).fakeActivities)
 vi.mock('@/data/templates', async () => (await import('./fakeDb')).fakeTemplates)
+vi.mock('@/data/oauth', async () => (await import('./fakeDb')).fakeOAuth)
+vi.mock('@/lib/navigation', () => ({ leaveTo: vi.fn() }))
 
 beforeEach(() => {
   // Remet chaque vi.fn() sur son implémentation d'origine (faux backend).

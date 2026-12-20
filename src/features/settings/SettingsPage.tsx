@@ -19,6 +19,7 @@ import { signOut } from '@/data/auth'
 import { CURRENCIES } from '@/domain/money'
 import { AppSection } from '@/features/app/AppSection'
 import { useAuth } from '@/features/auth/authContext'
+import { ClaudeAccessSection } from '@/features/claude/ClaudeAccessSection'
 import { GoalSettingsSection } from '@/features/dashboard/GoalSettingsSection'
 import { StagesSection } from '@/features/pipeline/StagesSection'
 import { TemplatesSection } from '@/features/templates/TemplatesSection'
@@ -72,6 +73,7 @@ export function SettingsPage() {
         <StagesSection />
         <TemplatesSection />
         <AppSection />
+        <ClaudeAccessSection />
         <LanguageSection />
         <ThemeSection />
         <AccountSection />

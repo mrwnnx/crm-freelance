@@ -8,7 +8,7 @@ import {
   suggestNextDate,
   toDateString,
   todayString,
-} from './followUp'
+} from './followUp.js'
 
 describe('followUp', () => {
   const today = '2026-12-16'

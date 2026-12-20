@@ -5,7 +5,7 @@ import {
   periodRange,
   wonInRange,
   DASHBOARD_PERIODS,
-} from './dashboard'
+} from './dashboard.js'
 
 const stages = [
   { id: 'open', kind: 'open' as const, position: 0 },

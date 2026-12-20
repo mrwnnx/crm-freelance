@@ -1,7 +1,7 @@
 import { en } from '@/i18n/en'
 import { fr } from '@/i18n/fr'
 
-import { localizeDefaults } from './localizeDefaults'
+import { localizeDefaults } from './localizeDefaults.js'
 
 const tpl = fr.defaults.templates
 

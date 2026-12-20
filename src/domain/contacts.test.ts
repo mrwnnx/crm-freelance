@@ -4,7 +4,7 @@ import {
   formatPhoneForStorage,
   matchesContactSearch,
   normalizeText,
-} from './contacts'
+} from './contacts.js'
 
 const sarra = {
   id: '1',

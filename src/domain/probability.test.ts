@@ -4,7 +4,7 @@ import {
   initialProbability,
   manualProbability,
   resetProbability,
-} from './probability'
+} from './probability.js'
 
 const prospect = { kind: 'open' as const, default_probability: 10 }
 const quote = { kind: 'open' as const, default_probability: 50 }

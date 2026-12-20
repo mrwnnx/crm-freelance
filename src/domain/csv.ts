@@ -3,7 +3,7 @@
  * Les en-têtes et libellés sont reconnus en français et en anglais, quelle que soit
  * la langue de l'interface : un ancien fichier en français s'importe toujours.
  */
-import { toWhatsappDigits } from './phone'
+import { toWhatsappDigits } from './phone.js'
 import type { ContactSource } from '@/types/database'
 
 export const CSV_MAX_ROWS = 2000

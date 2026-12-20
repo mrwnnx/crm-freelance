@@ -1,4 +1,4 @@
-import { buildSpaceAuthorizeUrl, toSpaceLoginError } from './spaceAuth'
+import { buildSpaceAuthorizeUrl, safeReturnPath, toSpaceLoginError } from './spaceAuth'
 
 describe('buildSpaceAuthorizeUrl', () => {
   it('builds the WP OAuth Server authorize URL', () => {
@@ -27,5 +27,28 @@ describe('toSpaceLoginError', () => {
     expect(toSpaceLoginError('access_denied')).toBe('access_denied')
     expect(toSpaceLoginError('boom')).toBe('unknown')
     expect(toSpaceLoginError(undefined)).toBe('unknown')
+  })
+})
+
+describe('safeReturnPath', () => {
+  it('keeps an internal path', () => {
+    expect(safeReturnPath('/autoriser-claude?authorization_id=a1')).toBe(
+      '/autoriser-claude?authorization_id=a1',
+    )
+    expect(safeReturnPath('/contacts/1')).toBe('/contacts/1')
+  })
+  it.each([
+    undefined,
+    42,
+    'https://evil.example',
+    '//evil.example',
+    '/\\evil.example',
+    '/a\nb',
+    '/',
+    '/connexion',
+    '/connexion/space',
+    'contacts',
+  ])('refuses %s', (value) => {
+    expect(safeReturnPath(value)).toBeNull()
   })
 })

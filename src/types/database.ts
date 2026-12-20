@@ -1,5 +1,5 @@
 /**
- * Types écrits à la main depuis supabase/migrations/0001_init.sql, 0002_v2.sql et 0003_language.sql,
+ * Types écrits à la main depuis supabase/migrations/0001_init.sql à 0004_mcp.sql,
  * au format de `supabase gen types typescript`.
  * À régénérer (ou mettre à jour) à chaque nouvelle migration.
  */
@@ -285,6 +285,20 @@ export type Database = {
         }
         Relationships: []
       }
+      mcp_audit_log: {
+        Row: {
+          id: number
+          user_id: string
+          client_id: string
+          tool: string
+          object_type: 'contact' | 'opportunity' | 'activity'
+          object_id: string | null
+          created_at: string
+        }
+        Insert: { [_ in never]: never }
+        Update: { [_ in never]: never }
+        Relationships: []
+      }
     }
     Views: { [_ in never]: never }
     Functions: {
@@ -294,6 +308,14 @@ export type Database = {
       }
       reorder_stages: {
         Args: { p_stage_ids: string[] }
+        Returns: undefined
+      }
+      mcp_begin: {
+        Args: { p_limit?: number }
+        Returns: string
+      }
+      mcp_audit: {
+        Args: { p_tool: string; p_object_type: string; p_object_id: string | null }
         Returns: undefined
       }
     }

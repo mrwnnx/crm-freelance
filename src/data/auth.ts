@@ -3,7 +3,9 @@ import type { AuthChangeEvent, Session } from '@supabase/supabase-js'
 import {
   buildSpaceAuthorizeUrl,
   SPACE_CALLBACK_PATH,
+  SPACE_RETURN_KEY,
   SPACE_STATE_KEY,
+  safeReturnPath,
   type SpaceLoginError,
   toSpaceLoginError,
 } from '@/lib/spaceAuth'
@@ -92,11 +94,17 @@ function randomState(): string {
   return Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('')
 }
 
-/** Envoie la personne sur le site Space pour qu'elle se connecte. */
-export function startSpaceLogin(): void {
+/**
+ * Envoie la personne sur le site Space pour qu'elle se connecte.
+ * `returnTo` : page du CRM à rouvrir au retour (ex. la page d'accord pour Claude).
+ */
+export function startSpaceLogin(returnTo?: string): void {
   if (!spaceUrl || !spaceClientId) return
   const state = randomState()
   sessionStorage.setItem(SPACE_STATE_KEY, state)
+  const back = safeReturnPath(returnTo)
+  if (back) sessionStorage.setItem(SPACE_RETURN_KEY, back)
+  else sessionStorage.removeItem(SPACE_RETURN_KEY)
   window.location.assign(
     buildSpaceAuthorizeUrl({
       spaceUrl,
@@ -115,9 +123,11 @@ export async function completeSpaceLogin(params: {
   code: string | null
   state: string | null
   error: string | null
-}): Promise<{ error: SpaceLoginError | null }> {
+}): Promise<{ error: SpaceLoginError | null; returnTo?: string }> {
   const expected = sessionStorage.getItem(SPACE_STATE_KEY)
   sessionStorage.removeItem(SPACE_STATE_KEY)
+  const returnTo = safeReturnPath(sessionStorage.getItem(SPACE_RETURN_KEY)) ?? undefined
+  sessionStorage.removeItem(SPACE_RETURN_KEY)
   if (params.error) return { error: toSpaceLoginError(params.error) }
   if (!params.code) return { error: 'missing_code' }
   if (!expected || params.state !== expected) return { error: 'state_mismatch' }
@@ -136,5 +146,5 @@ export async function completeSpaceLogin(params: {
     type: 'email',
   })
   if (otpError) return { error: 'unknown' }
-  return { error: null }
+  return { error: null, returnTo }
 }

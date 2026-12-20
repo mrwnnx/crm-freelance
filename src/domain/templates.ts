@@ -1,6 +1,6 @@
 /** Modèles de messages de relance (docs/SPEC_V2.md §3.1). Fonctions pures. */
-import { formatMoney } from './money'
-import { toWhatsappDigits } from './phone'
+import { formatMoney } from './money.js'
+import { toWhatsappDigits } from './phone.js'
 
 export const TEMPLATE_VARIABLES = [
   'prenom',

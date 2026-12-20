@@ -9,11 +9,13 @@ import { vi } from 'vitest'
 import type * as ActivitiesApi from '@/data/activities'
 import type * as AuthApi from '@/data/auth'
 import type * as ContactsApi from '@/data/contacts'
+import type * as OAuthApi from '@/data/oauth'
 import type * as OpportunitiesApi from '@/data/opportunities'
 import type * as ProfileApi from '@/data/profile'
 import type * as StagesApi from '@/data/stages'
 import type * as TemplatesApi from '@/data/templates'
 import { applyStageMove } from '@/domain/probability'
+import type { ClaudeGrant, ConsentRequest } from '@/data/oauth'
 import type {
   Activity,
   Contact,
@@ -27,6 +29,9 @@ import { fakeSession, TEST_USER_ID } from './session'
 
 type Db = {
   session: Session | null
+  /** Demande d'accord OAuth renvoyée par getConsentRequest (null : lien invalide). */
+  consent: ConsentRequest | null
+  claudeGrants: ClaudeGrant[]
   profile: Profile
   stages: Stage[]
   contacts: Contact[]
@@ -103,6 +108,8 @@ export function resetDb() {
   seq = 0
   Object.assign(db, {
     session: fakeSession(),
+    consent: null,
+    claudeGrants: [],
     profile: {
       id: TEST_USER_ID,
       first_name: 'Sarra',
@@ -391,3 +398,16 @@ export const fakeTemplates = {
 } satisfies typeof TemplatesApi
 
 resetDb()
+
+export const fakeOAuth = {
+  getConsentRequest: vi.fn(async () => {
+    if (!db.consent) throw new Error('authorization not found')
+    return clone(db.consent)
+  }),
+  approveConsent: vi.fn(async () => 'https://claude.ai/api/mcp/auth_callback?code=c&state=s'),
+  denyConsent: vi.fn(async () => 'https://claude.ai/api/mcp/auth_callback?error=access_denied'),
+  listClaudeGrants: vi.fn(async () => clone(db.claudeGrants)),
+  revokeClaudeGrant: vi.fn(async (clientId: string) => {
+    db.claudeGrants = db.claudeGrants.filter((g) => g.clientId !== clientId)
+  }),
+} satisfies typeof OAuthApi

@@ -1,4 +1,4 @@
-import { contactStatus } from './contactStatus'
+import { contactStatus } from './contactStatus.js'
 
 describe('contactStatus', () => {
   it('is prospect without a won opportunity', () => {

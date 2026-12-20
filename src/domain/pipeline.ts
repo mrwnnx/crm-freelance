@@ -2,7 +2,7 @@
  * Règles du kanban : colonnes, totaux, filtre « 30 derniers jours » pour
  * Gagné / Perdu et recherche. Fonctions pures, sans React ni Supabase.
  */
-import { normalizeText } from './contacts'
+import { normalizeText } from './contacts.js'
 import type { StageKind } from '@/types/database'
 
 export const CLOSED_WINDOW_DAYS = 30

@@ -1,6 +1,6 @@
 import type { StageKind } from '@/types/database'
 
-import { cleanPhone, toWhatsappDigits, willAddCountryCode } from './phone'
+import { cleanPhone, toWhatsappDigits, willAddCountryCode } from './phone.js'
 
 /** Minuscules, sans accents ni espaces superflus : « Énergie » ≈ « energie ». */
 export function normalizeText(value: string): string {

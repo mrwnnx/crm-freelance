@@ -20,11 +20,19 @@ type Values = z.infer<typeof loginSchema>
 
 /** Connexion Space seule si elle est configurée, sinon email + mot de passe. */
 export function LoginPage() {
+  const location = useLocation()
   if (!isSpaceLoginEnabled()) return <EmailLogin />
+  // Page demandée avant la connexion (<AuthGuard>), rouverte au retour du site Space.
+  const from = (location.state as { from?: string } | null)?.from
   return (
     <>
       <AuthHeader title={texts.auth.login.title} subtitle={texts.auth.login.subtitle} />
-      <Button type="button" variant="space" className="w-full" onClick={() => startSpaceLogin()}>
+      <Button
+        type="button"
+        variant="space"
+        className="w-full"
+        onClick={() => startSpaceLogin(from)}
+      >
         {texts.auth.space.button}
       </Button>
       <p className="mt-3 text-center text-small text-fg-secondary">{texts.legal.acceptTerms}</p>

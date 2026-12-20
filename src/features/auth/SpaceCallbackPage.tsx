@@ -28,7 +28,7 @@ export function SpaceCallbackPage() {
     })
       .then((res) => {
         if (res.error) setError(res.error)
-        else navigate('/', { replace: true })
+        else navigate(res.returnTo ?? '/', { replace: true })
       })
       .catch(() => setError('unknown'))
   }, [params, navigate])
