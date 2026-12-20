@@ -244,6 +244,47 @@ describe.skipIf(!config)('Claude connector against Supabase', () => {
     expect(JSON.stringify(bActivities.data)).not.toContain('intrus')
   })
 
+  it('cannot write to the other account through the write tools', async () => {
+    const bOpp = await b.app.from('opportunities').select('id, stage_id, next_action_date').single()
+    const aOpp = await a.app.from('opportunities').select('id').single()
+    const aWon = await a.app.from('stages').select('id').eq('kind', 'won').single()
+    const bWon = await b.app.from('stages').select('id').eq('kind', 'won').single()
+    if (!bOpp.data || !aOpp.data || !aWon.data || !bWon.data) throw new Error('setup')
+
+    const attempts: [string, Record<string, unknown>][] = [
+      ['move_opportunity', { opportunity_id: bOpp.data.id, stage_id: aWon.data.id }],
+      ['move_opportunity', { opportunity_id: bOpp.data.id, stage_id: bWon.data.id }],
+      ['move_opportunity', { opportunity_id: aOpp.data.id, stage_id: bWon.data.id }],
+      ['log_activity', { contact_id: b.contactId, type: 'call', outcome: 'interested' }],
+      [
+        'log_activity',
+        {
+          contact_id: a.contactId,
+          opportunity_id: bOpp.data.id,
+          type: 'call',
+          next_follow_up: 'default',
+        },
+      ],
+    ]
+    for (const [tool, args] of attempts) {
+      const res = await callTool(cfg, a.token, tool, args)
+      expect(res.text, `${tool} ${JSON.stringify(args)}`).toContain('"isError":true')
+    }
+
+    // Rien n'a bougé chez B, ni chez A.
+    const bAfter = await b.app.from('opportunities').select('stage_id, next_action_date').single()
+    expect(bAfter.data).toEqual({
+      stage_id: bOpp.data.stage_id,
+      next_action_date: bOpp.data.next_action_date,
+    })
+    const bActivities = await b.app.from('activities').select('id')
+    expect(bActivities.data ?? []).toHaveLength(0)
+    const aActivities = await a.app.from('activities').select('id')
+    expect(aActivities.data ?? []).toHaveLength(0)
+    const aAfter = await a.app.from('opportunities').select('stage_id').single()
+    expect(aAfter.data?.stage_id).not.toBe(bWon.data.id)
+  })
+
   it('cannot change the email or the password with a Claude token', async () => {
     for (const body of [{ password: 'An0ther!long' }, { email: 'evil@test.local' }]) {
       const res = await fetch(`${cfg.supabaseUrl}/auth/v1/user`, {
