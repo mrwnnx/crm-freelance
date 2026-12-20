@@ -100,6 +100,28 @@ describe('ClaudeConsentPage', () => {
 })
 
 describe('ClaudeAccessSection', () => {
+  it('shows the connector address and copies it', async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined)
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true })
+    renderApp('/reglages')
+    const field = await screen.findByLabelText('Adresse du connecteur')
+    const url = `${window.location.origin}/api/mcp`
+    expect(field).toHaveValue(url)
+    await userEvent.click(screen.getByRole('button', { name: 'Copier' }))
+    expect(writeText).toHaveBeenCalledWith(url)
+    expect(await screen.findByText('Adresse copiée.')).toBeInTheDocument()
+  })
+
+  it('says when the copy fails', async () => {
+    const writeText = vi.fn().mockRejectedValue(new Error('denied'))
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true })
+    renderApp('/reglages')
+    await userEvent.click(await screen.findByRole('button', { name: 'Copier' }))
+    expect(
+      await screen.findByText('Copie impossible : sélectionne l’adresse et copie-la.'),
+    ).toBeInTheDocument()
+  })
+
   it('says when Claude is not connected', async () => {
     renderApp('/reglages')
     expect(await screen.findByText('Aucune connexion à Claude pour l’instant.')).toBeInTheDocument()

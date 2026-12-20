@@ -812,6 +812,12 @@ export const fr = {
       confirm: (name: string) =>
         `${name} n’aura plus accès à ton CRM. Pour le reconnecter, il faudra l’autoriser à nouveau.`,
       revoked: 'Accès révoqué.',
+      urlLabel: 'Adresse du connecteur',
+      urlHelp:
+        'Dans Claude : Réglages → Connecteurs → Ajouter un connecteur personnalisé, puis colle cette adresse.',
+      copy: 'Copier',
+      copied: 'Adresse copiée.',
+      copyFailed: 'Copie impossible : sélectionne l’adresse et copie-la.',
     },
   },
   /** Formats date-fns. */
