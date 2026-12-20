@@ -801,6 +801,11 @@ export const en: Messages = {
       confirm: (name: string) =>
         `${name} will no longer have access to your CRM. To reconnect it, you’ll need to allow it again.`,
       revoked: 'Access revoked.',
+      urlLabel: 'Connector address',
+      urlHelp: 'In Claude: Settings → Connectors → Add custom connector, then paste this address.',
+      copy: 'Copy',
+      copied: 'Address copied.',
+      copyFailed: 'Couldn’t copy: select the address and copy it.',
     },
   },
   formats: {
