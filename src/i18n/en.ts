@@ -772,10 +772,12 @@ export const en: Messages = {
       canTitle: 'Claude will be able to:',
       can: [
         'read your contacts, your pipeline and your follow-ups;',
-        'read your dashboard and your stages.',
+        'read your dashboard and your stages;',
+        'add contacts and log your exchanges;',
+        'move an opportunity to another stage and set your next follow-up.',
       ],
       never:
-        'Claude will never be able to delete anything, or change your settings, templates or stages.',
+        'Claude will never be able to delete anything, edit an existing contact, or change your settings, templates or stages. At most 300 additions or changes per day.',
       revokeHint: 'You can remove this access at any time in Settings → Connection to Claude.',
       approve: 'Allow',
       approving: 'Allowing…',
@@ -790,14 +792,14 @@ export const en: Messages = {
     },
     settings: {
       title: 'Connection to Claude',
-      help: 'The Claude apps that can read your CRM. Revoking cuts access right away.',
+      help: 'The Claude apps that have access to your CRM. Revoking cuts access right away.',
       none: 'No connection to Claude yet.',
       since: (date: string) => `Allowed on ${date}`,
       revoke: 'Revoke',
       revoking: 'Revoking…',
       confirmTitle: 'Revoke Claude’s access?',
       confirm: (name: string) =>
-        `${name} will no longer be able to read your CRM. To reconnect it, you’ll need to allow it again.`,
+        `${name} will no longer have access to your CRM. To reconnect it, you’ll need to allow it again.`,
       revoked: 'Access revoked.',
     },
   },

@@ -1,4 +1,9 @@
-import { buildSpaceAuthorizeUrl, safeReturnPath, toSpaceLoginError } from './spaceAuth'
+import {
+  buildSpaceAuthorizeUrl,
+  safeReturnPath,
+  spaceLoginEnabled,
+  toSpaceLoginError,
+} from './spaceAuth'
 
 describe('buildSpaceAuthorizeUrl', () => {
   it('builds the WP OAuth Server authorize URL', () => {
@@ -50,5 +55,26 @@ describe('safeReturnPath', () => {
     'contacts',
   ])('refuses %s', (value) => {
     expect(safeReturnPath(value)).toBeNull()
+  })
+})
+
+describe('spaceLoginEnabled', () => {
+  const space = { spaceUrl: 'https://space.academy', clientId: 'abc' }
+
+  it('needs both the Space URL and the client ID', () => {
+    expect(spaceLoginEnabled(space)).toBe(true)
+    expect(spaceLoginEnabled({ spaceUrl: 'https://space.academy' })).toBe(false)
+    expect(spaceLoginEnabled({ clientId: 'abc' })).toBe(false)
+    expect(spaceLoginEnabled({})).toBe(false)
+  })
+
+  it('shows the email form when VITE_EMAIL_LOGIN is 1', () => {
+    expect(spaceLoginEnabled({ ...space, emailLogin: '1' })).toBe(false)
+    expect(spaceLoginEnabled({ ...space, emailLogin: ' 1 ' })).toBe(false)
+  })
+
+  it('keeps Space for any other VITE_EMAIL_LOGIN value', () => {
+    expect(spaceLoginEnabled({ ...space, emailLogin: '' })).toBe(true)
+    expect(spaceLoginEnabled({ ...space, emailLogin: '0' })).toBe(true)
   })
 })

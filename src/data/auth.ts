@@ -6,6 +6,7 @@ import {
   SPACE_RETURN_KEY,
   SPACE_STATE_KEY,
   safeReturnPath,
+  spaceLoginEnabled,
   type SpaceLoginError,
   toSpaceLoginError,
 } from '@/lib/spaceAuth'
@@ -85,7 +86,11 @@ const spaceClientId = import.meta.env.VITE_SPACE_CLIENT_ID
 
 /** true quand le bouton « Se connecter avec mon compte Space » doit apparaître. */
 export function isSpaceLoginEnabled(): boolean {
-  return Boolean(spaceUrl && spaceClientId)
+  return spaceLoginEnabled({
+    spaceUrl,
+    clientId: spaceClientId,
+    emailLogin: import.meta.env.VITE_EMAIL_LOGIN,
+  })
 }
 
 function randomState(): string {

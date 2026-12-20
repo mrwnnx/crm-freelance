@@ -152,7 +152,7 @@ const privacy: LegalDocument = {
       title: '5. WhatsApp, email and phone',
       content: [
         'When you click WhatsApp, Email or Call, the CRM opens your application with the number, the address and the prepared message. It sends nothing on your behalf and does not read your conversations. Sending then follows the rules of the application you use.',
-        'Connection to Claude (optional): if you connect Claude, Anthropic’s assistant, to your CRM, Claude reads the data you ask it about (contacts, pipeline, follow-ups, dashboard) to answer you. That data is then processed by Anthropic under its own terms. Claude cannot delete anything or change your settings. You can cut this access at any time in Settings → Connection to Claude.',
+        'Connection to Claude (optional): if you connect Claude, Anthropic’s assistant, to your CRM, Claude reads the data you ask it about (contacts, pipeline, follow-ups, dashboard) to answer you. That data is then processed by Anthropic under its own terms. If you ask it to, Claude can also add contacts, log your exchanges and move an opportunity to another stage; it cannot delete anything or change your settings. You can cut this access at any time in Settings → Connection to Claude.',
       ],
     },
     {

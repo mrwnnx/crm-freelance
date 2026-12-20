@@ -71,3 +71,10 @@ export async function loadContactActivities(
   if (error) throw dataError(error)
   return data
 }
+
+export async function loadOpportunity(db: Db, id: string): Promise<Opportunity> {
+  const { data, error } = await db.from('opportunities').select('*').eq('id', id).maybeSingle()
+  if (error) throw dataError(error)
+  if (!data) throw new ToolError('not_found', 'Je ne trouve pas cette opportunité dans ton CRM.')
+  return data
+}

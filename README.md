@@ -89,11 +89,11 @@ Avant chaque pull request : `pnpm lint && pnpm typecheck && pnpm test && pnpm bu
 
 La clé *anon* est publique par conception : la sécurité repose sur la Row Level Security de Postgres (chaque utilisateur ne voit que ses données). **N'utilise jamais la clé `service_role` / `secret` dans le front.**
 
-La base se crée en collant `supabase/migrations/0001_init.sql`, puis `0002_v2.sql`, puis `0003_language.sql`, puis `0004_mcp.sql`, dans l'éditeur SQL de Supabase (chaque fichier une seule fois, dans l'ordre) (voir [`LISEZ-MOI.md`](LISEZ-MOI.md)).
+La base se crée en collant `supabase/migrations/0001_init.sql`, puis `0002_v2.sql`, puis `0003_language.sql`, puis `0004_mcp.sql`, puis `0005_mcp_writes.sql`, dans l'éditeur SQL de Supabase (chaque fichier une seule fois, dans l'ordre) (voir [`LISEZ-MOI.md`](LISEZ-MOI.md)).
 
 ## Connecteur Claude (serveur MCP)
 
-Le CRM peut se brancher à Claude (applis Claude et Claude Code) comme **connecteur** : Claude lit tes contacts, ton pipeline, tes relances et ton tableau de bord pour t'aider à trouver et relancer des clients. Le serveur est une fonction Vercel (`api/mcp.ts`, logique dans `src/mcp/`) ; la connexion passe par le serveur OAuth 2.1 de Supabase et la page d'accord `/autoriser-claude`. Chaque appel utilise le jeton de la personne connectée : la RLS ne montre que ses données, et la clé `service_role` n'est jamais utilisée. On retire l'accès dans **Réglages → Connexion à Claude**.
+Le CRM peut se brancher à Claude (applis Claude et Claude Code) comme **connecteur** : Claude lit tes contacts, ton pipeline, tes relances et ton tableau de bord, ajoute des prospects, note tes échanges et fait avancer tes opportunités (jamais de suppression) pour t'aider à trouver et relancer des clients. Le serveur est une fonction Vercel (`api/mcp.ts`, logique dans `src/mcp/`) ; la connexion passe par le serveur OAuth 2.1 de Supabase et la page d'accord `/autoriser-claude`. Chaque appel utilise le jeton de la personne connectée : la RLS ne montre que ses données, et la clé `service_role` n'est jamais utilisée. On retire l'accès dans **Réglages → Connexion à Claude**.
 
 Variables côté serveur (facultatives, sinon reprises des `VITE_…`) : `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `MCP_RESOURCE_URL`, `MCP_RATE_LIMIT_PER_MINUTE` (voir `.env.example`). Mise en route, tests avec deux comptes et outils disponibles : [`docs/MCP.md`](docs/MCP.md).
 

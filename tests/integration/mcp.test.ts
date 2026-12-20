@@ -199,19 +199,90 @@ describe.skipIf(!config)('Claude connector against Supabase', () => {
     expect(res.text).not.toContain('NOTE-b')
   })
 
-  it('refuses every write with a Claude token (phase 1)', async () => {
+  it('refuses deletes and every change outside the four write tools', async () => {
     const db = oauthDb(cfg, a.token)
-    const insert = await db.from('contacts').insert({ name: 'via Claude' })
-    expect(insert.error).not.toBeNull()
-    const update = await db.from('contacts').update({ name: 'x' }).neq('id', NIL).select('id')
-    expect(update.data ?? []).toHaveLength(0)
     const del = await db.from('contacts').delete().neq('id', NIL).select('id')
     expect(del.data ?? []).toHaveLength(0)
+    const delOpp = await db.from('opportunities').delete().neq('id', NIL).select('id')
+    expect(delOpp.data ?? []).toHaveLength(0)
+    const update = await db.from('contacts').update({ name: 'x' }).neq('id', NIL).select('id')
+    expect(update.data ?? []).toHaveLength(0)
     const profile = await db.from('profiles').update({ first_name: 'x' }).neq('id', NIL).select()
     expect(profile.data ?? []).toHaveLength(0)
+    const stages = await db.from('stages').update({ name: 'x' }).neq('id', NIL).select()
+    expect(stages.data ?? []).toHaveLength(0)
+    const templates = await db
+      .from('message_templates')
+      .update({ name: 'x' })
+      .neq('id', NIL)
+      .select()
+    expect(templates.data ?? []).toHaveLength(0)
+    const newOpp = await db.from('opportunities').insert({
+      contact_id: a.contactId,
+      stage_id: NIL,
+      title: 'x',
+      amount_minor: 1,
+      probability: 1,
+    })
+    expect(newOpp.error).not.toBeNull()
+    // Une opportunité : seules l'étape et la relance peuvent changer.
+    const amount = await db.from('opportunities').update({ amount_minor: 1 }).neq('id', NIL)
+    expect(amount.error?.message).toContain('mcp_field_not_allowed')
     // Les données sont intactes.
-    const still = await a.app.from('contacts').select('id')
-    expect(still.data).toHaveLength(1)
+    const still = await a.app.from('contacts').select('name')
+    expect(still.data).toEqual([{ name: 'Contact de A' }])
+    const opp = await a.app.from('opportunities').select('amount_minor').single()
+    expect(opp.data?.amount_minor).toBe(1_000_000)
+  })
+
+  it('cannot attach a note to the other account’s contact', async () => {
+    const res = await oauthDb(cfg, a.token)
+      .from('activities')
+      .insert({ contact_id: b.contactId, type: 'note', note: 'intrus' })
+    expect(res.error?.message).toContain('mcp_contact_not_found')
+    const bActivities = await b.app.from('activities').select('note')
+    expect(JSON.stringify(bActivities.data)).not.toContain('intrus')
+  })
+
+  it('cannot write to the other account through the write tools', async () => {
+    const bOpp = await b.app.from('opportunities').select('id, stage_id, next_action_date').single()
+    const aOpp = await a.app.from('opportunities').select('id').single()
+    const aWon = await a.app.from('stages').select('id').eq('kind', 'won').single()
+    const bWon = await b.app.from('stages').select('id').eq('kind', 'won').single()
+    if (!bOpp.data || !aOpp.data || !aWon.data || !bWon.data) throw new Error('setup')
+
+    const attempts: [string, Record<string, unknown>][] = [
+      ['move_opportunity', { opportunity_id: bOpp.data.id, stage_id: aWon.data.id }],
+      ['move_opportunity', { opportunity_id: bOpp.data.id, stage_id: bWon.data.id }],
+      ['move_opportunity', { opportunity_id: aOpp.data.id, stage_id: bWon.data.id }],
+      ['log_activity', { contact_id: b.contactId, type: 'call', outcome: 'interested' }],
+      [
+        'log_activity',
+        {
+          contact_id: a.contactId,
+          opportunity_id: bOpp.data.id,
+          type: 'call',
+          next_follow_up: 'default',
+        },
+      ],
+    ]
+    for (const [tool, args] of attempts) {
+      const res = await callTool(cfg, a.token, tool, args)
+      expect(res.text, `${tool} ${JSON.stringify(args)}`).toContain('"isError":true')
+    }
+
+    // Rien n'a bougé chez B, ni chez A.
+    const bAfter = await b.app.from('opportunities').select('stage_id, next_action_date').single()
+    expect(bAfter.data).toEqual({
+      stage_id: bOpp.data.stage_id,
+      next_action_date: bOpp.data.next_action_date,
+    })
+    const bActivities = await b.app.from('activities').select('id')
+    expect(bActivities.data ?? []).toHaveLength(0)
+    const aActivities = await a.app.from('activities').select('id')
+    expect(aActivities.data ?? []).toHaveLength(0)
+    const aAfter = await a.app.from('opportunities').select('stage_id').single()
+    expect(aAfter.data?.stage_id).not.toBe(bWon.data.id)
   })
 
   it('cannot change the email or the password with a Claude token', async () => {
@@ -235,6 +306,73 @@ describe.skipIf(!config)('Claude connector against Supabase', () => {
     expect(res.status).toBe(401)
   })
 
+  it('adds contacts, logs an exchange and moves an opportunity, with an audit trail', async () => {
+    const added = await callTool(cfg, a.token, 'add_contact', { name: 'Prospect Claude' })
+    expect(added.text).toContain('\\"created\\":true')
+    const again = await callTool(cfg, a.token, 'add_contact', { name: 'prospect  claude' })
+    expect(again.text).toContain('\\"duplicate\\":true')
+    const bulk = await callTool(cfg, a.token, 'add_contacts_bulk', {
+      contacts: [{ name: 'Lot 1' }, { name: 'Lot 2' }, { name: 'Contact de A' }, { name: '' }],
+    })
+    expect(bulk.text).toContain('\\"created\\":2')
+    expect(bulk.text).toContain('\\"skipped_duplicates\\":1')
+    expect(bulk.text).toContain('\\"errors\\":1')
+
+    const opp = await a.app.from('opportunities').select('id').single()
+    const stages = await a.app.from('stages').select('id, kind').order('position')
+    const lost = stages.data?.find((x) => x.kind === 'lost')
+    const won = stages.data?.find((x) => x.kind === 'won')
+    const noReason = await callTool(cfg, a.token, 'move_opportunity', {
+      opportunity_id: opp.data?.id,
+      stage_id: lost?.id,
+    })
+    expect(noReason.text).toContain('"isError":true')
+
+    const logged = await callTool(cfg, a.token, 'log_activity', {
+      contact_id: a.contactId,
+      opportunity_id: opp.data?.id,
+      type: 'call',
+      outcome: 'interested',
+      next_follow_up: 'default',
+    })
+    expect(logged.text).not.toContain('"isError":true')
+
+    const moved = await callTool(cfg, a.token, 'move_opportunity', {
+      opportunity_id: opp.data?.id,
+      stage_id: won?.id,
+    })
+    expect(moved.text).toContain('client')
+    const after = await a.app.from('opportunities').select('stage_id, won_at').single()
+    expect(after.data?.stage_id).toBe(won?.id)
+    const history = await a.app.from('activities').select('type').eq('contact_id', a.contactId)
+    expect(history.data?.map((x) => x.type).sort()).toEqual(['call', 'stage_change'])
+
+    // Journal : visible par A seulement, sans nom ni contenu.
+    const audit = await a.app.from('mcp_audit_log').select('*')
+    expect(audit.data?.length).toBeGreaterThanOrEqual(6)
+    expect(JSON.stringify(audit.data)).not.toContain('Prospect Claude')
+    expect(audit.data?.map((x) => x.tool)).toContain('move_opportunity:update')
+    expect((await b.app.from('mcp_audit_log').select('id')).data).toHaveLength(0)
+    // Personne ne peut écrire dans le journal.
+    const forged = await a.app
+      .from('mcp_audit_log')
+      .insert({ client_id: 'x', tool: 'x', object_type: 'contact' } as never)
+    expect(forged.error).not.toBeNull()
+  })
+
+  it('caps Claude at 300 writes per day and per account', async () => {
+    const d = await setUpAccount(cfg, 'd', 'Contact de D')
+    const db = oauthDb(cfg, d.token)
+    const rows = (n: number, p: string) =>
+      Array.from({ length: n }, (_, i) => ({ name: `${p}${i}` }))
+    expect(await db.from('contacts').insert(rows(300, 'ok'))).toMatchObject({ error: null })
+    const over = await db.from('contacts').insert({ name: 'trop' })
+    expect(over.error?.message).toContain('mcp_daily_limit')
+    // L'app du CRM n'est pas limitée.
+    expect((await d.app.from('contacts').insert({ name: 'via app' })).error).toBeNull()
+    await d.app.auth.signOut()
+  })
+
   it('stops working once access is revoked in Settings', async () => {
     expect((await callTool(cfg, a.token, 'list_stages')).status).toBe(200)
     const grants = await a.app.auth.oauth.listGrants()
@@ -247,9 +385,12 @@ describe.skipIf(!config)('Claude connector against Supabase', () => {
     // Lecture directe de la base avec l'ancien jeton : plus rien.
     const direct = await oauthDb(cfg, a.token).from('contacts').select('id')
     expect(direct.data ?? []).toHaveLength(0)
+    // Plus aucune écriture non plus.
+    const write = await oauthDb(cfg, a.token).from('contacts').insert({ name: 'après révocation' })
+    expect(write.error).not.toBeNull()
     // B n'est pas touché, et A garde son appli.
     expect((await callTool(cfg, b.token, 'list_stages')).status).toBe(200)
-    expect((await a.app.from('contacts').select('id')).data).toHaveLength(1)
+    expect((await a.app.from('contacts').select('id')).data?.length).toBeGreaterThan(0)
   })
 
   it('limits the number of calls per minute and per account', async () => {

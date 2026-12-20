@@ -783,10 +783,12 @@ export const fr = {
       canTitle: 'Claude pourra :',
       can: [
         'lire tes contacts, ton pipeline et tes relances ;',
-        'lire ton tableau de bord et tes étapes.',
+        'lire ton tableau de bord et tes étapes ;',
+        'ajouter des contacts et noter tes échanges ;',
+        'changer une opportunité d’étape et fixer ta prochaine relance.',
       ],
       never:
-        'Claude ne pourra jamais rien supprimer, ni changer tes réglages, tes modèles ou tes étapes.',
+        'Claude ne pourra jamais rien supprimer, ni modifier un contact existant, ni changer tes réglages, tes modèles ou tes étapes. 300 ajouts ou changements par jour au maximum.',
       revokeHint: 'Tu peux retirer cet accès à tout moment dans Réglages → Connexion à Claude.',
       approve: 'Autoriser',
       approving: 'Autorisation…',
@@ -801,14 +803,14 @@ export const fr = {
     },
     settings: {
       title: 'Connexion à Claude',
-      help: 'Les applis Claude qui peuvent lire ton CRM. Révoquer coupe l’accès tout de suite.',
+      help: 'Les applis Claude qui ont accès à ton CRM. Révoquer coupe l’accès tout de suite.',
       none: 'Aucune connexion à Claude pour l’instant.',
       since: (date: string) => `Autorisé le ${date}`,
       revoke: 'Révoquer',
       revoking: 'Révocation…',
       confirmTitle: 'Révoquer l’accès de Claude ?',
       confirm: (name: string) =>
-        `${name} ne pourra plus lire ton CRM. Pour le reconnecter, il faudra l’autoriser à nouveau.`,
+        `${name} n’aura plus accès à ton CRM. Pour le reconnecter, il faudra l’autoriser à nouveau.`,
       revoked: 'Accès révoqué.',
     },
   },

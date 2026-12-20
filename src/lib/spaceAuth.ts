@@ -33,6 +33,20 @@ const KNOWN: SpaceLoginError[] = [
   'missing_code',
 ]
 
+/**
+ * Bouton Space affiché seulement si l'adresse et le Client ID sont configurés, et si
+ * `VITE_EMAIL_LOGIN` ne vaut pas « 1 » (aperçu de test branché sur un autre projet Supabase,
+ * où la connexion Space ne peut pas marcher : on montre alors le formulaire email).
+ */
+export function spaceLoginEnabled(env: {
+  spaceUrl?: string
+  clientId?: string
+  emailLogin?: string
+}): boolean {
+  if (env.emailLogin?.trim() === '1') return false
+  return Boolean(env.spaceUrl && env.clientId)
+}
+
 export function toSpaceLoginError(code: unknown): SpaceLoginError {
   return KNOWN.includes(code as SpaceLoginError) ? (code as SpaceLoginError) : 'unknown'
 }
