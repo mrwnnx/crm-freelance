@@ -1,5 +1,5 @@
 /**
- * Types écrits à la main depuis supabase/migrations/0001_init.sql à 0004_mcp.sql,
+ * Types écrits à la main depuis supabase/migrations/0001_init.sql à 0005_mcp_writes.sql,
  * au format de `supabase gen types typescript`.
  * À régénérer (ou mettre à jour) à chaque nouvelle migration.
  */
@@ -314,9 +314,13 @@ export type Database = {
         Args: { p_limit?: number }
         Returns: string
       }
-      mcp_audit: {
-        Args: { p_tool: string; p_object_type: string; p_object_id: string | null }
-        Returns: undefined
+      mcp_move_opportunity: {
+        Args: {
+          p_opportunity_id: string
+          p_stage_id: string
+          p_lost_reason?: Database['public']['Enums']['lost_reason'] | null
+        }
+        Returns: Database['public']['Tables']['opportunities']['Row']
       }
     }
     Enums: {

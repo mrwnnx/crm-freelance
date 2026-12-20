@@ -64,6 +64,31 @@ export function findDuplicate<T extends DuplicateCandidate>(
   return null
 }
 
+type LikelyCandidate = DuplicateCandidate & { company: string | null }
+
+export type LikelyDuplicate<T> = { contact: T; field: 'email' | 'phone' | 'name' }
+
+const collapse = (value: string | null | undefined) =>
+  normalizeText(value ?? '').replace(/\s+/g, ' ')
+
+/**
+ * Doublon probable pour un ajout automatique (connecteur Claude, import) : même email, même
+ * téléphone, ou même nom avec la même entreprise (ou sans entreprise des deux côtés).
+ */
+export function findLikelyDuplicate<T extends LikelyCandidate>(
+  contacts: readonly T[],
+  input: { name: string; company?: string | null; email?: string | null; phone?: string | null },
+  countryCode: string,
+): LikelyDuplicate<T> | null {
+  const exact = findDuplicate(contacts, input, countryCode)
+  if (exact) return exact
+  const name = collapse(input.name)
+  const company = collapse(input.company)
+  if (!name) return null
+  const contact = contacts.find((c) => collapse(c.name) === name && collapse(c.company) === company)
+  return contact ? { contact, field: 'name' } : null
+}
+
 type OpportunitySummary = { stage: { kind: StageKind } | null }
 
 /** Nombre d'opportunités encore ouvertes. */

@@ -142,7 +142,7 @@ describe('access control', () => {
 })
 
 describe('tools', () => {
-  it('lists the read-only tools', async () => {
+  it('lists the tools, with the right annotations', async () => {
     const res = await handleMcpRequest(
       rpc('tools/list', {}, { Authorization: `Bearer ${fakeToken()}` }),
       config,
@@ -151,16 +151,25 @@ describe('tools', () => {
     const { result } = await body(res)
     const names = result.tools.map((t: { name: string }) => t.name).sort()
     expect(names).toEqual([
+      'add_contact',
+      'add_contacts_bulk',
       'get_contact',
       'get_dashboard',
       'get_today_follow_ups',
       'list_pipeline',
       'list_stages',
+      'log_activity',
+      'move_opportunity',
       'search_contacts',
     ])
+    const writes = ['add_contact', 'add_contacts_bulk', 'log_activity', 'move_opportunity']
     for (const tool of result.tools) {
-      expect(tool.annotations).toMatchObject({ readOnlyHint: true, destructiveHint: false })
+      expect(tool.annotations).toMatchObject({
+        readOnlyHint: !writes.includes(tool.name),
+        destructiveHint: false,
+      })
     }
+    expect(names.some((n: string) => /delete|remove|setting|template/.test(n))).toBe(false)
   })
 
   it('list_stages', async () => {
@@ -244,5 +253,163 @@ describe('isolation (simulated RLS)', () => {
     const text = JSON.stringify(await body(await call('search_contacts', {}, { user: USER_B })))
     expect(text).toContain('Contact secret de B')
     expect(text).not.toContain('Sarra')
+  })
+})
+
+describe('write tools', () => {
+  const contacts = () => world.tables.contacts.filter((c) => c.user_id === USER_A)
+
+  it('add_contact creates a prospect with a formatted phone', async () => {
+    const data = await toolJson(
+      await call('add_contact', { name: 'Nadia', company: 'Café Lumière', phone: '20445118' }),
+    )
+    expect(data).toMatchObject({
+      created: true,
+      contact: { name: 'Nadia', phone: '+216 20 445 118' },
+    })
+    expect(contacts()).toHaveLength(3)
+  })
+
+  it('add_contact returns the existing contact on a likely duplicate', async () => {
+    const data = await toolJson(await call('add_contact', { name: 'Autre', email: 'SARRA@a.tn' }))
+    expect(data).toMatchObject({ created: false, duplicate: true, contact: { id: world.sarra.id } })
+    expect(contacts()).toHaveLength(2)
+  })
+
+  it('add_contact validates the input in French', async () => {
+    const { result } = await body(await call('add_contact', { name: '', email: 'pas-un-email' }))
+    expect(result.isError).toBe(true)
+    expect(contacts()).toHaveLength(2)
+  })
+
+  it('add_contacts_bulk counts created, duplicates and errors', async () => {
+    const data = await toolJson(
+      await call('add_contacts_bulk', {
+        contacts: [
+          { name: 'Nadia' },
+          { name: 'nadia' },
+          { name: 'Karim Trabelsi' },
+          { name: '' },
+          { name: 'Yassine', email: 'y@x.tn' },
+        ],
+      }),
+    )
+    expect(data).toMatchObject({ created: 2, skipped_duplicates: 2, errors: 1 })
+    expect(data.results.map((r: { status: string }) => r.status)).toEqual([
+      'created',
+      'duplicate',
+      'duplicate',
+      'error',
+      'created',
+    ])
+  })
+
+  it('add_contacts_bulk refuses more than 50 contacts', async () => {
+    const many = Array.from({ length: 51 }, (_, i) => ({ name: `C${i}` }))
+    const { result } = await body(await call('add_contacts_bulk', { contacts: many }))
+    expect(result.isError).toBe(true)
+    expect(contacts()).toHaveLength(2)
+  })
+
+  it('reports the daily write limit clearly', async () => {
+    const { result } = await body(
+      await call(
+        'add_contact',
+        { name: 'Nadia' },
+        {
+          options: { writeError: { code: '54000', message: 'mcp_daily_limit' } },
+        },
+      ),
+    )
+    expect(result.isError).toBe(true)
+    expect(result.content[0].text).toContain('300')
+  })
+
+  it('move_opportunity to Lost requires a reason', async () => {
+    const lost = world.stagesA.find((s) => s.kind === 'lost')!
+    const { result } = await body(
+      await call('move_opportunity', { opportunity_id: world.oppA.id, stage_id: lost.id }),
+    )
+    expect(result.isError).toBe(true)
+    expect(result.content[0].text).toContain('raison')
+    const ok = await toolJson(
+      await call('move_opportunity', {
+        opportunity_id: world.oppA.id,
+        stage_id: lost.id,
+        lost_reason: 'price',
+      }),
+    )
+    expect(ok.opportunity).toMatchObject({ lost_reason: 'Trop cher', probability: 0 })
+  })
+
+  it('move_opportunity to Won makes the contact a client', async () => {
+    const won = world.stagesA.find((s) => s.kind === 'won')!
+    const data = await toolJson(
+      await call('move_opportunity', { opportunity_id: world.oppA.id, stage_id: won.id }),
+    )
+    expect(data.contact_status).toContain('client')
+    const search = await toolJson(await call('search_contacts', { status: 'clients' }))
+    expect(search.contacts.map((c: { id: string }) => c.id)).toEqual([world.sarra.id])
+  })
+
+  it('move_opportunity cannot touch B’s opportunity or use B’s stage', async () => {
+    const won = world.stagesA.find((s) => s.kind === 'won')!
+    const wonB = world.stagesB.find((s) => s.kind === 'won')!
+    for (const args of [
+      { opportunity_id: world.oppB.id, stage_id: won.id },
+      { opportunity_id: world.oppA.id, stage_id: wonB.id },
+    ]) {
+      const { result } = await body(await call('move_opportunity', args))
+      expect(result.isError).toBe(true)
+    }
+    expect(world.oppB.stage_id).toBe(world.stagesB[1]!.id)
+  })
+
+  it('log_activity proposes the next follow-up without setting it', async () => {
+    const data = await toolJson(
+      await call('log_activity', {
+        contact_id: world.sarra.id,
+        opportunity_id: world.oppA.id,
+        type: 'call',
+        outcome: 'interested',
+      }),
+    )
+    expect(data.activity).toMatchObject({ type: 'Appel', outcome: 'Intéressé' })
+    expect(data.next_follow_up).toBeNull()
+    expect(data.suggested_next_follow_up.date > TODAY).toBe(true)
+    expect(world.oppA.next_action_date).toBe(TODAY)
+  })
+
+  it('log_activity sets the follow-up with the default delay', async () => {
+    const data = await toolJson(
+      await call('log_activity', {
+        contact_id: world.sarra.id,
+        opportunity_id: world.oppA.id,
+        type: 'whatsapp',
+        next_follow_up: 'default',
+        next_follow_up_note: 'Envoyer le devis',
+      }),
+    )
+    expect(data.next_follow_up.date).toBe(world.oppA.next_action_date)
+    expect((world.oppA.next_action_date ?? '') > TODAY).toBe(true)
+    expect(world.oppA.next_action_note).toBe('Envoyer le devis')
+  })
+
+  it('log_activity refuses a past date, a foreign opportunity and B’s contact', async () => {
+    const cases = [
+      {
+        contact_id: world.sarra.id,
+        opportunity_id: world.oppA.id,
+        type: 'call',
+        next_follow_up: '2020-01-01',
+      },
+      { contact_id: world.karim.id, opportunity_id: world.oppA.id, type: 'call' },
+      { contact_id: world.secret.id, type: 'note', note: 'x' },
+    ]
+    for (const args of cases) {
+      const { result } = await body(await call('log_activity', args))
+      expect(result.isError).toBe(true)
+    }
+    expect(world.tables.activities).toHaveLength(2)
   })
 })

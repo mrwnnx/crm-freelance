@@ -45,7 +45,7 @@ function contactRef(contact: Contact | undefined) {
   return contact ? { id: contact.id, name: contact.name, company: contact.company } : null
 }
 
-function opportunityOut(o: Opportunity, stage: Stage | undefined, today: string) {
+export function opportunityOut(o: Opportunity, stage: Stage | undefined, today: string) {
   return {
     id: o.id,
     title: o.title,

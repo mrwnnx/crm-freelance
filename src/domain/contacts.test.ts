@@ -1,6 +1,7 @@
 import {
   countOpenOpportunities,
   findDuplicate,
+  findLikelyDuplicate,
   formatPhoneForStorage,
   matchesContactSearch,
   normalizeText,
@@ -62,5 +63,32 @@ describe('contacts domain', () => {
         { stage: { kind: 'open' } },
       ]),
     ).toBe(2)
+  })
+})
+
+describe('findLikelyDuplicate', () => {
+  const base = { email: null, phone: null }
+  const list = [
+    { id: '1', name: 'Sarra Ben Ali', company: 'Atelier Lina', ...base },
+    { id: '2', name: 'Karim', company: null, email: 'k@x.tn', phone: '+216 20 445 118' },
+  ]
+  it('uses the email and the phone first', () => {
+    expect(findLikelyDuplicate(list, { name: 'Autre', email: 'K@x.tn' }, '216')?.field).toBe(
+      'email',
+    )
+    expect(findLikelyDuplicate(list, { name: 'Autre', phone: '20445118' }, '216')?.field).toBe(
+      'phone',
+    )
+  })
+  it('matches the same name and company, ignoring case, accents and spaces', () => {
+    expect(
+      findLikelyDuplicate(list, { name: ' sarra  ben ali', company: 'atelier LINA' }, '216'),
+    ).toEqual({ contact: list[0], field: 'name' })
+    expect(findLikelyDuplicate(list, { name: 'KARIM' }, '216')?.contact.id).toBe('2')
+  })
+  it('keeps homonyms from another company', () => {
+    expect(findLikelyDuplicate(list, { name: 'Sarra Ben Ali', company: 'Autre' }, '216')).toBeNull()
+    expect(findLikelyDuplicate(list, { name: 'Sarra Ben Ali' }, '216')).toBeNull()
+    expect(findLikelyDuplicate(list, { name: '  ' }, '216')).toBeNull()
   })
 })
