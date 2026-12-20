@@ -1,4 +1,4 @@
-import { canDeleteStage, moveStageIds, newStagePosition, orderedStageIds } from './stages'
+import { canDeleteStage, moveStageIds, newStagePosition, orderedStageIds } from './stages.js'
 
 const stages = [
   { id: 'lost', kind: 'lost' as const, position: 5 },

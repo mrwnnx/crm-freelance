@@ -2,9 +2,9 @@
  * Tableau de bord (docs/SPEC_V2.md §3.3). Fonctions pures.
  * Les sommes ne comptent que la devise par défaut ; les autres sont signalées.
  */
-import { addDays, toDateString, type DateString } from './followUp'
-import { weightedAmount } from './money'
-import { countOverdue } from './today'
+import { addDays, toDateString, type DateString } from './followUp.js'
+import { weightedAmount } from './money.js'
+import { countOverdue } from './today.js'
 import type { ContactSource, StageKind } from '@/types/database'
 
 export type DashboardPeriod = 'month' | 'previousMonth' | 'quarter' | 'year'

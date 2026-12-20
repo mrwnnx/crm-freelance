@@ -1,6 +1,7 @@
 /** Clés TanStack Query centralisées. */
 export const queryKeys = {
   profile: ['profile'] as const,
+  claudeGrants: ['claude-grants'] as const,
   stages: ['stages'] as const,
   contacts: ['contacts'] as const,
   contact: (id: string) => ['contacts', id] as const,

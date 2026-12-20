@@ -1,4 +1,4 @@
-import { goalProgress } from './goals'
+import { goalProgress } from './goals.js'
 
 const base = {
   goalMinor: 6_000_000,

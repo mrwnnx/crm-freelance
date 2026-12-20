@@ -6,6 +6,7 @@ import { LoginPage } from '@/features/auth/LoginPage'
 import { ResetPasswordPage } from '@/features/auth/ResetPasswordPage'
 import { SignupPage } from '@/features/auth/SignupPage'
 import { SpaceCallbackPage } from '@/features/auth/SpaceCallbackPage'
+import { ClaudeConsentPage } from '@/features/claude/ClaudeConsentPage'
 import { ContactDetailPage } from '@/features/contacts/ContactDetailPage'
 import { ContactsPage } from '@/features/contacts/ContactsPage'
 import { DashboardPage } from '@/features/dashboard/DashboardPage'
@@ -58,6 +59,11 @@ export const routes: RouteObject[] = [
   {
     element: <RequireAuth />,
     children: [
+      // Page d'accord de Claude (serveur OAuth de Supabase, docs/MCP.md).
+      {
+        element: <AuthLayout />,
+        children: [{ path: '/autoriser-claude', element: <ClaudeConsentPage /> }],
+      },
       {
         element: <AppLayout />,
         children: [

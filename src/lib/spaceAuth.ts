@@ -2,6 +2,19 @@
 
 export const SPACE_CALLBACK_PATH = '/connexion/space'
 export const SPACE_STATE_KEY = 'space-login-state'
+/** Page à rouvrir après la connexion Space (ex. la page d'accord pour Claude). */
+export const SPACE_RETURN_KEY = 'space-login-return'
+
+const hasControlChar = (value: string) =>
+  [...value].some((c) => c.charCodeAt(0) < 0x20 || c.charCodeAt(0) === 0x7f)
+
+/** Chemin interne sûr (« /… »), sinon null : jamais d'adresse vers un autre site. */
+export function safeReturnPath(value: unknown): string | null {
+  if (typeof value !== 'string' || !value.startsWith('/')) return null
+  if (value.startsWith('//') || value.includes('\\') || hasControlChar(value)) return null
+  if (value === '/' || value.startsWith('/connexion')) return null
+  return value
+}
 
 /** Codes d'erreur renvoyés par la fonction `space-login` ou par le site Space. */
 export type SpaceLoginError =

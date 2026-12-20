@@ -24,3 +24,23 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm test
       - run: pnpm build
+
+  # Connecteur Claude : vraie base Supabase locale (Docker), deux comptes A et B.
+  # Aucun secret : la CLI génère des clés de démonstration locales.
+  integration:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Start local Supabase
+        run: tests/integration/supabase-start.sh >> "$GITHUB_ENV"
+      - run: pnpm test:integration
+      - name: Stop local Supabase
+        if: always()
+        working-directory: tests/integration
+        run: npx --yes supabase@3.7.0 stop --no-backup

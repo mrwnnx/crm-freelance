@@ -7,7 +7,7 @@ import {
   renderTemplate,
   templateValues,
   whatsappMessageUrl,
-} from './templates'
+} from './templates.js'
 
 const NNBSP = '\u202f'
 

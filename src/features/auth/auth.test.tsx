@@ -159,6 +159,18 @@ describe('Space login', () => {
     })
   })
 
+  it('reopens the page asked before the Space login', async () => {
+    vi.mocked(auth.completeSpaceLogin).mockImplementation(async () => {
+      const session = fakeSession()
+      db.session = session
+      vi.mocked(auth.onAuthStateChange).mock.lastCall?.[0]('SIGNED_IN', session)
+      return { error: null, returnTo: '/autoriser-claude?authorization_id=a1' }
+    })
+    const { router } = renderApp('/connexion/space?code=abc&state=xyz')
+    await vi.waitFor(() => expect(router.state.location.pathname).toBe('/autoriser-claude'))
+    expect(router.state.location.search).toBe('?authorization_id=a1')
+  })
+
   it('does not mention a password when the email already has a CRM account', async () => {
     vi.mocked(auth.completeSpaceLogin).mockResolvedValue({ error: 'email_account_exists' })
     renderApp('/connexion/space?code=abc&state=xyz')

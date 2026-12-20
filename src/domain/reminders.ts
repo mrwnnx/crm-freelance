@@ -1,4 +1,4 @@
-import type { DateString } from './followUp'
+import type { DateString } from './followUp.js'
 
 /** Plateforme vue par la carte « Installer l'appli ». */
 export type InstallPlatform = 'installed' | 'ios' | 'other'

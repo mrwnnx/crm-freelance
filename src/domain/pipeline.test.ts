@@ -7,7 +7,7 @@ import {
   openSummary,
   totalInCurrency,
   type PipelineItem,
-} from './pipeline'
+} from './pipeline.js'
 
 const now = new Date('2026-12-16T12:00:00Z')
 const daysAgo = (n: number) => new Date(now.getTime() - n * 86_400_000).toISOString()

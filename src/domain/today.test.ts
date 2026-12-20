@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { countOverdue, groupFollowUps, openFollowUps, pipelineSummary } from './today'
+import { countOverdue, groupFollowUps, openFollowUps, pipelineSummary } from './today.js'
 
 const today = '2026-12-16'
 const stages = [

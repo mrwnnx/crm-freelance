@@ -9,7 +9,7 @@ import {
   parseAmount,
   toMinor,
   weightedAmount,
-} from './money'
+} from './money.js'
 
 const plain = (s: string) => s.replace(/\s/g, ' ')
 

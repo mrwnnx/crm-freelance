@@ -1,4 +1,4 @@
-import { legal } from './legal'
+import { legal } from './legal.js'
 
 /**
  * Tous les textes de l'interface. Tutoiement, ton simple et chaleureux.
@@ -772,6 +772,45 @@ export const fr = {
     promptTitle: 'Choisis ta langue',
     promptSubtitle: 'Tu pourras la changer à tout moment dans les Réglages.',
     promptSaving: 'Enregistrement…',
+  },
+  /** Connecteur Claude (serveur MCP) : page d'accord et Réglages. */
+  claudeAccess: {
+    consent: {
+      title: 'Connecter Claude à ton CRM',
+      subtitle: (email: string) => `Connecté en tant que ${email}.`,
+      app: 'Claude (applis web, ordinateur et mobile)',
+      code: 'Claude Code sur ton ordinateur',
+      canTitle: 'Claude pourra :',
+      can: [
+        'lire tes contacts, ton pipeline et tes relances ;',
+        'lire ton tableau de bord et tes étapes.',
+      ],
+      never:
+        'Claude ne pourra jamais rien supprimer, ni changer tes réglages, tes modèles ou tes étapes.',
+      revokeHint: 'Tu peux retirer cet accès à tout moment dans Réglages → Connexion à Claude.',
+      approve: 'Autoriser',
+      approving: 'Autorisation…',
+      deny: 'Refuser',
+      redirecting: 'Retour vers Claude…',
+      invalidTitle: 'Lien invalide ou expiré',
+      invalid: 'Cette demande n’existe plus. Relance la connexion depuis Claude.',
+      blockedTitle: 'Demande refusée',
+      blocked:
+        'Cette demande ne vient pas de Claude : on ne l’autorise pas. Si tu ne l’as pas lancée toi-même, ferme cette page.',
+      backHome: 'Revenir à mon CRM',
+    },
+    settings: {
+      title: 'Connexion à Claude',
+      help: 'Les applis Claude qui peuvent lire ton CRM. Révoquer coupe l’accès tout de suite.',
+      none: 'Aucune connexion à Claude pour l’instant.',
+      since: (date: string) => `Autorisé le ${date}`,
+      revoke: 'Révoquer',
+      revoking: 'Révocation…',
+      confirmTitle: 'Révoquer l’accès de Claude ?',
+      confirm: (name: string) =>
+        `${name} ne pourra plus lire ton CRM. Pour le reconnecter, il faudra l’autoriser à nouveau.`,
+      revoked: 'Accès révoqué.',
+    },
   },
   /** Formats date-fns. */
   formats: {

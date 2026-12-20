@@ -12,7 +12,7 @@ import {
   parseSource,
   planImport,
   templateCsv,
-} from './csv'
+} from './csv.js'
 
 describe('detectDelimiter / parseCsv', () => {
   it('detects ; and , outside quotes', () => {

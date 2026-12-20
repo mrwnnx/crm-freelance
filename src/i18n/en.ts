@@ -763,6 +763,44 @@ export const en: Messages = {
     promptSubtitle: 'You can change it at any time in Settings.',
     promptSaving: 'Saving…',
   },
+  claudeAccess: {
+    consent: {
+      title: 'Connect Claude to your CRM',
+      subtitle: (email: string) => `Signed in as ${email}.`,
+      app: 'Claude (web, desktop and mobile apps)',
+      code: 'Claude Code on your computer',
+      canTitle: 'Claude will be able to:',
+      can: [
+        'read your contacts, your pipeline and your follow-ups;',
+        'read your dashboard and your stages.',
+      ],
+      never:
+        'Claude will never be able to delete anything, or change your settings, templates or stages.',
+      revokeHint: 'You can remove this access at any time in Settings → Connection to Claude.',
+      approve: 'Allow',
+      approving: 'Allowing…',
+      deny: 'Decline',
+      redirecting: 'Going back to Claude…',
+      invalidTitle: 'Invalid or expired link',
+      invalid: 'This request no longer exists. Start the connection again from Claude.',
+      blockedTitle: 'Request refused',
+      blocked:
+        'This request does not come from Claude, so we don’t allow it. If you didn’t start it yourself, close this page.',
+      backHome: 'Back to my CRM',
+    },
+    settings: {
+      title: 'Connection to Claude',
+      help: 'The Claude apps that can read your CRM. Revoking cuts access right away.',
+      none: 'No connection to Claude yet.',
+      since: (date: string) => `Allowed on ${date}`,
+      revoke: 'Revoke',
+      revoking: 'Revoking…',
+      confirmTitle: 'Revoke Claude’s access?',
+      confirm: (name: string) =>
+        `${name} will no longer be able to read your CRM. To reconnect it, you’ll need to allow it again.`,
+      revoked: 'Access revoked.',
+    },
+  },
   formats: {
     shortDate: 'EEE, MMM d',
     dayMonth: 'MMM d',

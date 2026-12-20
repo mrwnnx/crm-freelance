@@ -1,4 +1,4 @@
-import { cleanPhone, telUrl, toWhatsappDigits, whatsappUrl, willAddCountryCode } from './phone'
+import { cleanPhone, telUrl, toWhatsappDigits, whatsappUrl, willAddCountryCode } from './phone.js'
 
 describe('phone', () => {
   it('cleans separators', () => {

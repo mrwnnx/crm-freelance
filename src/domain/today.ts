@@ -2,8 +2,8 @@
  * Vue « Aujourd'hui » : relances groupées et résumé du pipeline en cours.
  * Fonctions pures, sans React ni Supabase.
  */
-import { diffDays, followUpBucket, type DateString } from './followUp'
-import { weightedAmount } from './money'
+import { diffDays, followUpBucket, type DateString } from './followUp.js'
+import { weightedAmount } from './money.js'
 import type { StageKind } from '@/types/database'
 
 type StageLike = { id: string; kind: StageKind; position: number }
